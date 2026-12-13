@@ -57,9 +57,9 @@ export default async function AdminDashboard() {
       }),
     ]);
 
-  const gmvMinor = gmvOrders.reduce((sum, o) => sum + toMinor(o.total), 0);
-  const pendingPayoutMinor = pendingPayouts.reduce((sum, p) => sum + toMinor(p.amount), 0);
-  const unbatchedMinor = unbatchedItems.reduce((sum, i) => sum + toMinor(i.vendorPayable), 0);
+  const gmvMinor = gmvOrders.reduce((sum: number, o) => sum + toMinor(o.total), 0);
+  const pendingPayoutMinor = pendingPayouts.reduce((sum: number, p) => sum + toMinor(p.amount), 0);
+  const unbatchedMinor = unbatchedItems.reduce((sum: number, i) => sum + toMinor(i.vendorPayable), 0);
 
   const buckets = new Map<string, number>();
   for (const order of chartOrders) {

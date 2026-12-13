@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const reviewCount = product.reviews.length;
   const rating =
     reviewCount > 0
-      ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+      ? product.reviews.reduce((sum: number, r) => sum + r.rating, 0) / reviewCount
       : null;
 
   const reviews: ReviewItem[] = product.reviews.map((r) => ({

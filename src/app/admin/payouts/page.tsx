@@ -60,7 +60,7 @@ export default async function AdminPayoutsPage({
     }))
     .sort((a, b) => b.amountMinor - a.amountMinor);
 
-  const owedMinor = rows.reduce((sum, r) => sum + r.amountMinor, 0);
+  const owedMinor = rows.reduce((sum: number, r) => sum + r.amountMinor, 0);
 
   return (
     <AdminShell active="payouts" title="Payouts">

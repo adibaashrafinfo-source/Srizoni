@@ -21,7 +21,7 @@ export default function SalesChart({ points }: { points: SalesPoint[] }) {
   const slot = VIEW_W / points.length;
   const barW = slot * 0.6;
 
-  const total = points.reduce((sum, p) => sum + p.totalMinor, 0);
+  const total = points.reduce((sum: number, p) => sum + p.totalMinor, 0);
   const label = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
 
   return (

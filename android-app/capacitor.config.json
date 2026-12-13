@@ -1,0 +1,13 @@
+{
+  "appId": "com.srizoni.app",
+  "appName": "Srizoni",
+  "webDir": "www",
+  "server": {
+    "url": "https://srizoni.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

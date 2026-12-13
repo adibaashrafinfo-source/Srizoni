@@ -42,7 +42,7 @@ export default async function VendorPayouts({
     }),
   ]);
 
-  const dueMinor = dueItems.reduce((sum, i) => sum + toMinor(i.vendorPayable), 0);
+  const dueMinor = dueItems.reduce((sum: number, i) => sum + toMinor(i.vendorPayable), 0);
   const header = { basePath: BASE_PATH, sort, dir };
 
   return (

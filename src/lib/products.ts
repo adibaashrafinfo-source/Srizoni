@@ -59,7 +59,7 @@ export function toProductCard(p: RawProduct): ProductCardData {
   const reviews = p.reviews ?? [];
   const reviewCount = reviews.length;
   const rating =
-    reviewCount > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount : null;
+    reviewCount > 0 ? reviews.reduce((sum: number, r) => sum + r.rating, 0) / reviewCount : null;
 
   return {
     id: p.id,

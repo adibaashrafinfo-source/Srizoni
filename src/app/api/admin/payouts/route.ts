@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (unpaidItems.length === 0) return null;
 
     // Integer minor units while summing, per CLAUDE.md — no float math on money.
-    const amountMinor = unpaidItems.reduce((sum, i) => sum + toMinor(i.vendorPayable), 0);
+    const amountMinor = unpaidItems.reduce((sum: number, i) => sum + toMinor(i.vendorPayable), 0);
 
     const created = await tx.payout.create({
       data: { vendorId, amount: fromMinor(amountMinor).toFixed(2), status: "UNPAID" },

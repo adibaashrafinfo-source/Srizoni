@@ -1,0 +1,140 @@
+# Srizoni: Web + Android সেটআপ গাইড (বাংলা)
+
+এই গাইডে তিনটা জিনিস আছে:
+1. **Web:** GitHub-এ `main`-এ push করলে `srizoni.com` নিজে আপডেট হবে।
+2. **Android app:** একই website-কে ভেতরে নিয়ে একটা app বানানো হবে। Web পরিবর্তন করলে app-এও সাথে সাথে দেখাবে।
+3. **Google Play:** Organization account খুলে app publish করা।
+
+```
+GitHub push (main)
+   ├─► GitHub Actions build → cPanel-এ FTP upload → srizoni.com আপডেট
+   └─► Android app (Capacitor) → srizoni.com লোড করে → web আপডেট হলে app-এও আপডেট
+```
+
+---
+
+## ১. Google Play Organization account
+
+### খরচ ও সময়
+- একবারের registration ফি: **$25**।
+- Organization account-এর জন্য **D-U-N-S number** লাগে। এটা বিনামূল্যে পাওয়া যায়, তবে কয়েক দিন থেকে কয়েক সপ্তাহ লাগতে পারে। আগে এটা শুরু করুন।
+
+### কী কী লাগবে
+Google-এর তালিকা অনুযায়ী (বিস্তারিত: support.google.com/googleplay/android-developer/answer/15633622):
+- **Organization তথ্য:** আইনি নাম, ঠিকানা, ফোন নম্বর, website, যোগাযোগকারী ব্যক্তির নাম।
+- **D-U-N-S number।**
+- **Organization-এর সরকারি কাগজ:** যেমন certificate of incorporation (RJSC), trade licence, বা VAT/TIN registration। Bangladesh-এর জন্য কোনটা গ্রহণযোগ্য, তা Google-এর "Required documents by country" পেজে মিলিয়ে নিন।
+- **মালিক/প্রতিনিধির পরিচয়পত্র:** জাতীয় পরিচয়পত্র (NID) বা passport।
+- **Payment profile:** bank তথ্য বা debit/credit card। এখানে নামটা কাগজের সাথে হুবহু মিলতে হবে।
+
+**সতর্কতা:** ভুল বা ঝাপসা কাগজ দিলে verification ব্যর্থ হয়। সব নাম ও ঠিকানা কাগজের সাথে হুবহু এক রাখুন।
+
+---
+
+## ২. GitHub Secrets (web auto-deploy-এর জন্য)
+
+Repo-র **Settings → Secrets and variables → Actions** এ এগুলো যোগ করুন। মান আপনি নিজে বসাবেন:
+
+| Secret নাম | মান কী হবে |
+|---|---|
+| `FTP_SERVER` | cPanel-এর FTP host (যেমন `srv1.dhviews.com`) |
+| `FTP_USERNAME` | FTP username (cPanel-এর ইউজার, বা নতুন FTP account) |
+| `FTP_PASSWORD` | FTP password |
+| `FTP_SERVER_DIR` | Node app-এর folder, যেমন `/home/zamanspe/srizoni/` (শেষে `/` দিন) |
+
+> FTP সংযোগ না হলে `deploy-web.yml`-এ `protocol: ftps` বদলে `ftp` করে দেখুন।
+
+---
+
+## ৩. Database সেটআপ (একবার)
+
+Server-এ `npm install` ও `prisma` CLI চালানো আটকে যেতে পারে, তাই migration সহজভাবে করুন:
+1. cPanel → **phpMyAdmin** → `zamanspe_srizoni` database নির্বাচন করুন।
+2. `prisma/migrations/` ফোল্ডারের SQL ফাইলগুলো **নামের ক্রম অনুযায়ী** একটার পর একটা import করুন:
+   - `20261210170928_init/migration.sql`
+   - `20261210174134_add_cart_and_coupon/migration.sql`
+3. Admin account তৈরি করতে `prisma/seed.ts`-এর তথ্য ব্যবহার করুন। Seed-এর default password (`ChangeMe123!`) প্রথমেই বদলান।
+
+---
+
+## ৪. Node app (Webuzo)
+
+Application Manager-এ `srizoni` app-এর জন্য:
+- **Start command:** `node server.js`
+- **Startup file:** `server.js`
+- **Environment variables:**
+  - `PORT=30015`
+  - `HOSTNAME=127.0.0.1`
+  - `DATABASE_URL=mysql://zamanspe_srizoni:PASSWORD@localhost:3306/zamanspe_srizoni`
+  - `NEXTAUTH_URL=https://srizoni.com`
+  - `NEXTAUTH_SECRET=` (লম্বা random string; আপনি generate করে বসাবেন)
+  - `DEFAULT_COMMISSION_PERCENT=10`
+
+প্রতিবার deploy-এর পর Webuzo থেকে app **Restart** করতে হবে। FTP upload-এর পর app নিজে থেকে নতুন কোড ধরে না।
+
+---
+
+## ৫. Android app
+
+### কীভাবে কাজ করে
+`android-app/` ফোল্ডারে Capacitor project আছে। App-এর `capacitor.config.json`-এ `server.url` হলো `https://srizoni.com`। তাই app-এর ভেতরে সবসময় live site দেখানো হয়। **Web পরিবর্তনে নতুন APK বা AAB লাগে না।**
+
+শুধু native পরিবর্তন (icon, package নাম, permission) হলে নতুন AAB বানাতে হবে।
+
+### Signing key (একবার)
+আপনার কম্পিউটারে চালান:
+```bash
+keytool -genkeypair -v -keystore srizoni-release.keystore -alias srizoni -keyalg RSA -keysize 2048 -validity 10000
+```
+- Keystore ফাইল ও password নিরাপদে রাখুন। হারালে app আপডেট করা যাবে না।
+- GitHub-এ secrets:
+  - `ANDROID_KEYSTORE_BASE64` (keystore ফাইলের base64: `base64 -w0 srizoni-release.keystore`)
+  - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`srizoni`), `ANDROID_KEY_PASSWORD`
+
+> **বাকি কাজ:** Workflow এখন keystore বানায় ও `gradlew bundleRelease` চালায়। Signing config `android/app/build.gradle`-এ যোগ করা লাগবে। এটা প্রথম `cap add android`-এর পর করা হবে, আমি পরের ধাপে যোগ করব।
+
+### Digital Asset Links (URL bar ছাড়া app খোলার জন্য)
+Keystore থেকে SHA-256 fingerprint নিন:
+```bash
+keytool -list -v -keystore srizoni-release.keystore -alias srizoni
+```
+তারপর `public/.well-known/assetlinks.json` ফাইল বানান:
+```json
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.srizoni.app",
+    "sha256_cert_fingerprints": ["AA:BB:...আপনার fingerprint..."]
+  }
+}]
+```
+
+---
+
+## ৬. Play Console-এ publish
+
+প্রথমবার নিজে করুন:
+1. **App তৈরি:** Create app → নাম "Srizoni", default language, App/Game, Free।
+2. **Privacy policy URL:** একটা public পেজ লাগবে (যেমন `srizoni.com/privacy`)।
+3. **Account deletion:** user account থাকায় ব্যবহারকারী কীভাবে account মুছবেন, তার পথ (URL বা in-app) দিতে হবে।
+4. **Data safety** ও **Content rating** ফর্ম পূরণ।
+5. **Store listing:** icon (512×512), feature graphic, screenshot।
+6. **AAB আপলোড:** GitHub Actions-এর artifact `srizoni-aab` ডাউনলোড করে **Production** বা **Internal testing** track-এ দিন।
+7. **Organization account হলেও:** verification শেষ হওয়ার পর publish করা যাবে।
+
+---
+
+## ৭. প্রতিদিনের কাজ (পরে)
+
+| কী পরিবর্তন করলেন | কী হবে |
+|---|---|
+| Web code / UI / লেখা | `main`-এ push → web নিজে deploy → Webuzo-তে Restart → app-এও দেখাবে |
+| Android config বা icon | `android-app/` পরিবর্তন → Build workflow → নতুন AAB → Play-তে upload |
+
+---
+
+## সীমাবদ্ধতা (জেনে রাখুন)
+- Webuzo-তে Node app-এর Restart এখনও হাতে করতে হয়।
+- Android-এর signing config এখনো যোগ করা হয়নি।
+- Prisma-র binary download বাইরের network থেকে আসে, তাই GitHub Actions-এ build হবে কিন্তু sandbox-এ পুরো build যাচাই করা যায়নি। প্রথম CI run-এর log দেখে ঠিক করতে হবে।

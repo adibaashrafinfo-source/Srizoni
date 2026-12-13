@@ -52,7 +52,7 @@ export default async function AdminVendorsPage({
 
   const countFor = (key: string) =>
     key === ""
-      ? counts.reduce((sum, c) => sum + c._count._all, 0)
+      ? counts.reduce((sum: number, c) => sum + c._count._all, 0)
       : (counts.find((c) => c.status === key)?._count._all ?? 0);
 
   // Vendor.commissionPct null = use the platform default (CLAUDE.md).

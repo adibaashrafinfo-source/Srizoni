@@ -70,8 +70,8 @@ export default async function VendorOverview() {
   ]);
 
   // Money stays in integer minor units between the DB read and the display.
-  const salesTodayMinor = salesToday.reduce((sum, i) => sum + toMinor(i.lineTotal), 0);
-  const payoutDueMinor = payoutDue.reduce((sum, i) => sum + toMinor(i.vendorPayable), 0);
+  const salesTodayMinor = salesToday.reduce((sum: number, i) => sum + toMinor(i.lineTotal), 0);
+  const payoutDueMinor = payoutDue.reduce((sum: number, i) => sum + toMinor(i.vendorPayable), 0);
   const avgRating = ratings._avg.rating;
   const reviewCount = ratings._count.rating;
 
