@@ -19,6 +19,10 @@ export default withAuth(
   },
   {
     callbacks: { authorized: ({ token }) => !!token },
+    // Same sign-in page as authOptions. Without this the guard sends logged-out
+    // visitors to next-auth's generic page instead of our /login (which also
+    // honours ?callbackUrl= so they land back where they were going).
+    pages: { signIn: "/login" },
     // Same fallback as authOptions: preview mode has no accounts to sign in to.
     secret: process.env.NEXTAUTH_SECRET ?? (isDemoMode ? DEMO_AUTH_SECRET : undefined),
   }
@@ -29,5 +33,6 @@ export const config = {
   // logged-out visitors and by customers, otherwise nobody can ever become a
   // vendor (the header "Sell on our platform" and footer "Become a Vendor"
   // links both point at it). Everything else under /vendor stays guarded.
-  matcher: ["/vendor/((?!apply).*)", "/admin/:path*"],
+  // /account needs any signed-in user; it has no role check.
+  matcher: ["/vendor/((?!apply).*)", "/admin/:path*", "/account/:path*"],
 };

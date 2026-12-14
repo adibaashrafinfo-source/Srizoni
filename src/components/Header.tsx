@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCart, summariseCart } from "@/lib/cart";
 import { isDemoMode, demoCategories, DEMO_NOTICE } from "@/lib/demo";
 import { loadSiteContent } from "@/lib/site";
+import { getSessionUserId } from "@/lib/customer";
 
 /**
  * Global sticky header — design/layout-spec.md section 1.
@@ -58,6 +59,13 @@ export default async function Header() {
   // badge, and the storefront pages were already force-dynamic.
   const cartCount = summariseCart(await getCart()).itemCount;
 
+  // Signed in: Account opens the customer's orders. A failed session read must
+  // not take the header down, so it falls back to the sign-in link.
+  const signedIn = await getSessionUserId().then(
+    (id) => id !== null,
+    () => false,
+  );
+
   return (
     <header className="site-header">
       {isDemoMode && <p className="preview-banner">{DEMO_NOTICE}</p>}
@@ -104,7 +112,7 @@ export default async function Header() {
         </form>
 
         <nav className="site-header__actions" aria-label="Account and cart">
-          <Link href="/login" className="site-header__action">
+          <Link href={signedIn ? "/account/orders" : "/login"} className="site-header__action">
             <AccountIcon />
             <span className="site-header__action-label">Account</span>
           </Link>

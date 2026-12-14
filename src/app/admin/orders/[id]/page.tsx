@@ -74,6 +74,14 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
           <dd>
             {PAYMENT_METHOD_LABELS[order.paymentMethod]} · {PAYMENT_STATUS_LABELS[order.paymentStatus]}
           </dd>
+          {order.paymentMethod !== "COD" ? (
+            <>
+              <dt>Transaction ID</dt>
+              <dd>{order.paymentReference ?? "Not sent yet"}</dd>
+              <dt>Paid from</dt>
+              <dd>{order.paymentSender ?? "Not sent yet"}</dd>
+            </>
+          ) : null}
           <dt>Placed</dt>
           <dd>{order.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC</dd>
         </dl>

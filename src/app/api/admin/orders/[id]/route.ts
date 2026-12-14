@@ -3,6 +3,7 @@ import { z } from "zod";
 import { adminDenied, requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
+import { restoreOrderStock } from "@/lib/orders";
 import { ORDER_STATUSES, PAYMENT_STATUSES, checkOrderChange } from "@/lib/order-status";
 
 // PATCH /api/admin/orders/[id]  { status?, paymentStatus? }
@@ -76,27 +77,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       });
       if (updated.count === 0) throw new OrderChanged();
 
-      if (cancelling) {
-        for (const item of order.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { increment: item.quantity } },
-          });
-          if (item.variantId) {
-            // updateMany: the option may have been deleted since the sale.
-            await tx.productVariant.updateMany({
-              where: { id: item.variantId },
-              data: { stock: { increment: item.quantity } },
-            });
-          }
-        }
-        if (order.couponId) {
-          await tx.coupon.updateMany({
-            where: { id: order.couponId, usedCount: { gt: 0 } },
-            data: { usedCount: { decrement: 1 } },
-          });
-        }
-      }
+      if (cancelling) await restoreOrderStock(tx, order);
     });
   } catch (error) {
     if (error instanceof OrderChanged) {

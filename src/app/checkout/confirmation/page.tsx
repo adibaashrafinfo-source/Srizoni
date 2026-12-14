@@ -41,8 +41,8 @@ export default async function ConfirmationPage({
         <div className="confirm__badge" aria-hidden="true">✓</div>
         <h1 className="confirm__title">Thank you — your order is placed</h1>
         <p className="confirm__sub">
-          We have emailed a copy to you. Your order number is{" "}
-          <strong className="confirm__order-no">{order.id}</strong>.
+          Your order number is <strong className="confirm__order-no">{order.id}</strong>. Keep it if you need to contact
+          support. You can follow this order any time under My orders.
         </p>
 
         <dl className="confirm__facts">
@@ -54,7 +54,9 @@ export default async function ConfirmationPage({
             <dt>Payment</dt>
             <dd>
               {order.paymentMethod === "COD" ? "Cash on Delivery" : order.paymentMethod}
-              <span className="confirm__pending"> · pending verification</span>
+              <span className="confirm__pending">
+                {order.paymentMethod === "COD" ? " · pay when it arrives" : " · pending verification"}
+              </span>
             </dd>
           </div>
           <div className="confirm__fact">
@@ -75,8 +77,18 @@ export default async function ConfirmationPage({
             : `Your items ship separately from ${vendorCount} sellers.`}
         </p>
 
+        {order.paymentMethod !== "COD" ? (
+          <p className="muted-note">
+            Next step: pay with {order.paymentMethod === "BKASH" ? "bKash" : "Nagad"} and send us the transaction ID on your
+            order page. We confirm the order once we have matched it.
+          </p>
+        ) : null}
+
         <div className="confirm__actions">
-          <Link href="/" className="btn btn--primary">
+          <Link href={`/account/orders/${order.id}`} className="btn btn--primary">
+            {order.paymentMethod === "COD" ? "View this order" : "Pay and send details"}
+          </Link>
+          <Link href="/" className="btn btn--outline">
             Continue shopping
           </Link>
         </div>
