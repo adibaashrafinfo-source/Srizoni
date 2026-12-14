@@ -7,9 +7,9 @@ import { useEffect, useRef, useState } from "react";
  * One time per browser session, dismissible, mounted on the homepage only so
  * it can never sit in front of cart or checkout.
  *
- * TODO(coupon): there is no Coupon model in prisma/schema.prisma, so the code
- * below is a placeholder and is not redeemable at checkout yet. Add the model
- * (code, percent, expiry, usage cap) before advertising this for real.
+ * NOTE(coupon): WELCOME10 below is only a fixed string. It works at checkout
+ * only if an admin has created a coupon with that code (Admin > Coupons);
+ * otherwise the cart says the code is not valid. Create it before launch.
  */
 
 const SESSION_KEY = "welcome-offer-seen";
