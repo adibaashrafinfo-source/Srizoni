@@ -53,7 +53,21 @@ Server-এ `npm install` ও `prisma` CLI চালানো আটকে যে
 2. `prisma/migrations/` ফোল্ডারের SQL ফাইলগুলো **নামের ক্রম অনুযায়ী** একটার পর একটা import করুন:
    - `20261210170928_init/migration.sql`
    - `20261210174134_add_cart_and_coupon/migration.sql`
-3. Admin account তৈরি করতে `prisma/seed.ts`-এর তথ্য ব্যবহার করুন। Seed-এর default password (`ChangeMe123!`) প্রথমেই বদলান।
+3. Migration শেষ হলে যাচাই করুন। phpMyAdmin-এর SQL ট্যাবে চালান:
+   ```sql
+   SHOW TABLES;
+   ```
+   এখানে `User`, `Vendor`, `Category`, `Product`, `ProductImage`, `Order`, `OrderItem`, `Payout`, `CourierBooking`, `Review`, `Cart`, `CartItem`, `Coupon` — এই table গুলো দেখা উচিত।
+
+4. **Admin account তৈরি (নিজের password দিয়ে):** আপনার নিজের কম্পিউটারে project folder-এ চালান:
+   ```bash
+   node scripts/create-admin.mjs আপনার@ইমেইল.com আপনার-password
+   ```
+   - Password কমপক্ষে ৮ অক্ষরের হতে হবে। এটা কোথাও লিখে রাখবেন না বা chat-এ পেস্ট করবেন না।
+   - Script একটা SQL statement প্রিন্ট করবে। সেটা কপি করে phpMyAdmin-এ `zamanspe_srizoni` database-এ চালান।
+   - একই ইমেইল আগে থেকে থাকলে সেই user-কে `ADMIN` বানানো হবে এবং password বদলে যাবে।
+   - চালানোর পর `SELECT email, role FROM User WHERE role = 'ADMIN';` দিয়ে দেখুন admin যুক্ত হয়েছে কিনা।
+   - Default `ChangeMe123!` আর ব্যবহার করবেন না।
 
 ---
 
