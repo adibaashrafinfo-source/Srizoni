@@ -63,7 +63,6 @@ export default async function Header() {
           <span className="site-header__wordmark-accent">.</span>
         </Link>
 
-        {/* TODO(search): /search route is not built yet — see build-prompts.md */}
         <form className="site-header__search" action="/search" method="get" role="search">
           <label htmlFor="site-search" className="sr-only">
             Search products

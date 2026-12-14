@@ -76,10 +76,6 @@ export default async function ConfirmationPage({
         </p>
 
         <div className="confirm__actions">
-          {/* TODO(tracking): /orders is built in a later prompt (section 6). */}
-          <Link href="/orders" className="btn btn--outline">
-            Track Order
-          </Link>
           <Link href="/" className="btn btn--primary">
             Continue shopping
           </Link>
