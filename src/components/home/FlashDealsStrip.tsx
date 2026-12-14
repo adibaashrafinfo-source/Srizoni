@@ -8,19 +8,22 @@ import CountdownTimer from "./CountdownTimer";
  * The countdown itself is the only client-side piece.
  */
 export default function FlashDealsStrip({
+  title,
   products,
   deadline,
 }: {
+  /** Heading from the storefront editor. Empty hides the whole section. */
+  title: string;
   products: ProductCardData[];
   deadline: string;
 }) {
-  if (products.length === 0) return null;
+  if (!title || products.length === 0) return null;
 
   return (
     <section className="section" id="flash-deals" aria-labelledby="flash-deals-heading">
       <div className="flash__header">
         <h2 className="section__title" id="flash-deals-heading">
-          Flash Deals
+          {title}
         </h2>
         <p className="flash__timer">
           <span className="flash__timer-label">Ends in</span>

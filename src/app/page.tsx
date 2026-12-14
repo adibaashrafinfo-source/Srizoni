@@ -7,6 +7,8 @@ import {
   type ProductCardData,
 } from "@/lib/products";
 import HeroCarousel from "@/components/home/HeroCarousel";
+import PromoBanner from "@/components/home/PromoBanner";
+import { loadSiteContent } from "@/lib/site";
 import FlashDealsStrip from "@/components/home/FlashDealsStrip";
 import CategoryStrip, { type CategoryStripItem } from "@/components/home/CategoryStrip";
 import CategoryGrid, { type CategoryTile } from "@/components/home/CategoryGrid";
@@ -119,15 +121,22 @@ async function loadHome(): Promise<HomeData> {
 }
 
 export default async function HomePage() {
-  const { gridProducts, flashDeals, stripCategories, tileCategories } = isDemoMode
-    ? loadDemoHome()
-    : await loadHome();
+  const [{ gridProducts, flashDeals, stripCategories, tileCategories }, site] = await Promise.all([
+    isDemoMode ? Promise.resolve(loadDemoHome()) : loadHome(),
+    loadSiteContent(),
+  ]);
+  const heroSlides = site.heroSlides.filter((s) => s.isActive);
 
   return (
     <>
       <main className="container">
-        <HeroCarousel />
-        <FlashDealsStrip products={flashDeals} deadline={endOfTodayISO()} />
+        {heroSlides.length > 0 && <HeroCarousel slides={heroSlides} />}
+        <PromoBanner text={site.settings["home.banner.text"]} href={site.settings["home.banner.href"]} />
+        <FlashDealsStrip
+          title={site.settings["home.flash.title"]}
+          products={flashDeals}
+          deadline={endOfTodayISO()}
+        />
         <CategoryStrip categories={stripCategories} />
         <CategoryGrid categories={tileCategories} />
         <ProductGrid initialProducts={gridProducts} categories={stripCategories} />

@@ -2624,3 +2624,21 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 600px) {
   .variant-editor__row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* UI-5 — homepage promo banner (text and link from the storefront editor) */
+.home-banner {
+  margin-block: var(--space-md);
+  background: var(--color-brand-primary);
+  border-radius: var(--radius-md);
+}
+.home-banner__link {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  text-align: center;
+  color: var(--color-text-on-brand);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+.home-banner__link:hover { text-decoration: underline; }
+.home-banner__link:focus-visible { outline: 2px solid var(--color-text-on-brand); outline-offset: -4px; }
