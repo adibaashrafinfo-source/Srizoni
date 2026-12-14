@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Footer from "@/components/home/Footer";
 import ProfileForm from "@/components/account/ProfileForm";
 import PasswordForm from "@/components/account/PasswordForm";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
+import { demoCustomer } from "@/lib/demo-account";
 import { getSessionUserId } from "@/lib/customer";
 
 /**
@@ -18,13 +18,23 @@ export default async function AccountSettingsPage() {
   if (isDemoMode) {
     return (
       <>
-        <main className="container account">
+        <div className="account__head">
           <h1 className="account__title">Account settings</h1>
-          <div className="portal-notice" role="status">
-            <p className="portal-notice__body">Preview mode: there are no accounts. Connect a database to try this.</p>
+        </div>
+        <section className="portal-panel" aria-labelledby="profile-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="profile-heading">Your details</h2>
           </div>
-        </main>
-        <Footer />
+          <dl className="order-facts">
+            <dt>Name</dt>
+            <dd>{demoCustomer.name}</dd>
+            <dt>Mobile number</dt>
+            <dd>{demoCustomer.phone}</dd>
+            <dt>Email</dt>
+            <dd>{demoCustomer.email}</dd>
+          </dl>
+          <p className="portal-form__hint">Editing and password change switch on once the database is connected.</p>
+        </section>
       </>
     );
   }
@@ -36,8 +46,7 @@ export default async function AccountSettingsPage() {
 
   return (
     <>
-      <main className="container account">
-        <div className="account__head">
+      <div className="account__head">
           <h1 className="account__title">Account settings</h1>
           <Link className="btn btn--outline" href="/account/orders">
             My orders
@@ -61,8 +70,6 @@ export default async function AccountSettingsPage() {
           </div>
           <PasswordForm />
         </section>
-      </main>
-      <Footer />
     </>
   );
 }

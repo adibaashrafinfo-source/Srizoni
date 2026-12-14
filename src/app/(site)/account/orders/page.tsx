@@ -1,13 +1,12 @@
 import Link from "next/link";
-import StatusPill from "@/components/portal/StatusPill";
+import OrderCard from "@/components/account/OrderCard";
 import { redirect } from "next/navigation";
-import Footer from "@/components/home/Footer";
 import { Pager, readTableParams } from "@/components/vendor/table";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import { getSessionUserId } from "@/lib/customer";
-import { formatTaka, toMinor } from "@/lib/money";
-import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/order-status";
+import { toMinor } from "@/lib/money";
+import { demoCustomerOrders } from "@/lib/demo-account";
 
 /**
  * "My orders" (UI-9): the signed-in customer's own orders, newest first. The
@@ -27,13 +26,25 @@ export default async function MyOrdersPage({
   if (isDemoMode) {
     return (
       <>
-        <main className="container account">
+        <div className="account__head">
           <h1 className="account__title">My orders</h1>
-          <div className="portal-notice" role="status">
-            <p className="portal-notice__body">Preview mode: there are no accounts or orders. Connect a database to try this.</p>
-          </div>
-        </main>
-        <Footer />
+        </div>
+        <div className="order-list">
+          {demoCustomerOrders.map((order) => (
+            <OrderCard
+              key={order.id}
+              href={`${BASE_PATH}/${order.id}`}
+              shortId={order.ref}
+              placed={order.createdAt.toISOString().slice(0, 10)}
+              itemCount={order.itemCount}
+              totalMinor={order.totalMinor}
+              status={order.status}
+              paymentMethod={order.paymentMethod}
+              paymentStatus={order.paymentStatus}
+              needsDetails={order.needsDetails}
+            />
+          ))}
+        </div>
       </>
     );
   }
@@ -56,68 +67,44 @@ export default async function MyOrdersPage({
 
   return (
     <>
-      <main className="container account">
-        <div className="account__head">
-          <h1 className="account__title">My orders</h1>
-          <Link className="btn btn--outline" href="/account/settings">
-            Account settings
-          </Link>
-        </div>
+      <div className="account__head">
+        <h1 className="account__title">My orders</h1>
+        <Link className="btn btn--outline" href="/account/settings">
+          Account settings
+        </Link>
+      </div>
+      {total === 0 ? (
         <section className="portal-panel">
-          {total === 0 ? (
-            <p className="portal-panel__empty">
-              You have not placed an order yet. <Link href="/">Start shopping</Link>
-            </p>
-          ) : (
-            <>
-              <div className="data-table__scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col" className="data-table__th">Placed</th>
-                      <th scope="col" className="data-table__th">Order</th>
-                      <th scope="col" className="data-table__th is-numeric">Items</th>
-                      <th scope="col" className="data-table__th is-numeric">Total</th>
-                      <th scope="col" className="data-table__th">Payment</th>
-                      <th scope="col" className="data-table__th">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orders.map((order) => {
-                      const needsDetails =
-                        order.paymentMethod !== "COD" &&
-                        order.status !== "CANCELLED" &&
-                        order.paymentReference === null &&
-                        order.paymentStatus !== "VERIFIED";
-                      return (
-                        <tr key={order.id}>
-                          <td>{order.createdAt.toISOString().slice(0, 10)}</td>
-                          <td>
-                            <Link className="data-table__link" href={`${BASE_PATH}/${order.id}`}>
-                              <code className="order-ref">{order.id.slice(-8)}</code>
-                            </Link>
-                          </td>
-                          <td className="is-numeric">{order._count.items}</td>
-                          <td className="is-numeric">{formatTaka(toMinor(order.total))}</td>
-                          <td>
-                            {PAYMENT_METHOD_LABELS[order.paymentMethod]}{" "}
-                            <StatusPill status={needsDetails ? "PENDING" : order.paymentStatus} label={needsDetails ? "Send payment details" : PAYMENT_STATUS_LABELS[order.paymentStatus]} />
-                          </td>
-                          <td>
-                            <StatusPill status={order.status} label={ORDER_STATUS_LABELS[order.status]} />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <Pager basePath={BASE_PATH} sort="createdAt" dir="desc" page={page} pageSize={PAGE_SIZE} total={total} />
-            </>
-          )}
+          <p className="portal-panel__empty">
+            You have not placed an order yet. <Link href="/">Start shopping</Link>
+          </p>
         </section>
-      </main>
-      <Footer />
+      ) : (
+        <>
+          <div className="order-list">
+            {orders.map((order) => (
+              <OrderCard
+                key={order.id}
+                href={`${BASE_PATH}/${order.id}`}
+                shortId={order.id.slice(-8)}
+                placed={order.createdAt.toISOString().slice(0, 10)}
+                itemCount={order._count.items}
+                totalMinor={toMinor(order.total)}
+                status={order.status}
+                paymentMethod={order.paymentMethod}
+                paymentStatus={order.paymentStatus}
+                needsDetails={
+                  order.paymentMethod !== "COD" &&
+                  order.status !== "CANCELLED" &&
+                  order.paymentReference === null &&
+                  order.paymentStatus !== "VERIFIED"
+                }
+              />
+            ))}
+          </div>
+          <Pager basePath={BASE_PATH} sort="createdAt" dir="desc" page={page} pageSize={PAGE_SIZE} total={total} />
+        </>
+      )}
     </>
   );
 }

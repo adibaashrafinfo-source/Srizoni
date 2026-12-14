@@ -11,7 +11,7 @@ export default withAuth(
 
     // Read-only design preview: with no database there are no accounts, so the
     // admin panel opens on sample data. Never true once DATABASE_URL is set.
-    if (isDemoMode && path.startsWith("/admin")) {
+    if (isDemoMode && (path.startsWith("/admin") || path.startsWith("/account"))) {
       return NextResponse.next();
     }
 
@@ -26,7 +26,7 @@ export default withAuth(
   {
     callbacks: {
       authorized: ({ token, req }) => {
-        if (isDemoMode && /^\/admin(\/|$)/.test(req.nextUrl.pathname)) return true;
+        if (isDemoMode && /^\/(admin|account)(\/|$)/.test(req.nextUrl.pathname)) return true;
         return !!token;
       },
     },

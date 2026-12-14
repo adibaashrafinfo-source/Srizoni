@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import Footer from "@/components/home/Footer";
+import OrderSteps, { orderSteps } from "@/components/account/OrderSteps";
+import StatusPill from "@/components/portal/StatusPill";
 import CancelOrderButton from "@/components/account/CancelOrderButton";
 import PaymentReferenceForm from "@/components/account/PaymentReferenceForm";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
+import { demoCustomerOrder } from "@/lib/demo-account";
 import { getSessionUserId } from "@/lib/customer";
 import { loadSiteContent } from "@/lib/site";
 import { formatTaka, toMinor } from "@/lib/money";
@@ -13,7 +15,6 @@ import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
-  type OrderStatusValue,
 } from "@/lib/order-status";
 
 /**
@@ -24,17 +25,91 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-const RANK: Record<OrderStatusValue, number> = {
-  PENDING_PAYMENT: 0,
-  PAID: 1,
-  PROCESSING: 2,
-  SHIPPED: 3,
-  DELIVERED: 4,
-  CANCELLED: -1,
-};
-
 export default async function MyOrderPage({ params }: { params: { id: string } }) {
-  if (isDemoMode) notFound();
+  if (isDemoMode) {
+    const demo = demoCustomerOrder(params.id);
+    if (!demo) notFound();
+    const prepaid = demo.paymentMethod !== "COD";
+    const { steps, currentIndex } = orderSteps(demo.status, prepaid, demo.paymentStatus === "VERIFIED");
+    const cancelled = demo.status === "CANCELLED";
+    return (
+      <>
+        <p className="account__crumb">
+          <Link href="/account/orders">← My orders</Link>
+        </p>
+        <div className="account__head">
+          <h1 className="account__title">
+            Order <code className="order-ref">{demo.ref}</code>
+          </h1>
+          <StatusPill status={demo.status} label={ORDER_STATUS_LABELS[demo.status]} />
+        </div>
+        <p className="muted-note">Placed {demo.createdAt.toISOString().slice(0, 10)}</p>
+        <section className="portal-panel" aria-labelledby="progress-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="progress-heading">{cancelled ? "Order cancelled" : "Progress"}</h2>
+          </div>
+          {cancelled ? (
+            <p className="portal-form__hint">This order was cancelled. Your payment was refunded.</p>
+          ) : (
+            <OrderSteps steps={steps} currentIndex={currentIndex} />
+          )}
+        </section>
+        <section className="portal-panel" aria-label="Items">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title">Items</h2>
+          </div>
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Product</th>
+                  <th scope="col" className="data-table__th is-numeric">Qty</th>
+                  <th scope="col" className="data-table__th is-numeric">Price</th>
+                  <th scope="col" className="data-table__th is-numeric">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demo.items.map((item) => (
+                  <tr key={item.slug}>
+                    <td>
+                      <Link className="data-table__link" href={`/product/${item.slug}`}>{item.title}</Link>
+                      <span className="muted-block">Ships from {item.store}</span>
+                    </td>
+                    <td className="is-numeric">{item.qty}</td>
+                    <td className="is-numeric">{formatTaka(item.unitMinor)}</td>
+                    <td className="is-numeric">{formatTaka(item.lineMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section className="portal-panel" aria-labelledby="totals-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="totals-heading">Payment and totals</h2>
+          </div>
+          <dl className="order-facts">
+            <dt>Method</dt>
+            <dd>{PAYMENT_METHOD_LABELS[demo.paymentMethod]}</dd>
+            <dt>Delivery to</dt>
+            <dd className="order-facts__address">{demo.shippingName}, {demo.shippingPhone}, {demo.shippingAddress}</dd>
+            <dt>Subtotal</dt>
+            <dd>{formatTaka(demo.subtotalMinor)}</dd>
+            <dt>Delivery</dt>
+            <dd>{formatTaka(demo.deliveryMinor)}</dd>
+            {demo.discountMinor > 0 ? (
+              <>
+                <dt>Discount</dt>
+                <dd>−{formatTaka(demo.discountMinor)}</dd>
+              </>
+            ) : null}
+            <dt>Total</dt>
+            <dd><strong>{formatTaka(demo.totalMinor)}</strong></dd>
+          </dl>
+        </section>
+      </>
+    );
+  }
 
   const customerId = await getSessionUserId();
   if (!customerId) redirect(`/login?callbackUrl=/account/orders/${params.id}`);
@@ -76,17 +151,7 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
 
   const prepaid = order.paymentMethod !== "COD";
   const cancelled = order.status === "CANCELLED";
-  const rank = RANK[order.status];
-  const paymentConfirmed = order.paymentStatus === "VERIFIED" || rank >= 1;
-
-  const steps: { label: string; done: boolean }[] = [
-    { label: "Order placed", done: true },
-    ...(prepaid ? [{ label: "Payment confirmed", done: paymentConfirmed }] : []),
-    { label: "Processing", done: rank >= 2 },
-    { label: "Shipped", done: rank >= 3 },
-    { label: "Delivered", done: rank >= 4 },
-  ];
-  const currentIndex = steps.findIndex((s) => !s.done);
+  const { steps, currentIndex } = orderSteps(order.status, prepaid, order.paymentStatus === "VERIFIED");
 
   const merchantNumber =
     order.paymentMethod === "BKASH" ? site.settings["pay.bkash.number"] : order.paymentMethod === "NAGAD" ? site.settings["pay.nagad.number"] : "";
@@ -102,7 +167,6 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
 
   return (
     <>
-      <main className="container account">
         <p className="account__crumb">
           <Link href="/account/orders">← My orders</Link>
         </p>
@@ -125,17 +189,7 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
               {order.paymentStatus === "REFUNDED" ? " Your payment was refunded." : null}
             </p>
           ) : (
-            <ol className="order-steps">
-              {steps.map((step, i) => (
-                <li
-                  key={step.label}
-                  className={step.done ? "order-steps__step is-done" : i === currentIndex ? "order-steps__step is-current" : "order-steps__step"}
-                  aria-current={i === currentIndex ? "step" : undefined}
-                >
-                  {step.label}
-                </li>
-              ))}
-            </ol>
+            <OrderSteps steps={steps} currentIndex={currentIndex} />
           )}
           {canCancel ? <CancelOrderButton orderId={order.id} /> : null}
         </section>
@@ -302,8 +356,6 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
             </dd>
           </dl>
         </section>
-      </main>
-      <Footer />
     </>
   );
 }
