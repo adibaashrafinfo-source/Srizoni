@@ -254,8 +254,14 @@ model Review {
   rating     Int // 1-5
   comment    String?  @db.Text
   createdAt  DateTime @default(now())
+  /// Set when the customer changes their review after posting it.
+  editedAt   DateTime?
+  /// Admin moderation: a hidden review is not shown and not counted in ratings.
+  isHidden   Boolean  @default(false)
 
-  @@index([productId])
+  /// One review per customer per product; the API upserts on this pair.
+  @@unique([productId, customerId])
+  @@index([isHidden, createdAt])
 }
 
 // Cookie-backed cart: the browser holds only the cart id, never prices.

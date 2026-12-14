@@ -13,6 +13,7 @@ const NAV = [
   { key: "products", label: "Products", href: "/admin/products" },
   { key: "orders", label: "Orders", href: "/admin/orders" },
   { key: "coupons", label: "Coupons", href: "/admin/coupons" },
+  { key: "reviews", label: "Reviews", href: "/admin/reviews" },
   { key: "payouts", label: "Payouts", href: "/admin/payouts" },
   { key: "reports", label: "Reports", href: "/admin/reports", upcoming: true },
   { key: "settings", label: "Settings", href: "/admin/settings", upcoming: true },

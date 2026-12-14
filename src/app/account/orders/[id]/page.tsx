@@ -55,6 +55,19 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
   ]);
   if (!order) notFound();
 
+  // On a delivered order each product links to its review box ("Write" or "Edit").
+  const reviewed =
+    order.status === "DELIVERED"
+      ? new Set(
+          (
+            await prisma.review.findMany({
+              where: { customerId, productId: { in: order.items.map((i) => i.productId) } },
+              select: { productId: true },
+            })
+          ).map((r) => r.productId),
+        )
+      : new Set<string>();
+
   const prepaid = order.paymentMethod !== "COD";
   const cancelled = order.status === "CANCELLED";
   const rank = RANK[order.status];
@@ -218,6 +231,14 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
                           {item.product.title}
                         </Link>
                         {item.variantLabel ? <span className="muted-inline"> · {item.variantLabel}</span> : null}
+                        {order.status === "DELIVERED" ? (
+                          <span className="muted-inline">
+                            {" · "}
+                            <Link className="data-table__link" href={`/product/${item.product.slug}#write-review`}>
+                              {reviewed.has(item.productId) ? "Edit your review" : "Write a review"}
+                            </Link>
+                          </span>
+                        ) : null}
                       </td>
                       <td className="is-numeric">{item.quantity}</td>
                       <td className="is-numeric">{formatTaka(toMinor(item.unitPrice))}</td>

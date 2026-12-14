@@ -1316,6 +1316,27 @@ a { color: inherit; text-decoration: none; }
 
 .vendor-rail { padding-top: var(--space-xs); }
 
+/* Write a review -------------------------------------------------------- */
+.review-form { margin-bottom: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--color-surface-border); }
+.review-form__title { margin: 0 0 var(--space-sm); font-size: var(--font-size-md); }
+.star-picker { border: 0; padding: 0; margin: 0; }
+.star-picker__row { display: flex; gap: var(--space-xs); }
+.star-picker__star {
+  position: relative;
+  cursor: pointer;
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  color: var(--color-surface-border);
+  min-width: var(--space-xl);
+  min-height: var(--space-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.star-picker__star.is-on { color: var(--color-brand-primary); }
+.star-picker__star:hover { color: var(--color-brand-primary); }
+.star-picker__star:focus-within { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; border-radius: var(--radius-sm); }
+
 @media (min-width: 900px) {
   .pdp__layout { grid-template-columns: 1fr 1fr; gap: var(--space-xxl); }
   .pdp__title { font-size: var(--font-size-xxl); }

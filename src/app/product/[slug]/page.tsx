@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getSessionUserId } from "@/lib/customer";
+import { REVIEW_COMMENT_MAX, hasReceivedProduct, publicReviewerName, visibleReviewWhere } from "@/lib/reviews";
 import {
   productCardInclude,
   approvedProductWhere,
@@ -19,6 +21,7 @@ import BuyPanel from "@/components/product/BuyPanel";
 import RatingSummary from "@/components/product/RatingSummary";
 import Collapsible from "@/components/product/Collapsible";
 import ReviewList, { type ReviewItem } from "@/components/product/ReviewList";
+import ReviewForm from "@/components/product/ReviewForm";
 import VendorProductsRail from "@/components/product/VendorProductsRail";
 import ServiceRows, { type ServiceRow } from "@/components/product/ServiceRows";
 import StoreCard from "@/components/product/StoreCard";
@@ -97,11 +100,28 @@ async function loadProduct(slug: string): Promise<PdpProduct | null> {
       specs: { orderBy: { sortOrder: "asc" } },
       variants: { orderBy: { sortOrder: "asc" }, select: { id: true, value: true, stock: true } },
       reviews: {
+        where: visibleReviewWhere,
         orderBy: { createdAt: "desc" },
         include: { customer: { select: { name: true } } },
       },
     },
   });
+}
+
+type ReviewerState =
+  | { kind: "signed-out" }
+  | { kind: "not-received" }
+  | { kind: "can"; mine: { rating: number; comment: string; isHidden: boolean } | null };
+
+async function reviewerState(productId: string): Promise<ReviewerState> {
+  const customerId = await getSessionUserId();
+  if (!customerId) return { kind: "signed-out" };
+  if (!(await hasReceivedProduct(customerId, productId))) return { kind: "not-received" };
+  const mine = await prisma.review.findUnique({
+    where: { productId_customerId: { productId, customerId } },
+    select: { rating: true, comment: true, isHidden: true },
+  });
+  return { kind: "can", mine: mine ? { rating: mine.rating, comment: mine.comment ?? "", isHidden: mine.isHidden } : null };
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
@@ -128,8 +148,11 @@ export default async function ProductPage({ params }: { params: { slug: string }
     rating: r.rating,
     comment: r.comment,
     createdAt: dateFmt.format(r.createdAt),
-    customerName: r.customer.name,
+    customerName: publicReviewerName(r.customer.name),
   }));
+
+  // Who may write a review here: a signed-in customer with a delivered order of this product.
+  const reviewer = isDemoMode ? null : await reviewerState(product.id);
 
   const site = await loadSiteContent();
   const shippingFee = Number(product.shippingFee);
@@ -269,6 +292,18 @@ export default async function ProductPage({ params }: { params: { slug: string }
             id="reviews"
             defaultOpen
           >
+            <div id="write-review">
+              {reviewer?.kind === "can" ? (
+                <ReviewForm productId={product.id} initial={reviewer.mine} maxLength={REVIEW_COMMENT_MAX} />
+              ) : reviewer?.kind === "signed-out" ? (
+                <p className="muted-note">
+                  <Link href={`/login?callbackUrl=${encodeURIComponent(`/product/${params.slug}#write-review`)}`}>Sign in</Link>{" "}
+                  to review this product after it has been delivered to you.
+                </p>
+              ) : reviewer?.kind === "not-received" ? (
+                <p className="muted-note">You can review this product once an order containing it has been delivered.</p>
+              ) : null}
+            </div>
             <ReviewList reviews={reviews} />
           </Collapsible>
 

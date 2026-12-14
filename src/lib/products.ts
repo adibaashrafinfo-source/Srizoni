@@ -20,7 +20,7 @@ export const approvedProductWhere = {
 export const productCardInclude = {
   images: { take: 1, orderBy: { sortOrder: "asc" } },
   vendor: { select: { storeName: true } },
-  reviews: { select: { rating: true } },
+  reviews: { where: { isHidden: false }, select: { rating: true } },
 } satisfies Prisma.ProductInclude;
 
 export const PLACEHOLDER_IMAGE = "/uploads/placeholder.svg";

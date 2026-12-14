@@ -56,7 +56,7 @@ export default async function VendorOverview() {
       select: { vendorPayable: true },
     }),
     prisma.review.aggregate({
-      where: { product: { vendorId: vendor.id } },
+      where: { product: { vendorId: vendor.id }, isHidden: false },
       _avg: { rating: true },
       _count: { rating: true },
     }),
