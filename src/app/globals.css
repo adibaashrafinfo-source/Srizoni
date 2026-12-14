@@ -2642,3 +2642,11 @@ a { color: inherit; text-decoration: none; }
 }
 .home-banner__link:hover { text-decoration: underline; }
 .home-banner__link:focus-visible { outline: 2px solid var(--color-text-on-brand); outline-offset: -4px; }
+
+/* UI-7 — admin product list: Live/Hidden switch in the Listing column */
+.listing-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}

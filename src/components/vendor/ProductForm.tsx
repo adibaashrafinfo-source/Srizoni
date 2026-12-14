@@ -34,28 +34,54 @@ type VariantRow = { value: string; sku: string; stock: string };
 const MAX_SPECS = 20;
 const MAX_VARIANTS = 30;
 
+/** Current values when editing an existing product (admin edit page). */
+export type ProductFormInitial = {
+  title: string;
+  description: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  categoryId: string | null;
+  condition: string;
+  badges: ProductBadge[];
+  shippingFee: number;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
+  returnDays: number;
+  warrantyText: string | null;
+  images: string[];
+  specs: SpecRow[];
+  variantOptionName: string | null;
+  variants: VariantRow[];
+};
+
 export default function ProductForm({
   categories,
   vendors,
   endpoint = "/api/products",
+  method = "POST",
   successHref = "/vendor/products",
   cancelHref = "/vendor/products",
+  initial,
 }: {
   categories: { id: string; name: string }[];
-  /** Admin mode only: approved vendors the product can be listed under. */
+  /** Admin create only: approved vendors the product can be listed under. */
   vendors?: { id: string; name: string }[];
   endpoint?: string;
+  /** POST creates; PATCH updates the product at `endpoint`. */
+  method?: "POST" | "PATCH";
   successHref?: string;
   cancelHref?: string;
+  initial?: ProductFormInitial;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [specs, setSpecs] = useState<SpecRow[]>([]);
-  const [optionName, setOptionName] = useState("");
-  const [variants, setVariants] = useState<VariantRow[]>([]);
-  const [badges, setBadges] = useState<ProductBadge[]>([]);
+  const [specs, setSpecs] = useState<SpecRow[]>(initial?.specs ?? []);
+  const [optionName, setOptionName] = useState(initial?.variantOptionName ?? "");
+  const [variants, setVariants] = useState<VariantRow[]>(initial?.variants ?? []);
+  const [badges, setBadges] = useState<ProductBadge[]>(initial?.badges ?? []);
 
   function toggleBadge(b: ProductBadge) {
     setBadges((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
@@ -124,7 +150,7 @@ export default function ProductForm({
 
     try {
       const res = await fetch(endpoint, {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -186,7 +212,7 @@ export default function ProductForm({
         <label className="portal-form__label" htmlFor="title">
           Product title
         </label>
-        <input className="portal-form__input" id="title" name="title" required minLength={3} />
+        <input className="portal-form__input" id="title" name="title" required minLength={3} defaultValue={initial?.title} />
         {fieldError("title") ? <p className="portal-form__hint is-error">{fieldError("title")}</p> : null}
       </div>
 
@@ -194,7 +220,7 @@ export default function ProductForm({
         <label className="portal-form__label" htmlFor="description">
           Description
         </label>
-        <textarea className="portal-form__input" id="description" name="description" rows={5} required minLength={10} />
+        <textarea className="portal-form__input" id="description" name="description" rows={5} required minLength={10} defaultValue={initial?.description} />
         {fieldError("description") ? (
           <p className="portal-form__hint is-error">{fieldError("description")}</p>
         ) : null}
@@ -213,6 +239,7 @@ export default function ProductForm({
             min="1"
             step="0.01"
             required
+            defaultValue={initial?.price}
           />
           {fieldError("price") ? <p className="portal-form__hint is-error">{fieldError("price")}</p> : null}
         </div>
@@ -221,7 +248,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="compareAtPrice">
             Was price (optional)
           </label>
-          <input className="portal-form__input" id="compareAtPrice" name="compareAtPrice" type="number" min="1" step="0.01" />
+          <input className="portal-form__input" id="compareAtPrice" name="compareAtPrice" type="number" min="1" step="0.01" defaultValue={initial?.compareAtPrice ?? undefined} />
           <p className="portal-form__hint">Higher than the price — shows a deal badge and a struck-through was-price.</p>
           {fieldError("compareAtPrice") ? (
             <p className="portal-form__hint is-error">{fieldError("compareAtPrice")}</p>
@@ -232,7 +259,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="stock">
             Stock
           </label>
-          <input className="portal-form__input" id="stock" name="stock" type="number" min="0" step="1" defaultValue={0} required />
+          <input className="portal-form__input" id="stock" name="stock" type="number" min="0" step="1" defaultValue={initial?.stock ?? 0} required />
           {fieldError("stock") ? <p className="portal-form__hint is-error">{fieldError("stock")}</p> : null}
         </div>
       </div>
@@ -242,7 +269,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="categoryId">
             Category
           </label>
-          <select className="portal-form__input" id="categoryId" name="categoryId" defaultValue="">
+          <select className="portal-form__input" id="categoryId" name="categoryId" defaultValue={initial?.categoryId ?? ""}>
             <option value="">Uncategorised</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -257,7 +284,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="condition">
             Condition
           </label>
-          <select className="portal-form__input" id="condition" name="condition" defaultValue="NEW">
+          <select className="portal-form__input" id="condition" name="condition" defaultValue={initial?.condition ?? "NEW"}>
             {PRODUCT_CONDITIONS.map((c) => (
               <option key={c} value={c}>
                 {PRODUCT_CONDITION_LABELS[c]}
@@ -285,7 +312,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="shippingFee">
             Delivery fee (BDT)
           </label>
-          <input className="portal-form__input" id="shippingFee" name="shippingFee" type="number" min="0" step="0.01" defaultValue={0} />
+          <input className="portal-form__input" id="shippingFee" name="shippingFee" type="number" min="0" step="0.01" defaultValue={initial?.shippingFee ?? 0} />
           <p className="portal-form__hint">0 means free delivery.</p>
           {fieldError("shippingFee") ? <p className="portal-form__hint is-error">{fieldError("shippingFee")}</p> : null}
         </div>
@@ -294,7 +321,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="deliveryMinDays">
             Delivery: fastest (days)
           </label>
-          <input className="portal-form__input" id="deliveryMinDays" name="deliveryMinDays" type="number" min="1" max="60" step="1" defaultValue={3} />
+          <input className="portal-form__input" id="deliveryMinDays" name="deliveryMinDays" type="number" min="1" max="60" step="1" defaultValue={initial?.deliveryMinDays ?? 3} />
           {fieldError("deliveryMinDays") ? (
             <p className="portal-form__hint is-error">{fieldError("deliveryMinDays")}</p>
           ) : null}
@@ -304,7 +331,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="deliveryMaxDays">
             Delivery: longest (days)
           </label>
-          <input className="portal-form__input" id="deliveryMaxDays" name="deliveryMaxDays" type="number" min="1" max="60" step="1" defaultValue={5} />
+          <input className="portal-form__input" id="deliveryMaxDays" name="deliveryMaxDays" type="number" min="1" max="60" step="1" defaultValue={initial?.deliveryMaxDays ?? 5} />
           {fieldError("deliveryMaxDays") ? (
             <p className="portal-form__hint is-error">{fieldError("deliveryMaxDays")}</p>
           ) : null}
@@ -316,7 +343,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="returnDays">
             Return window (days)
           </label>
-          <input className="portal-form__input" id="returnDays" name="returnDays" type="number" min="0" max="365" step="1" defaultValue={7} />
+          <input className="portal-form__input" id="returnDays" name="returnDays" type="number" min="0" max="365" step="1" defaultValue={initial?.returnDays ?? 7} />
           <p className="portal-form__hint">0 means no returns.</p>
           {fieldError("returnDays") ? <p className="portal-form__hint is-error">{fieldError("returnDays")}</p> : null}
         </div>
@@ -325,7 +352,7 @@ export default function ProductForm({
           <label className="portal-form__label" htmlFor="warrantyText">
             Warranty (optional)
           </label>
-          <input className="portal-form__input" id="warrantyText" name="warrantyText" maxLength={191} placeholder="e.g. 1-year brand warranty" />
+          <input className="portal-form__input" id="warrantyText" name="warrantyText" maxLength={191} placeholder="e.g. 1-year brand warranty" defaultValue={initial?.warrantyText ?? ""} />
           {fieldError("warrantyText") ? <p className="portal-form__hint is-error">{fieldError("warrantyText")}</p> : null}
         </div>
       </div>
@@ -449,6 +476,7 @@ export default function ProductForm({
           name="images"
           rows={4}
           required
+          defaultValue={initial?.images.join("\n")}
           placeholder={"/uploads/photos/my-product-1.webp\nhttps://example.com/my-product-2.jpg"}
         />
         <p className="portal-form__hint">
@@ -460,7 +488,7 @@ export default function ProductForm({
 
       <div className="portal-form__actions">
         <button className="btn btn--primary" type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save product"}
+          {busy ? "Saving…" : initial ? "Save changes" : "Save product"}
         </button>
         <button className="btn btn--outline" type="button" onClick={() => router.push(cancelHref)} disabled={busy}>
           Cancel

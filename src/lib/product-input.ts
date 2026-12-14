@@ -159,3 +159,70 @@ export async function createProduct(vendorId: string, data: ProductInput) {
     select: { id: true, slug: true, title: true },
   });
 }
+
+/**
+ * Replaces a product's editable fields. The slug stays as it was, so existing
+ * links keep working when a title is corrected.
+ *
+ * Options are reconciled, not recreated: an option whose value matches an
+ * existing one (ignoring case) keeps its row, so cart and order lines that
+ * point at it stay attached. Options that were removed are deleted; cart lines
+ * for a deleted option are removed by the database (CartItem cascade), while
+ * order history keeps its snapshot label (OrderItem.variantId is set to null).
+ */
+export async function updateProduct(productId: string, data: ProductInput) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.productVariant.findMany({
+      where: { productId },
+      select: { id: true, value: true },
+    });
+    const byValue = new Map(existing.map((v) => [v.value.toLowerCase(), v.id]));
+    const kept = new Set<string>();
+
+    for (const [sortOrder, x] of data.variants.entries()) {
+      const id = byValue.get(x.value.toLowerCase());
+      const fields = { value: x.value, sku: x.sku ? x.sku : null, stock: x.stock, sortOrder };
+      if (id) {
+        kept.add(id);
+        await tx.productVariant.update({ where: { id }, data: fields });
+      } else {
+        await tx.productVariant.create({ data: { productId, ...fields } });
+      }
+    }
+
+    const removed = existing.filter((v) => !kept.has(v.id)).map((v) => v.id);
+    if (removed.length > 0) {
+      await tx.productVariant.deleteMany({ where: { id: { in: removed } } });
+    }
+
+    await tx.productImage.deleteMany({ where: { productId } });
+    await tx.productSpec.deleteMany({ where: { productId } });
+
+    return tx.product.update({
+      where: { id: productId },
+      data: {
+        categoryId: data.categoryId ?? null,
+        title: data.title,
+        description: data.description,
+        price: data.price.toFixed(2),
+        compareAtPrice: data.compareAtPrice === undefined ? null : data.compareAtPrice.toFixed(2),
+        stock: data.variants.length > 0 ? data.variants.reduce((n, x) => n + x.stock, 0) : data.stock,
+        variantOptionName: data.variants.length > 0 ? data.variantOptionName ?? null : null,
+        condition: data.condition,
+        badges: data.badges.length > 0 ? data.badges : Prisma.DbNull,
+        shippingFee: data.shippingFee.toFixed(2),
+        deliveryMinDays: data.deliveryMinDays,
+        deliveryMaxDays: data.deliveryMaxDays,
+        returnDays: data.returnDays,
+        warrantyText: data.warrantyText ? data.warrantyText : null,
+        images: {
+          create: data.images.map((url, sortOrder) => ({ url, sortOrder })),
+        },
+        specs: {
+          create: data.specs.map((s, sortOrder) => ({ label: s.label, value: s.value, sortOrder })),
+        },
+      },
+      select: { id: true, slug: true, title: true },
+    });
+  });
+}
