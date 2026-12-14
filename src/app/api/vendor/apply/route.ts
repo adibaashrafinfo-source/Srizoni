@@ -1,18 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { limit } from "@/lib/rate-limit";
-
-const applySchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  password: z.string().min(8),
-  phone: z.string().min(6),
-  storeName: z.string().min(2),
-  nid: z.string().optional(),
-});
+import { vendorApplySchema } from "@/lib/vendor-input";
 
 // POST /api/vendor/apply
 // Self-signup: creates User(role=VENDOR) + Vendor(status=PENDING).
@@ -21,7 +12,7 @@ export async function POST(req: NextRequest) {
   if (isDemoMode) return NextResponse.json({ error: DEMO_NOTICE }, { status: 503 });
   const limited = limit(req, "vendorApply");
   if (limited) return limited;
-  const parsed = applySchema.safeParse(await req.json().catch(() => null));
+  const parsed = vendorApplySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }

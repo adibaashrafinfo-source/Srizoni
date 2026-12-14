@@ -24,8 +24,8 @@ const FIELDS = [
     required: true,
     hint: "At least 8 characters.",
   },
-  { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", required: true, hint: "" },
-  { name: "storeName", label: "Store name", type: "text", autoComplete: "organization", required: true, hint: "Shown to shoppers on every one of your products." },
+  { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", required: true, hint: "A Bangladesh mobile number, like 01712345678." },
+  { name: "storeName", label: "Store name", type: "text", autoComplete: "organization", required: true, hint: "Shown to shoppers on every one of your products. One line, up to 60 characters." },
   {
     name: "nid",
     label: "NID / trade licence no.",
@@ -124,6 +124,9 @@ export default function VendorApplyPage() {
                 type={field.type}
                 autoComplete={field.autoComplete}
                 required={field.required}
+                maxLength={field.name === "storeName" ? 60 : field.name === "nid" ? 40 : field.name === "name" ? 80 : undefined}
+                inputMode={field.name === "phone" ? "tel" : undefined}
+                aria-invalid={fieldErrors[field.name]?.[0] ? true : undefined}
               />
               {fieldErrors[field.name]?.[0] ? (
                 <p className="portal-form__hint is-error">{fieldErrors[field.name]?.[0]}</p>
