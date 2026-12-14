@@ -9,6 +9,7 @@ import { fromMinor, toMinor } from "@/lib/money";
 import { readDefaultCommission } from "@/lib/platform-settings";
 import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
+import { limit } from "@/lib/rate-limit";
 
 // Input shape adapted for Prompt 4: the buyer comes from the next-auth
 // session (never the request body — that was spoofable) and the line items
@@ -38,6 +39,8 @@ export async function POST(req: NextRequest) {
   if (!customerId) {
     return NextResponse.json({ error: "You need to be signed in to place an order" }, { status: 401 });
   }
+  const limited = limit(req, "checkout", customerId);
+  if (limited) return limited;
 
   const body = await req.json().catch(() => null);
   const parsed = checkoutSchema.safeParse(body);

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { getSessionUserId } from "@/lib/customer";
 import { passwordChangeSchema } from "@/lib/account-input";
+import { limit } from "@/lib/rate-limit";
 
 // POST /api/account/password { currentPassword, newPassword }
 // Works for any signed-in role. The current password is required, so someone who
@@ -14,6 +15,8 @@ export async function POST(req: NextRequest) {
   if (isDemoMode) return NextResponse.json({ error: DEMO_NOTICE }, { status: 503 });
   const userId = await getSessionUserId();
   if (!userId) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  const limited = limit(req, "passwordChange", userId);
+  if (limited) return limited;
 
   const parsed = passwordChangeSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

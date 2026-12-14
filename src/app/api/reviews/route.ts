@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import { getSessionUserId } from "@/lib/customer";
+import { limit } from "@/lib/rate-limit";
 import { hasReceivedProduct, reviewInputSchema } from "@/lib/reviews";
 
 // POST /api/reviews { productId, rating, comment? }
@@ -16,6 +17,8 @@ export async function POST(req: NextRequest) {
   if (isDemoMode) return NextResponse.json({ error: PREVIEW }, { status: 409 });
   const customerId = await getSessionUserId();
   if (!customerId) return NextResponse.json({ error: "Sign in to write a review." }, { status: 401 });
+  const limited = limit(req, "review", customerId);
+  if (limited) return limited;
 
   const parsed = reviewInputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

@@ -5,6 +5,7 @@ import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { CART_COOKIE, discountForSubtotal, findCartById, summariseCart } from "@/lib/cart";
 import { toMinor } from "@/lib/money";
 import { isDemoMode } from "@/lib/demo";
+import { limit } from "@/lib/rate-limit";
 
 const DEMO_COUPON_ERROR = "Coupon codes aren't available in this preview.";
 
@@ -21,6 +22,8 @@ const applySchema = z.object({ code: z.string().min(1).max(64) });
 
 export async function POST(req: NextRequest) {
   if (isDemoMode) return NextResponse.json({ error: DEMO_COUPON_ERROR }, { status: 409 });
+  const limited = limit(req, "coupon");
+  if (limited) return limited;
   const parsed = applySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

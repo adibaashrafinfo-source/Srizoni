@@ -37,7 +37,9 @@ function LoginForm() {
       setError(
         res.error === "VENDOR_NOT_APPROVED"
           ? "Your vendor application is still pending admin approval."
-          : "Invalid email or password.",
+          : res.error === "TOO_MANY_ATTEMPTS"
+            ? "Too many sign-in attempts. Please wait about 15 minutes and try again."
+            : "Invalid email or password.",
       );
       setBusy(false);
       return;

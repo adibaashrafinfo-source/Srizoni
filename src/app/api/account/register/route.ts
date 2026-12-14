@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { registerSchema } from "@/lib/account-input";
+import { limit } from "@/lib/rate-limit";
 
 // POST /api/account/register { name, email, phone?, password }
 // Creates a customer account. The role is always CUSTOMER and is never read from the
@@ -10,6 +11,8 @@ import { registerSchema } from "@/lib/account-input";
 // Stores can apply through /api/vendor/apply instead.
 export async function POST(req: NextRequest) {
   if (isDemoMode) return NextResponse.json({ error: DEMO_NOTICE }, { status: 503 });
+  const limited = limit(req, "register");
+  if (limited) return limited;
 
   const parsed = registerSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
