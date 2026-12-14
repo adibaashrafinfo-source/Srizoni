@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCart, summariseCart } from "@/lib/cart";
 import { formatTaka } from "@/lib/money";
+import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import CartLineControls from "@/components/cart/CartLineControls";
 import CouponForm from "@/components/cart/CouponForm";
 import Footer from "@/components/home/Footer";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
   const cart = await getCart();
-  const totals = summariseCart(cart);
+  const totals = summariseCart(cart, { freeOverMinor: await loadFreeDeliveryOverMinor() });
 
   if (totals.groups.length === 0) {
     return (
@@ -111,11 +112,18 @@ export default async function CartPage() {
               <div className="summary__row">
                 <dt>Delivery</dt>
                 <dd>
-                  {totals.deliveryFeeMinor === 0
-                    ? "Calculated at checkout"
-                    : formatTaka(totals.deliveryFeeMinor)}
+                  {totals.deliveryFeeMinor === 0 ? "Free" : formatTaka(totals.deliveryFeeMinor)}
                 </dd>
               </div>
+              {totals.freeOverMinor !== null && totals.deliveryFeeMinor > 0 && (
+                <p className="muted-note">
+                  Free delivery on orders of {formatTaka(totals.freeOverMinor)} or more
+                  {totals.subtotalMinor - totals.discountMinor < totals.freeOverMinor
+                    ? ` — add ${formatTaka(totals.freeOverMinor - (totals.subtotalMinor - totals.discountMinor))} more`
+                    : ""}
+                  .
+                </p>
+              )}
               <div className="summary__row summary__row--total">
                 <dt>Total</dt>
                 <dd>{formatTaka(totals.totalMinor)}</dd>

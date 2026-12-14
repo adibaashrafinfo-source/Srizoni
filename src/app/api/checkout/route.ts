@@ -6,6 +6,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { CART_COOKIE, discountForSubtotal, findCartById } from "@/lib/cart";
 import { fromMinor, toMinor } from "@/lib/money";
+import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 
 // Input shape adapted for Prompt 4: the buyer comes from the next-auth
@@ -109,8 +110,6 @@ export async function POST(req: NextRequest) {
     };
   });
 
-  const deliveryFee = 0; // TODO: plug in Steadfast/Pathao rate card by district
-
   // Coupon: platform-funded. It reduces the order total only — note that the
   // lineItems above are already built, so every vendorPayable and commission
   // snapshot is computed on the undiscounted lineTotal and stays untouched.
@@ -124,7 +123,19 @@ export async function POST(req: NextRequest) {
     discountMinor = check.discountMinor;
   }
   const discount = fromMinor(discountMinor);
-  const total = fromMinor(subtotalMinor - discountMinor + toMinor(deliveryFee));
+
+  // Delivery: same rule the cart and checkout pages show (src/lib/delivery.ts).
+  // Platform-collected, so it is not part of any vendorPayable above.
+  const deliveryFeeMinor = deliveryFeeFor(
+    items.map((item) => {
+      const product = products.find((p) => p.id === item.productId)!;
+      return { vendorId: product.vendorId, shippingFeeMinor: toMinor(product.shippingFee) };
+    }),
+    subtotalMinor - discountMinor,
+    await loadFreeDeliveryOverMinor(),
+  );
+  const deliveryFee = fromMinor(deliveryFeeMinor);
+  const total = fromMinor(subtotalMinor - discountMinor + deliveryFeeMinor);
 
   const couponId = cart.coupon?.id ?? null;
   const couponCode = cart.coupon?.code ?? null;

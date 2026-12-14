@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { approvedProductWhere } from "@/lib/products";
+import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import {
   CART_COOKIE,
   cartCookieOptions,
@@ -55,7 +56,7 @@ function cartIdFrom(req: NextRequest): string | undefined {
 /** Serialises to a shape the client can render without knowing about Decimal. */
 async function cartPayload(cartId: string | undefined) {
   const cart = cartId ? await findCartById(cartId) : null;
-  const totals = summariseCart(cart);
+  const totals = summariseCart(cart, { freeOverMinor: await loadFreeDeliveryOverMinor() });
   return { cartId: cart?.id ?? null, ...totals };
 }
 
@@ -89,16 +90,16 @@ function demoLines(req: NextRequest): DemoCartLine[] {
   return parseDemoCart(req.cookies.get(DEMO_CART_COOKIE)?.value);
 }
 
-function demoResponse(lines: DemoCartLine[], status = 200) {
+async function demoResponse(lines: DemoCartLine[], status = 200) {
   const res = NextResponse.json(
-    { cartId: lines.length ? "demo" : null, ...summariseCart(demoCartFromLines(lines)) },
+    { cartId: lines.length ? "demo" : null, ...summariseCart(demoCartFromLines(lines), { freeOverMinor: await loadFreeDeliveryOverMinor() }) },
     { status }
   );
   res.cookies.set(DEMO_CART_COOKIE, serialiseDemoCart(lines), cartCookieOptions);
   return res;
 }
 
-function demoSetQuantity(req: NextRequest, productId: string, quantity: number, add: boolean) {
+async function demoSetQuantity(req: NextRequest, productId: string, quantity: number, add: boolean) {
   const product = demoProductById(productId);
   if (!product) {
     return NextResponse.json({ error: "Product is not available" }, { status: 404 });
@@ -113,11 +114,11 @@ function demoSetQuantity(req: NextRequest, productId: string, quantity: number, 
     );
   }
   const rest = lines.filter((l) => l.productId !== productId);
-  return demoResponse(nextQty > 0 ? [...rest, { productId, quantity: nextQty }] : rest);
+  return await demoResponse(nextQty > 0 ? [...rest, { productId, quantity: nextQty }] : rest);
 }
 
 export async function GET(req: NextRequest) {
-  if (isDemoMode) return demoResponse(demoLines(req));
+  if (isDemoMode) return await demoResponse(demoLines(req));
   return NextResponse.json(await cartPayload(cartIdFrom(req)));
 }
 

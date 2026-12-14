@@ -17,6 +17,7 @@ export const SITE_SETTING_KEYS = [
   "home.banner.href",
   "pay.bkash.number",
   "pay.nagad.number",
+  "delivery.freeOver",
   "trust.1.title", "trust.1.body",
   "trust.2.title", "trust.2.body",
   "trust.3.title", "trust.3.body",
@@ -34,7 +35,7 @@ export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
 
 export const SITE_SETTING_META: Record<
   SiteSettingKey,
-  { label: string; kind: "text" | "long" | "url" | "link"; max: number; group: string }
+  { label: string; kind: "text" | "long" | "url" | "link" | "money"; max: number; group: string }
 > = {
   "brand.tagline": { label: "Tagline (shown in footer)", kind: "text", max: 120, group: "Brand" },
   "home.flash.title": { label: "Flash deals heading (empty = hide the section)", kind: "text", max: 60, group: "Homepage" },
@@ -42,6 +43,7 @@ export const SITE_SETTING_META: Record<
   "home.banner.href": { label: "Promo banner link (path or https://)", kind: "link", max: 191, group: "Homepage" },
   "pay.bkash.number": { label: "bKash number customers pay to (empty = hide bKash instructions)", kind: "text", max: 20, group: "Payments" },
   "pay.nagad.number": { label: "Nagad number customers pay to (empty = hide Nagad instructions)", kind: "text", max: 20, group: "Payments" },
+  "delivery.freeOver": { label: "Free delivery when the order reaches this amount, in Taka (empty = delivery is never free)", kind: "money", max: 10, group: "Delivery" },
   "trust.1.title": { label: "Trust item 1 — title", kind: "text", max: 60, group: "Footer trust row" },
   "trust.1.body": { label: "Trust item 1 — text", kind: "long", max: 240, group: "Footer trust row" },
   "trust.2.title": { label: "Trust item 2 — title", kind: "text", max: 60, group: "Footer trust row" },
@@ -120,6 +122,7 @@ export const DEFAULT_SETTINGS: Record<SiteSettingKey, string> = {
   "home.banner.href": "/vendor/apply",
   "pay.bkash.number": "",
   "pay.nagad.number": "",
+  "delivery.freeOver": "",
   "trust.1.title": "Secure payment",
   "trust.1.body": "Payments are checked before an order is confirmed.",
   "trust.2.title": "Buyer protection",
@@ -181,11 +184,24 @@ const linkOrEmpty = z
     message: "Use a path starting with / (for example /about) or a full https:// link, or leave empty to hide it.",
   });
 
+// A Taka amount like 1500 or 1500.50, or empty.
+const moneyOrEmpty = z
+  .string()
+  .trim()
+  .max(10)
+  .refine((v) => v === "" || /^\d{1,7}(\.\d{1,2})?$/.test(v), { message: "Enter an amount like 1500, or leave empty." });
+
 const settingsShape = Object.fromEntries(
   SITE_SETTING_KEYS.map((key) => {
     const meta = SITE_SETTING_META[key];
     const field =
-      meta.kind === "url" ? urlOrEmpty : meta.kind === "link" ? linkOrEmpty : z.string().trim().max(meta.max);
+      meta.kind === "url"
+        ? urlOrEmpty
+        : meta.kind === "link"
+          ? linkOrEmpty
+          : meta.kind === "money"
+            ? moneyOrEmpty
+            : z.string().trim().max(meta.max);
     return [key, field];
   }),
 ) as unknown as Record<SiteSettingKey, z.ZodTypeAny>;

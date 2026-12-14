@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { toMinor } from "@/lib/money";
+import { deliveryFeeFor, feePerStore, type ShippingLine } from "@/lib/delivery";
 import type { DiscountType } from "@prisma/client";
 import {
   isDemoMode,
@@ -119,6 +120,8 @@ export type VendorGroup = {
   storeSlug: string;
   lines: CartLine[];
   subtotalMinor: number;
+  /** This store's delivery fee: the highest shipping fee among its lines (see src/lib/delivery.ts). */
+  shippingFeeMinor: number;
 };
 
 export type CartTotals = {
@@ -127,6 +130,10 @@ export type CartTotals = {
   subtotalMinor: number;
   discountMinor: number;
   deliveryFeeMinor: number;
+  /** The site's free-delivery threshold, when one is set. */
+  freeOverMinor: number | null;
+  /** True when stores charge delivery but the free-delivery rule waived it. */
+  deliveryWaived: boolean;
   totalMinor: number;
   couponCode: string | null;
 };
@@ -135,8 +142,12 @@ export type CartTotals = {
  * Groups a cart by vendor (layout-spec.md section 4: "Ships from: <Store>"
  * with its own subtotal) and totals it in minor units.
  */
-export function summariseCart(cart: CartWithItems | null): CartTotals {
+export function summariseCart(
+  cart: CartWithItems | null,
+  opts: { freeOverMinor?: number | null } = {},
+): CartTotals {
   const groups = new Map<string, VendorGroup>();
+  const shippingLines: ShippingLine[] = [];
   let subtotalMinor = 0;
   let itemCount = 0;
 
@@ -152,6 +163,7 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
 
     subtotalMinor += lineTotalMinor;
     itemCount += item.quantity;
+    shippingLines.push({ vendorId: p.vendorId, shippingFeeMinor: toMinor(p.shippingFee) });
 
     const group = groups.get(p.vendorId) ?? {
       vendorId: p.vendorId,
@@ -159,6 +171,7 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
       storeSlug: p.vendor.storeSlug,
       lines: [],
       subtotalMinor: 0,
+      shippingFeeMinor: 0,
     };
     group.lines.push({
       itemId: item.id,
@@ -182,9 +195,13 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
     ? discountForSubtotal(cart.coupon, subtotalMinor).discountMinor
     : 0;
 
-  // TODO(courier): flat zero until the Steadfast/Pathao rate card by district
-  // is wired. /api/checkout computes the same figure.
-  const deliveryFeeMinor = 0;
+  // Same rule as /api/checkout (src/lib/delivery.ts): one fee per store, summed,
+  // free when the order after coupon reaches the site's free-delivery amount.
+  const freeOverMinor = opts.freeOverMinor ?? null;
+  const storeFees = feePerStore(shippingLines);
+  for (const group of groups.values()) group.shippingFeeMinor = storeFees.get(group.vendorId) ?? 0;
+  const deliveryFeeMinor = deliveryFeeFor(shippingLines, subtotalMinor - discountMinor, freeOverMinor);
+  const chargedBeforeRule = [...storeFees.values()].reduce((n, fee) => n + fee, 0);
 
   return {
     groups: [...groups.values()],
@@ -192,6 +209,8 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
     subtotalMinor,
     discountMinor,
     deliveryFeeMinor,
+    freeOverMinor,
+    deliveryWaived: chargedBeforeRule > 0 && deliveryFeeMinor === 0,
     totalMinor: subtotalMinor - discountMinor + deliveryFeeMinor,
     couponCode: discountMinor > 0 ? cart?.coupon?.code ?? null : null,
   };

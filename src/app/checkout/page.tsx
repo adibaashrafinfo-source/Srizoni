@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getCart, summariseCart } from "@/lib/cart";
 import { formatTaka } from "@/lib/money";
+import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import CheckoutForm from "@/components/cart/CheckoutForm";
 import Footer from "@/components/home/Footer";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
@@ -23,7 +24,7 @@ export default async function CheckoutPage() {
   }
 
   const cart = await getCart();
-  const totals = summariseCart(cart);
+  const totals = summariseCart(cart, { freeOverMinor: await loadFreeDeliveryOverMinor() });
 
   if (totals.groups.length === 0) {
     return (
@@ -85,7 +86,7 @@ export default async function CheckoutPage() {
               )}
               <div className="summary__row">
                 <dt>Delivery fee</dt>
-                <dd>{formatTaka(totals.deliveryFeeMinor)}</dd>
+                <dd>{totals.deliveryFeeMinor === 0 ? "Free" : formatTaka(totals.deliveryFeeMinor)}</dd>
               </div>
               <div className="summary__row summary__row--total">
                 <dt>Total</dt>

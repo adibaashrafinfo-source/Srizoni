@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { CART_COOKIE, discountForSubtotal, findCartById, summariseCart } from "@/lib/cart";
 import { toMinor } from "@/lib/money";
 import { isDemoMode } from "@/lib/demo";
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   if (!check.ok) return NextResponse.json({ error: check.reason }, { status: 409 });
 
   await prisma.cart.update({ where: { id: cart.id }, data: { couponId: coupon.id } });
-  return NextResponse.json(summariseCart(await findCartById(cart.id)));
+  return NextResponse.json(summariseCart(await findCartById(cart.id), { freeOverMinor: await loadFreeDeliveryOverMinor() }));
 }
 
 export async function DELETE(req: NextRequest) {
@@ -50,5 +51,5 @@ export async function DELETE(req: NextRequest) {
   const cartId = req.cookies.get(CART_COOKIE)?.value;
   if (!cartId) return NextResponse.json({ error: "No cart" }, { status: 404 });
   await prisma.cart.update({ where: { id: cartId }, data: { couponId: null } });
-  return NextResponse.json(summariseCart(await findCartById(cartId)));
+  return NextResponse.json(summariseCart(await findCartById(cartId), { freeOverMinor: await loadFreeDeliveryOverMinor() }));
 }
