@@ -3,81 +3,32 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import type { HeroSlideItem } from "@/lib/site-config";
+
 /**
  * Hero banner carousel — layout-spec.md section 2.1 (3–5 slides, auto-rotate).
- *
- * TODO(content): slides are placeholders. There is no Banner model in
- * prisma/schema.prisma yet, so copy and links live here for now. When banners
- * become editable, add the model and pass slides in as a prop instead.
+ * Slides come from the admin storefront editor (HeroSlide table). With no
+ * active slides the section is not rendered at all.
  *
  * Tone note: slides lean on black/charcoal/tint surfaces, never a full-bleed
  * orange fill — layout-spec.md's "Color usage rule" keeps orange as accent.
  */
 
-type Slide = {
-  id: string;
-  eyebrow: string;
-  headline: string;
-  body: string;
-  ctaLabel: string;
-  href: string;
-  tone: "dark" | "charcoal" | "tint";
-};
-
-const SLIDES: Slide[] = [
-  {
-    id: "new-season",
-    eyebrow: "New season",
-    headline: "Thousands of deals, one cart",
-    body: "Buy from hundreds of independent sellers and check out just once.",
-    ctaLabel: "Shop the deals",
-    href: "#main-grid",
-    tone: "dark",
-  },
-  {
-    id: "flash",
-    eyebrow: "Today only",
-    headline: "Flash deals refreshed daily",
-    body: "Limited stock at reduced prices — when the timer ends, the price goes back.",
-    ctaLabel: "See flash deals",
-    href: "#flash-deals",
-    tone: "charcoal",
-  },
-  {
-    id: "cod",
-    eyebrow: "Pay your way",
-    headline: "bKash, Nagad or cash on delivery",
-    body: "Pay when it suits you. Every order is covered by our buyer protection.",
-    ctaLabel: "How it works",
-    href: "/about",
-    tone: "tint",
-  },
-  {
-    id: "vendor",
-    eyebrow: "For sellers",
-    headline: "Open your store this week",
-    body: "List your products, reach new customers and get paid on a clear schedule.",
-    ctaLabel: "Start selling",
-    href: "/vendor/apply",
-    tone: "dark",
-  },
-];
-
 const ROTATE_MS = 6000;
 
-export default function HeroCarousel() {
+export default function HeroCarousel({ slides }: { slides: HeroSlideItem[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   const go = useCallback((next: number) => {
-    setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
-  }, []);
+    setIndex(((next % slides.length) + slides.length) % slides.length);
+  }, [slides.length]);
 
   useEffect(() => {
     if (paused) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), ROTATE_MS);
+    const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), ROTATE_MS);
     return () => clearInterval(id);
-  }, [paused]);
+  }, [paused, slides.length]);
 
   // Respect users who have asked for reduced motion: stop auto-rotation.
   useEffect(() => {
@@ -88,7 +39,8 @@ export default function HeroCarousel() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  const slide = SLIDES[index];
+  if (slides.length === 0) return null;
+  const slide = slides[index] ?? slides[0];
 
   return (
     <section
@@ -125,9 +77,9 @@ export default function HeroCarousel() {
       </button>
 
       <div className="hero__dots" role="tablist" aria-label="Choose slide">
-        {SLIDES.map((s, i) => (
+        {slides.map((s, i) => (
           <button
-            key={s.id}
+            key={s.id ?? `slide-${i}`}
             type="button"
             role="tab"
             aria-selected={i === index}

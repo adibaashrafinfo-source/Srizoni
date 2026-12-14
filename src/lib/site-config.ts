@@ -12,6 +12,9 @@ import { z } from "zod";
 
 export const SITE_SETTING_KEYS = [
   "brand.tagline",
+  "home.flash.title",
+  "home.banner.text",
+  "home.banner.href",
   "trust.1.title", "trust.1.body",
   "trust.2.title", "trust.2.body",
   "trust.3.title", "trust.3.body",
@@ -29,9 +32,12 @@ export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
 
 export const SITE_SETTING_META: Record<
   SiteSettingKey,
-  { label: string; kind: "text" | "long" | "url"; max: number; group: string }
+  { label: string; kind: "text" | "long" | "url" | "link"; max: number; group: string }
 > = {
   "brand.tagline": { label: "Tagline (shown in footer)", kind: "text", max: 120, group: "Brand" },
+  "home.flash.title": { label: "Flash deals heading (empty = hide the section)", kind: "text", max: 60, group: "Homepage" },
+  "home.banner.text": { label: "Promo banner text (empty = hide the banner)", kind: "text", max: 160, group: "Homepage" },
+  "home.banner.href": { label: "Promo banner link (path or https://)", kind: "link", max: 191, group: "Homepage" },
   "trust.1.title": { label: "Trust item 1 — title", kind: "text", max: 60, group: "Footer trust row" },
   "trust.1.body": { label: "Trust item 1 — text", kind: "long", max: 240, group: "Footer trust row" },
   "trust.2.title": { label: "Trust item 2 — title", kind: "text", max: 60, group: "Footer trust row" },
@@ -49,6 +55,39 @@ export const SITE_SETTING_META: Record<
   "app.android": { label: "Android app link (empty = hidden)", kind: "url", max: 191, group: "App" },
   "app.ios": { label: "iOS app link (empty = hidden)", kind: "url", max: 191, group: "App" },
 };
+
+// ---------------------------------------------------------------------------
+// Homepage hero carousel slides (table HeroSlide)
+// ---------------------------------------------------------------------------
+
+export const HERO_TONES = ["dark", "charcoal", "tint"] as const;
+export type HeroTone = (typeof HERO_TONES)[number];
+export const HERO_TONE_LABELS: Record<HeroTone, string> = {
+  dark: "Black",
+  charcoal: "Charcoal",
+  tint: "Light tint",
+};
+export const HERO_SLIDE_MAX = 8;
+
+export type HeroSlideItem = {
+  id?: string;
+  eyebrow: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  href: string;
+  tone: HeroTone;
+  sortOrder: number;
+  isActive: boolean;
+};
+
+// Shown until an admin saves slides. Same copy the carousel used before it was editable.
+export const DEFAULT_HERO_SLIDES: HeroSlideItem[] = [
+  { eyebrow: "New season", headline: "Thousands of deals, one cart", body: "Buy from hundreds of independent sellers and check out just once.", ctaLabel: "Shop the deals", href: "/#main-grid", tone: "dark", sortOrder: 0, isActive: true },
+  { eyebrow: "Today only", headline: "Flash deals refreshed daily", body: "Limited stock at reduced prices — when the timer ends, the price goes back.", ctaLabel: "See flash deals", href: "/#flash-deals", tone: "charcoal", sortOrder: 1, isActive: true },
+  { eyebrow: "Pay your way", headline: "bKash, Nagad or cash on delivery", body: "Pay when it suits you. Every order is covered by our buyer protection.", ctaLabel: "How it works", href: "/about", tone: "tint", sortOrder: 2, isActive: true },
+  { eyebrow: "For sellers", headline: "Open your store this week", body: "List your products, reach new customers and get paid on a clear schedule.", ctaLabel: "Start selling", href: "/vendor/apply", tone: "dark", sortOrder: 3, isActive: true },
+];
 
 export const SITE_LINK_GROUPS = [
   "header-promo",
@@ -72,6 +111,9 @@ export type SiteLinkItem = { id?: string; group: SiteLinkGroup; label: string; h
 // Default copy — placeholder wording written for this brand. Replace in /admin/content.
 export const DEFAULT_SETTINGS: Record<SiteSettingKey, string> = {
   "brand.tagline": "Smart shopping. Better living.",
+  "home.flash.title": "Flash Deals",
+  "home.banner.text": "",
+  "home.banner.href": "/vendor/apply",
   "trust.1.title": "Secure payment",
   "trust.1.body": "Payments are checked before an order is confirmed.",
   "trust.2.title": "Buyer protection",
@@ -124,16 +166,37 @@ const urlOrEmpty = z
   .max(191)
   .refine((v) => v === "" || /^https:\/\/\S+$/.test(v), { message: "Use a full https:// link, or leave empty to hide it." });
 
+// A path or https link, or empty. Used where the value becomes an href.
+const linkOrEmpty = z
+  .string()
+  .trim()
+  .max(191)
+  .refine((v) => v === "" || /^\/[^\s]*$/.test(v) || /^https:\/\/\S+$/.test(v), {
+    message: "Use a path starting with / (for example /about) or a full https:// link, or leave empty to hide it.",
+  });
+
 const settingsShape = Object.fromEntries(
   SITE_SETTING_KEYS.map((key) => {
     const meta = SITE_SETTING_META[key];
-    const field = meta.kind === "url" ? urlOrEmpty : z.string().trim().max(meta.max);
+    const field =
+      meta.kind === "url" ? urlOrEmpty : meta.kind === "link" ? linkOrEmpty : z.string().trim().max(meta.max);
     return [key, field];
   }),
 ) as unknown as Record<SiteSettingKey, z.ZodTypeAny>;
 
+const heroSlideSchema = z.object({
+  eyebrow: z.string().trim().min(1).max(60),
+  headline: z.string().trim().min(1).max(120),
+  body: z.string().trim().min(1).max(240),
+  ctaLabel: z.string().trim().min(1).max(40),
+  href: hrefSchema,
+  tone: z.enum(HERO_TONES),
+  isActive: z.boolean().default(true),
+});
+
 export const siteContentSchema = z.object({
   settings: z.object(settingsShape),
+  heroSlides: z.array(heroSlideSchema).max(HERO_SLIDE_MAX),
   links: z
     .array(
       z.object({

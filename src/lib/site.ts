@@ -6,10 +6,14 @@ import {
   SITE_LINK_GROUPS,
   DEFAULT_SETTINGS,
   DEFAULT_LINKS,
+  DEFAULT_HERO_SLIDES,
   siteContentSchema,
+  HERO_TONES,
   type SiteSettingKey,
   type SiteLinkGroup,
   type SiteLinkItem,
+  type HeroSlideItem,
+  type HeroTone,
 } from "@/lib/site-config";
 
 export * from "@/lib/site-config";
@@ -24,6 +28,8 @@ export type SiteContent = {
   settings: Record<SiteSettingKey, string>;
   /** Every group key is present (possibly empty), in sortOrder. */
   links: Record<SiteLinkGroup, SiteLinkItem[]>;
+  /** Homepage carousel slides in sortOrder. Public reads return only active slides. */
+  heroSlides: HeroSlideItem[];
   /** True when the values came from the database rather than the defaults. */
   fromDatabase: boolean;
 };
@@ -35,7 +41,12 @@ function emptyLinks(): Record<SiteLinkGroup, SiteLinkItem[]> {
 function defaultContent(): SiteContent {
   const links = emptyLinks();
   for (const l of DEFAULT_LINKS) links[l.group].push({ ...l });
-  return { settings: { ...DEFAULT_SETTINGS }, links, fromDatabase: false };
+  return {
+    settings: { ...DEFAULT_SETTINGS },
+    links,
+    heroSlides: DEFAULT_HERO_SLIDES.map((s) => ({ ...s })),
+    fromDatabase: false,
+  };
 }
 
 /** Public read. `includeInactive` is for the admin editor only. */
@@ -43,9 +54,10 @@ export async function loadSiteContent(opts: { includeInactive?: boolean } = {}):
   if (isDemoMode) return defaultContent();
 
   try {
-    const [settingRows, linkRows] = await Promise.all([
+    const [settingRows, linkRows, slideRows] = await Promise.all([
       prisma.siteSetting.findMany(),
       prisma.siteLink.findMany({ orderBy: [{ group: "asc" }, { sortOrder: "asc" }] }),
+      prisma.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }] }),
     ]);
     if (settingRows.length === 0 && linkRows.length === 0) return defaultContent();
 
@@ -69,7 +81,21 @@ export async function loadSiteContent(opts: { includeInactive?: boolean } = {}):
         isActive: row.isActive,
       });
     }
-    return { settings, links, fromDatabase: true };
+    const heroSlides: HeroSlideItem[] = slideRows
+      .filter((row) => opts.includeInactive || row.isActive)
+      .map((row) => ({
+        id: row.id,
+        eyebrow: row.eyebrow,
+        headline: row.headline,
+        body: row.body,
+        ctaLabel: row.ctaLabel,
+        href: row.href,
+        tone: (HERO_TONES as readonly string[]).includes(row.tone) ? (row.tone as HeroTone) : "dark",
+        sortOrder: row.sortOrder,
+        isActive: row.isActive,
+      }));
+
+    return { settings, links, heroSlides, fromDatabase: true };
   } catch (error) {
     // Header and footer render on every page; a failed read must not take them down.
     console.error("[site] content read failed, showing defaults:", error);
@@ -96,5 +122,18 @@ export async function saveSiteContent(input: z.infer<typeof siteContentSchema>) 
     ),
     prisma.siteLink.deleteMany({}),
     prisma.siteLink.createMany({ data: linkRows }),
+    prisma.heroSlide.deleteMany({}),
+    prisma.heroSlide.createMany({
+      data: input.heroSlides.map((s, sortOrder) => ({
+        eyebrow: s.eyebrow,
+        headline: s.headline,
+        body: s.body,
+        ctaLabel: s.ctaLabel,
+        href: s.href,
+        tone: s.tone,
+        sortOrder,
+        isActive: s.isActive,
+      })),
+    }),
   ]);
 }

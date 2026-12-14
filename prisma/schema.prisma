@@ -334,6 +334,23 @@ model SiteLink {
   @@index([group, sortOrder])
 }
 
+/// Homepage hero carousel slides. `tone` is validated against HERO_TONES in
+/// src/lib/site-config.ts. Saved as a full replacement with the rest of the
+/// storefront content (see saveSiteContent in src/lib/site.ts).
+model HeroSlide {
+  id        String  @id @default(cuid())
+  eyebrow   String  @db.VarChar(60)
+  headline  String  @db.VarChar(120)
+  body      String  @db.VarChar(240)
+  ctaLabel  String  @db.VarChar(40)
+  href      String  @db.VarChar(191)
+  tone      String  @default("dark") @db.VarChar(12)
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  @@index([isActive, sortOrder])
+}
+
 enum ProductCondition {
   NEW
   USED
