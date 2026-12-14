@@ -9,6 +9,7 @@ import PortalShell, { type PortalNavItem } from "@/components/portal/PortalShell
 const NAV = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard" },
   { key: "vendors", label: "Vendors", href: "/admin/vendors" },
+  { key: "content", label: "Content", href: "/admin/content" },
   { key: "products", label: "Products", href: "/admin/products", upcoming: true },
   { key: "orders", label: "Orders", href: "/admin/orders", upcoming: true },
   { key: "payouts", label: "Payouts", href: "/admin/payouts" },
@@ -30,7 +31,7 @@ export default function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <PortalShell eyebrow="Admin panel" heading="Your Marketplace" nav={NAV} active={active} title={title} actions={actions}>
+    <PortalShell eyebrow="Admin panel" heading="Srizoni.com" nav={NAV} active={active} title={title} actions={actions}>
       {children}
     </PortalShell>
   );

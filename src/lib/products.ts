@@ -12,7 +12,7 @@ export const productCardInclude = {
   reviews: { select: { rating: true } },
 } satisfies Prisma.ProductInclude;
 
-export const PLACEHOLDER_IMAGE = "/uploads/placeholder.png";
+export const PLACEHOLDER_IMAGE = "/uploads/placeholder.svg";
 
 export type ProductCardData = {
   id: string;

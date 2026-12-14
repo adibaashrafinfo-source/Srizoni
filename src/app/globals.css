@@ -4,13 +4,17 @@
    font stack is allowed to appear; components must consume these variables.
    Naming: the JSON path, kebab-cased  (color.brand.primaryDark ->
    --color-brand-primary-dark).
-   Identity is our own: orange + black. Not Temu's palette.
+   Identity: Srizoni logo — navy primary, orange accent. Not Temu's palette.
 --------------------------------------------------------------------------- */
 :root {
   /* color.brand */
-  --color-brand-primary: #FF6A00;
-  --color-brand-primary-dark: #D95700;
-  --color-brand-primary-tint: #FFE8D9;
+  --color-brand-primary: #032B68;
+  --color-brand-primary-dark: #021F4D;
+  --color-brand-primary-tint: #E8EEF8;
+  --color-brand-accent: #F86000;
+  --color-brand-accent-dark: #B84A00;
+  --color-brand-yellow: #F8D800;
+  --color-brand-green: #1B7F0B;
   --color-brand-black: #111111;
   --color-brand-charcoal: #2A2A2A;
 
@@ -22,16 +26,17 @@
 
   /* color.text */
   --color-text-primary: #111111;
-  --color-text-secondary: #6B6B6B;
+  --color-text-secondary: #5C5C5C;
   --color-text-inverse: #FFFFFF;
-  --color-text-on-brand: #111111;
+  --color-text-on-brand: #FFFFFF;
+  --color-text-on-accent: #111111;
 
   /* color.status */
-  --color-status-success: #1A8F4C;
+  --color-status-success: #1B7F0B;
   --color-status-warning: #E0A800;
   --color-status-danger: #D7263D;
-  --color-status-deal-badge: #FF6A00;
-  --color-status-deal-badge-text: #FFFFFF;
+  --color-status-deal-badge: #F86000;
+  --color-status-deal-badge-text: #111111;
 
   /* typography.fontFamily */
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -140,18 +145,55 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* --------------------------------------------------------------------------
-   Global header — layout-spec.md section 1
-   Row 1: wordmark · search · account + cart     (search full-width on mobile)
-   Row 2: category links + "Sell on our platform"            (desktop only)
-   Black bar per the "Color usage rule": black for headers, orange reserved
-   for CTAs / prices / active states so it reads as an accent.
+   Header — Srizoni brand (logo-driven). Structure follows layout-spec §1:
+   Row 0: promo bar (CMS links, navy)
+   Row 1: logo · search · account + orders + cart  (search full-width on mobile)
+   Row 2: category links + "Sell on Srizoni" (desktop only)
+   White header so the full-colour logo reads correctly; navy and orange
+   carry the accents. Logo height is a structural constant, not a design token.
 -------------------------------------------------------------------------- */
+:root {
+  --logo-height: 40px;
+  --footer-logo-height: 36px;
+}
+
+/* Row 0 — promo bar */
+.site-promo {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+}
+
+.site-promo__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-lg);
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  margin: 0;
+  list-style: none;
+}
+
+.site-promo__item--extra { display: none; }
+
+.site-promo__link {
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-promo__link:hover { color: var(--color-brand-yellow); }
+
 .site-header {
   position: sticky;
   top: 0;
   z-index: var(--header-z);
-  background: var(--color-brand-black);
-  color: var(--color-text-inverse);
+  background: var(--color-surface-bg);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-surface-border);
   box-shadow: var(--shadow-card);
 }
 
@@ -164,17 +206,19 @@ a { color: inherit; text-decoration: none; }
   padding-bottom: var(--space-sm);
 }
 
-/* Wordmark — placeholder text logo until a real asset exists */
-.site-header__wordmark {
+/* Logo — the full-colour Srizoni asset from public/brand/ */
+.site-header__logo {
   order: 1;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.01em;
-  color: var(--color-text-inverse);
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
-.site-header__wordmark-accent { color: var(--color-brand-primary); }
+.site-header__logo img {
+  display: block;
+  height: var(--logo-height);
+  width: auto;
+}
 
 /* Search */
 .site-header__search {
@@ -187,6 +231,8 @@ a { color: inherit; text-decoration: none; }
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
+
+.site-header__search:focus-within { border-color: var(--color-brand-primary); }
 
 .site-header__search-input {
   flex: 1;
@@ -221,7 +267,7 @@ a { color: inherit; text-decoration: none; }
 
 .site-header__search-button:hover { background: var(--primary-button-hover); }
 
-/* Account + cart */
+/* Account + orders + cart */
 .site-header__actions {
   order: 2;
   margin-left: auto;
@@ -237,12 +283,12 @@ a { color: inherit; text-decoration: none; }
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
-  color: var(--color-text-inverse);
+  color: var(--color-text-primary);
   font-size: var(--font-size-xs);
   line-height: 1;
 }
 
-.site-header__action:hover { background: var(--color-brand-charcoal); }
+.site-header__action:hover { background: var(--color-brand-primary-tint); color: var(--color-brand-primary); }
 
 .site-header__action-label { display: none; }
 
@@ -255,8 +301,8 @@ a { color: inherit; text-decoration: none; }
   min-width: var(--space-md);
   padding: 0 var(--space-xs);
   border-radius: var(--radius-pill);
-  background: var(--color-brand-primary);
-  color: var(--color-text-on-brand);
+  background: var(--color-brand-accent);
+  color: var(--color-text-on-accent);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   line-height: var(--space-md);
@@ -264,7 +310,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Row 2 — category links, desktop only */
-.site-header__categories { display: none; }
+.site-header__categories {
+  display: none;
+  border-top: 1px solid var(--color-surface-border);
+}
 
 .site-header__categories-inner {
   display: flex;
@@ -279,12 +328,13 @@ a { color: inherit; text-decoration: none; }
   gap: var(--space-lg);
   min-width: 0;
   overflow-x: auto;
+  padding-top: var(--space-sm);
 }
 
 .site-header__category-link {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-inverse);
+  color: var(--color-text-primary);
   padding-bottom: var(--space-xs);
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -293,7 +343,7 @@ a { color: inherit; text-decoration: none; }
 .site-header__category-link:hover,
 .site-header__category-link[aria-current="page"] {
   color: var(--color-brand-primary);
-  border-bottom-color: var(--color-brand-primary);
+  border-bottom-color: var(--color-brand-accent);
 }
 
 .site-header__sell {
@@ -302,9 +352,24 @@ a { color: inherit; text-decoration: none; }
   font-weight: var(--font-weight-semibold);
   color: var(--color-brand-primary);
   white-space: nowrap;
+  padding-top: var(--space-sm);
 }
 
 .site-header__sell:hover { color: var(--color-brand-primary-dark); }
+
+.site-header__utility {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-top: var(--space-sm);
+}
+
+.site-header__utility .site-header__sell { margin-left: 0; padding-top: 0; }
+
+@media (min-width: 600px) {
+  .site-promo__item--extra { display: list-item; }
+}
 
 @media (min-width: 900px) {
   .site-header__row {
@@ -435,6 +500,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero__slide--dark { background: var(--color-brand-black); color: var(--color-text-inverse); }
+/* Eyebrow text on dark slides uses the logo orange (navy would vanish on black). */
+.hero__slide--dark .hero__eyebrow,
+.hero__slide--charcoal .hero__eyebrow { color: var(--color-brand-accent); }
 .hero__slide--charcoal { background: var(--color-brand-charcoal); color: var(--color-text-inverse); }
 .hero__slide--tint { background: var(--color-brand-primary-tint); color: var(--color-text-primary); }
 
@@ -735,71 +803,146 @@ a { color: inherit; text-decoration: none; }
   color: var(--color-text-secondary);
 }
 
-/* 2.6 Footer ------------------------------------------------------------- */
+/* 2.6 Footer — light surface, so the full-colour logo reads correctly.
+   Layout: trust row · link columns + app/social · logo, tagline, payments, legal. */
 .footer {
   margin-top: var(--space-xxl);
   padding: var(--space-xl) 0 var(--space-lg);
-  background: var(--color-brand-black);
-  color: var(--color-text-inverse);
+  background: var(--color-surface-bg-alt);
+  border-top: 1px solid var(--color-surface-border);
+  color: var(--color-text-primary);
 }
 
 .footer__trust {
-  list-style: none;
-  margin: 0 0 var(--space-xl);
-  padding: 0;
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-lg);
+  list-style: none;
+  margin: 0 0 var(--space-xl);
+  padding: 0 0 var(--space-xl);
+  border-bottom: 1px solid var(--color-surface-border);
 }
 
 .footer__trust-title {
-  margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
   color: var(--color-brand-primary);
+  margin: 0 0 var(--space-xs);
 }
 
 .footer__trust-body {
-  margin: 0;
   font-size: var(--font-size-sm);
-  color: var(--color-surface-border);
+  color: var(--color-text-secondary);
+  margin: 0;
 }
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+}
+
+.footer__heading {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-primary);
+}
+
+.footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.footer__link {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.footer__link:hover { color: var(--color-brand-primary); text-decoration: underline; }
+
+.footer__connect { display: grid; gap: var(--space-lg); }
+
+.footer__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer__pill {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-card);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.footer__pill:hover { border-color: var(--color-brand-primary); color: var(--color-brand-primary); }
 
 .footer__bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  align-items: center;
-  justify-content: space-between;
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-brand-charcoal);
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-surface-border);
 }
 
-.footer__links { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+.footer__brand { display: grid; gap: var(--space-sm); justify-items: start; }
 
-.footer__link { font-size: var(--font-size-sm); color: var(--color-text-inverse); }
-.footer__link:hover { color: var(--color-brand-primary); }
+.footer__logo img {
+  display: block;
+  height: var(--footer-logo-height);
+  width: auto;
+  /* The logo file has a white background, so it sits on a white card. */
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-sm);
+}
+
+.footer__tagline {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
 
 .footer__payments { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 
-/* On the black footer, --color-text-secondary (#6B6B6B) only reaches ~3.6:1
-   against #111111 — it is a light-surface token. Use the border tone, which
-   clears WCAG AA comfortably. */
-.footer__payments-label { font-size: var(--font-size-xs); color: var(--color-surface-border); }
+.footer__payments-label { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 
 .footer__payment {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-sm);
-  background: var(--color-brand-charcoal);
-  color: var(--color-text-inverse);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-surface-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
 }
 
 .footer__legal {
   margin: var(--space-lg) 0 0;
   font-size: var(--font-size-xs);
-  color: var(--color-surface-border);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 700px) {
+  .footer__trust { grid-template-columns: repeat(2, 1fr); }
+  .footer__grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1100px) {
+  .footer__trust { grid-template-columns: repeat(4, 1fr); }
+  .footer__grid { grid-template-columns: repeat(4, 1fr); }
+  .footer__bar { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 
 /* Entrance modal (optional gamification) --------------------------------- */
@@ -2283,4 +2426,33 @@ a { color: inherit; text-decoration: none; }
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   text-align: center;
+}
+
+/* ---- Listing pages (/search, /category, /store) ---- */
+.listing {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-xxl);
+}
+.listing__title,
+.static-page__title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-md);
+}
+.listing__lede {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-md);
+}
+
+/* ---- Static text pages (/about, /terms, /contact) ---- */
+.static-page {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-xxl);
+}
+.static-page p {
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-md);
 }

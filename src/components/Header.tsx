@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCart, summariseCart } from "@/lib/cart";
 import { isDemoMode, demoCategories, DEMO_NOTICE } from "@/lib/demo";
+import { loadSiteContent } from "@/lib/site";
 
 /**
  * Global sticky header — design/layout-spec.md section 1.
@@ -16,9 +17,9 @@ import { isDemoMode, demoCategories, DEMO_NOTICE } from "@/lib/demo";
  * sizes or spacing are set inline.
  */
 
-// TODO(brand): placeholder text wordmark until a real logo asset exists.
-// Replace here, in src/app/layout.tsx metadata, and in CLAUDE.md's heading.
-const WORDMARK = "Your Marketplace";
+// The full-colour Srizoni.com logo (navy wordmark, orange cart, tagline). Lives in public/brand/.
+const LOGO_SRC = "/brand/srizoni-logo.webp";
+const LOGO_ALT = "Srizoni.com — Smart shopping. Better living.";
 
 type HeaderCategory = { id: string; name: string; slug: string };
 
@@ -48,6 +49,9 @@ async function getTopLevelCategories(): Promise<HeaderCategory[]> {
 
 export default async function Header() {
   const categories = await getTopLevelCategories();
+  const content = await loadSiteContent();
+  const promoLinks = content.links["header-promo"];
+  const utilityLinks = content.links["header-utility"];
 
   // Live item count from the cookie-backed cart. Reading the cookie makes
   // every route that renders the header dynamic — unavoidable for a per-user
@@ -57,13 +61,30 @@ export default async function Header() {
   return (
     <header className="site-header">
       {isDemoMode && <p className="preview-banner">{DEMO_NOTICE}</p>}
+
+      {promoLinks.length > 0 && (
+        <div className="site-promo">
+          <ul className="site-promo__list container">
+            {promoLinks.map((link, index) => (
+              <li
+                key={link.id ?? `${link.label}-${index}`}
+                className={index > 1 ? "site-promo__item--extra" : undefined}
+              >
+                <Link href={link.href} className="site-promo__link">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="site-header__row container">
-        <Link href="/" className="site-header__wordmark">
-          {WORDMARK}
-          <span className="site-header__wordmark-accent">.</span>
+        <Link href="/" className="site-header__logo" aria-label="Srizoni.com home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO_SRC} alt={LOGO_ALT} width={2000} height={711} />
         </Link>
 
-        {/* TODO(search): /search route is not built yet — see build-prompts.md */}
         <form className="site-header__search" action="/search" method="get" role="search">
           <label htmlFor="site-search" className="sr-only">
             Search products
@@ -114,9 +135,19 @@ export default async function Header() {
               </Link>
             ))}
           </nav>
-          <Link href="/vendor/apply" className="site-header__sell">
-            Sell on our platform
-          </Link>
+          {utilityLinks.length > 0 && (
+            <nav className="site-header__utility" aria-label="Seller and help links">
+              {utilityLinks.map((link, index) => (
+                <Link
+                  key={link.id ?? `${link.label}-${index}`}
+                  href={link.href}
+                  className="site-header__sell"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
     </header>
