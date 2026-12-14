@@ -8,6 +8,7 @@ import { isDemoMode } from "@/lib/demo";
 import { getSessionUserId } from "@/lib/customer";
 import { loadSiteContent } from "@/lib/site";
 import { formatTaka, toMinor } from "@/lib/money";
+import { humanCourierStatus } from "@/lib/courier";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
@@ -49,6 +50,11 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
           },
           orderBy: { id: "asc" },
         },
+        // Only parcels the courier really has; failed or cancelled attempts are internal.
+        courierBookings: {
+          where: { status: { in: ["booked", "delivered", "returned"] } },
+          select: { vendorId: true, status: true, courierStatus: true, trackingCode: true, trackingUrl: true },
+        },
       },
     }),
     loadSiteContent(),
@@ -87,9 +93,9 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
   const awaitingPayment = prepaid && !cancelled && (order.paymentStatus === "PENDING_VERIFICATION" || order.paymentStatus === "FAILED");
   const canCancel = order.status === "PENDING_PAYMENT" && (order.paymentStatus === "PENDING_VERIFICATION" || order.paymentStatus === "FAILED");
 
-  const groups = new Map<string, { storeName: string; items: typeof order.items }>();
+  const groups = new Map<string, { vendorId: string; storeName: string; items: typeof order.items }>();
   for (const item of order.items) {
-    const group = groups.get(item.vendor.id) ?? { storeName: item.vendor.storeName, items: [] };
+    const group = groups.get(item.vendor.id) ?? { vendorId: item.vendor.id, storeName: item.vendor.storeName, items: [] };
     group.items.push(item);
     groups.set(item.vendor.id, group);
   }
@@ -213,6 +219,28 @@ export default async function MyOrderPage({ params }: { params: { id: string } }
             <div className="portal-panel__head">
               <h2 className="portal-panel__title">Ships from: {group.storeName}</h2>
             </div>
+            {(() => {
+              const parcel = order.courierBookings.find((b) => b.vendorId === group.vendorId);
+              if (!parcel) return null;
+              return (
+                <p className="portal-form__hint" data-testid="parcel-tracking">
+                  Courier: <strong>{humanCourierStatus(parcel.courierStatus ?? parcel.status)}</strong>
+                  {parcel.trackingCode ? (
+                    <>
+                      {" "}
+                      · Tracking code{" "}
+                      {parcel.trackingUrl ? (
+                        <a className="data-table__link" href={parcel.trackingUrl} target="_blank" rel="noopener noreferrer">
+                          {parcel.trackingCode}
+                        </a>
+                      ) : (
+                        parcel.trackingCode
+                      )}
+                    </>
+                  ) : null}
+                </p>
+              );
+            })()}
             <div className="data-table__scroll">
               <table className="data-table">
                 <thead>

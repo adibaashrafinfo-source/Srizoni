@@ -2688,6 +2688,23 @@ a { color: inherit; text-decoration: none; }
   color: var(--color-text-primary);
 }
 
+/* UI-17 — courier parcels on the admin order page: one block per store, stacked so nothing scrolls sideways on a phone */
+.courier-parcels { list-style: none; margin: 0 0 var(--space-md); padding: 0; display: flex; flex-direction: column; }
+.courier-parcel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-block: var(--space-md);
+  border-top: 1px solid var(--color-surface-border);
+  min-width: 0;
+}
+.courier-parcel:first-child { border-top: 0; padding-top: 0; }
+.courier-parcel__store { margin: 0; font-size: var(--font-size-md); font-weight: var(--font-weight-bold); }
+.courier-parcel__items { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-xs); overflow-wrap: anywhere; }
+.courier-parcel .order-facts { margin: 0; }
+.courier-parcel__input { max-width: 16rem; }
+.courier-parcel .row-actions__error { max-width: none; }
+
 /* UI-9 — customer account: My orders, order progress, payment steps */
 .account { padding-block: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-md); }
 .account__title { margin: 0; font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }

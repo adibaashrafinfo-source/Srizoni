@@ -68,6 +68,19 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const { next } = result;
   const cancelling = next.status === "CANCELLED" && order.status !== "CANCELLED";
 
+  // A parcel that is with the courier (or being booked) cannot be recalled from
+  // here, so cancelling the order underneath it would send goods for an order
+  // that no longer exists. Cancel it with the courier, then "Release parcel".
+  if (cancelling) {
+    const live = await prisma.courierBooking.count({ where: { orderId: order.id, status: { in: ["pending", "booked"] } } });
+    if (live > 0) {
+      return NextResponse.json(
+        { error: "A courier parcel is still booked for this order. Cancel it with the courier, press “Release parcel” on this page, then cancel the order." },
+        { status: 409 },
+      );
+    }
+  }
+
   try {
     await prisma.$transaction(async (tx) => {
       // Only applies if nobody changed the order since we read it.

@@ -60,8 +60,8 @@ export function readEnvStatus(env: NodeJS.ProcessEnv = process.env): EnvStatus[]
     { name: "BKASH_APP_KEY", purpose: "bKash merchant API. Payments are verified by hand until this is connected.", set: isSet("BKASH_APP_KEY"), used: false, required: false },
     { name: "BKASH_APP_SECRET", purpose: "bKash merchant API.", set: isSet("BKASH_APP_SECRET"), used: false, required: false },
     { name: "NAGAD_MERCHANT_ID", purpose: "Nagad merchant API. Payments are verified by hand until this is connected.", set: isSet("NAGAD_MERCHANT_ID"), used: false, required: false },
-    { name: "STEADFAST_API_KEY", purpose: "Steadfast courier. Delivery is arranged by hand until this is connected.", set: isSet("STEADFAST_API_KEY"), used: false, required: false },
-    { name: "STEADFAST_SECRET_KEY", purpose: "Steadfast courier.", set: isSet("STEADFAST_SECRET_KEY"), used: false, required: false },
+    { name: "STEADFAST_API_KEY", purpose: "Steadfast courier. Without the two Steadfast keys the Book courier button on an order stays off.", set: isSet("STEADFAST_API_KEY"), used: true, required: false },
+    { name: "STEADFAST_SECRET_KEY", purpose: "Steadfast courier.", set: isSet("STEADFAST_SECRET_KEY"), used: true, required: false },
   ];
 }
 

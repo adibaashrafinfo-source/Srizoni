@@ -86,9 +86,10 @@ model Vendor {
   createdAt     DateTime     @default(now())
   approvedAt    DateTime?
 
-  products   Product[]
-  orderItems OrderItem[]
-  payouts    Payout[]
+  products        Product[]
+  orderItems      OrderItem[]
+  payouts         Payout[]
+  courierBookings CourierBooking[]
 
   @@index([status])
 }
@@ -233,31 +234,45 @@ model Payout {
 }
 
 model CourierBooking {
-  id            String   @id @default(cuid())
-  order         Order    @relation(fields: [orderId], references: [id])
+  id            String    @id @default(cuid())
+  order         Order     @relation(fields: [orderId], references: [id])
   orderId       String
-  provider      String // "steadfast" | "pathao"
+  // One parcel per store: every store ships its own parcel (src/lib/delivery.ts).
+  vendor        Vendor    @relation(fields: [vendorId], references: [id])
+  vendorId      String
+  provider      String    @default("steadfast") // "steadfast" | "pathao"
   consignmentId String? // id returned by the courier API
-  status        String   @default("pending") // pending|booked|in_transit|delivered|returned
+  trackingCode  String?   @db.VarChar(64)
+  // pending   = being booked right now (also the claim that stops a double booking)
+  // failed    = the courier refused or did not answer; can be tried again
+  // booked    = the courier has the parcel; delivered / returned / cancelled follow its status
+  status        String    @default("pending")
+  courierStatus String?   @db.VarChar(60) // the courier's own wording, shown as-is
+  // Cash the rider collects for this parcel (0 when already paid online).
+  codAmount     Decimal   @default(0) @db.Decimal(10, 2)
+  lastError     String?   @db.VarChar(255)
   trackingUrl   String?
-  createdAt     DateTime @default(now())
+  syncedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
 
-  @@index([orderId])
+  @@unique([orderId, vendorId])
+  @@index([status])
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  product    Product  @relation(fields: [productId], references: [id])
+  id         String    @id @default(cuid())
+  product    Product   @relation(fields: [productId], references: [id])
   productId  String
-  customer   User     @relation(fields: [customerId], references: [id])
+  customer   User      @relation(fields: [customerId], references: [id])
   customerId String
   rating     Int // 1-5
-  comment    String?  @db.Text
-  createdAt  DateTime @default(now())
+  comment    String?   @db.Text
+  createdAt  DateTime  @default(now())
   /// Set when the customer changes their review after posting it.
   editedAt   DateTime?
   /// Admin moderation: a hidden review is not shown and not counted in ratings.
-  isHidden   Boolean  @default(false)
+  isHidden   Boolean   @default(false)
 
   /// One review per customer per product; the API upserts on this pair.
   @@unique([productId, customerId])

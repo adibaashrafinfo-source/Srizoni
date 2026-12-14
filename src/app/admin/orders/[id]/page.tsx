@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminShell from "@/components/admin/AdminShell";
 import OrderStatusForm from "@/components/admin/OrderStatusForm";
+import CourierPanel, { type CourierRow } from "@/components/admin/CourierPanel";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import { formatTaka, toMinor } from "@/lib/money";
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/order-status";
+import { bookingBlockedReason, parcelsForOrder } from "@/lib/courier";
+import { steadfastConfig } from "@/lib/steadfast";
 
 /**
  * One order for the admin (UI-8): who ordered, where it goes, each store's
@@ -34,11 +37,12 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
       customer: { select: { name: true, email: true } },
       items: {
         include: {
-          product: { select: { title: true, slug: true } },
+          product: { select: { title: true, slug: true, shippingFee: true } },
           vendor: { select: { id: true, storeName: true } },
         },
         orderBy: { id: "asc" },
       },
+      courierBookings: true,
     },
   });
   if (!order) notFound();
@@ -50,6 +54,41 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
     group.items.push(item);
     groups.set(item.vendor.id, group);
   }
+
+  // One parcel per store, with what the rider collects for each.
+  const parcels = parcelsForOrder({
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    totalMinor: toMinor(order.total),
+    deliveryFeeMinor: toMinor(order.deliveryFee),
+    discountMinor: toMinor(order.discount),
+    lines: order.items.map((i) => ({
+      vendorId: i.vendor.id,
+      lineTotalMinor: toMinor(i.lineTotal),
+      shippingFeeMinor: toMinor(i.product.shippingFee),
+    })),
+  });
+  const courierRows: CourierRow[] = parcels.map((p) => {
+    const group = groups.get(p.vendorId);
+    const b = order.courierBookings.find((x) => x.vendorId === p.vendorId) ?? null;
+    return {
+      vendorId: p.vendorId,
+      storeName: group?.storeName ?? "Store",
+      items: (group?.items ?? []).map((i) => `${i.product.title} ×${i.quantity}`).join(", "),
+      // Once booked, show what was actually sent to the courier.
+      collect: formatTaka(b && b.status !== "failed" && b.status !== "cancelled" ? toMinor(b.codAmount) : p.codMinor),
+      booking: b
+        ? {
+            status: b.status as NonNullable<CourierRow["booking"]>["status"],
+            courierStatus: b.courierStatus,
+            trackingCode: b.trackingCode,
+            trackingUrl: b.trackingUrl,
+            lastError: b.lastError,
+            syncedAt: b.syncedAt ? b.syncedAt.toISOString() : null,
+          }
+        : null,
+    };
+  });
 
   return (
     <AdminShell
@@ -88,6 +127,21 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
         <OrderStatusForm
           orderId={order.id}
           current={{ status: order.status, paymentStatus: order.paymentStatus, paymentMethod: order.paymentMethod }}
+        />
+      </section>
+
+      <section className="portal-panel" aria-labelledby="order-courier-heading">
+        <div className="portal-panel__head">
+          <h2 className="portal-panel__title" id="order-courier-heading">
+            Courier
+          </h2>
+        </div>
+        <CourierPanel
+          orderId={order.id}
+          rows={courierRows}
+          configured={steadfastConfig() !== null}
+          blockedReason={bookingBlockedReason(order)}
+          customerPhone={order.shippingPhone}
         />
       </section>
 
