@@ -3,6 +3,7 @@ import { mailConfig, sendMail } from "@/lib/mailer";
 import { siteOrigin } from "@/lib/password-reset";
 import { loadSiteContent } from "@/lib/site";
 import { formatTaka, toMinor } from "@/lib/money";
+import { esc, linkPara, para, shortId, type Block } from "@/lib/email-parts";
 
 /**
  * Emails to the customer about their order (UI-19):
@@ -41,13 +42,7 @@ export type OrderEmailData = {
 
 const METHOD_LABEL = { BKASH: "bKash", NAGAD: "Nagad", COD: "cash on delivery" } as const;
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const shortId = (id: string) => id.slice(-8);
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || "there";
-
-type Block = { text: string[]; html: string[] };
-const para = (t: string): Block => ({ text: [t, ""], html: [`<p>${esc(t)}</p>`] });
-const linkPara = (label: string, url: string): Block => ({ text: [`${label} ${url}`, ""], html: [`<p>${esc(label)} <a href="${esc(url)}">${esc(url)}</a></p>`] });
 
 function itemsBlock(d: OrderEmailData): Block {
   const text: string[] = [];

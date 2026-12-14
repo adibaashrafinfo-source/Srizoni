@@ -11,6 +11,7 @@ import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { limit } from "@/lib/rate-limit";
 import { fireOrderEmail } from "@/lib/order-email";
+import { fireVendorEmails } from "@/lib/vendor-order-email";
 import { BD_MOBILE_MESSAGE, normaliseBdMobile } from "@/lib/phone";
 import { COURIER_ADDRESS_MAX, courierAddress } from "@/lib/courier";
 
@@ -241,5 +242,6 @@ export async function POST(req: NextRequest) {
   // Until merchant API approval lands, admin verifies manually from /admin/orders.
 
   fireOrderEmail(order.id, "placed");
+  fireVendorEmails(order.id, "new");
   return NextResponse.json({ orderId: order.id, total: order.total });
 }
