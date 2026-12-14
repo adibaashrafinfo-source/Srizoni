@@ -46,7 +46,7 @@ built out.
 npm install
 cp .env.example .env          # fill in DATABASE_URL with your MySQL creds
 npx prisma migrate dev --name init
-npx prisma db seed             # creates admin@yourdomain.com / ChangeMe123!
+node scripts/create-admin.mjs you@example.com 'your-own-password'   # prints SQL for the admin user; run it in your local DB
 npm run dev
 ```
 

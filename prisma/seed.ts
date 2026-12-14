@@ -4,11 +4,19 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminPass = await bcrypt.hash("ChangeMe123!", 10);
+  // The admin password is never hardcoded. Set SEED_ADMIN_PASSWORD for this
+  // run only, or use scripts/create-admin.mjs to create the admin instead.
+  const seedPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error("Set SEED_ADMIN_PASSWORD (min 8 chars) before running the seed.");
+  }
+
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@yourdomain.com";
+  const adminPass = await bcrypt.hash(seedPassword, 10);
   await prisma.user.upsert({
-    where: { email: "admin@yourdomain.com" },
+    where: { email: adminEmail },
     update: {},
-    create: { name: "Admin", email: "admin@yourdomain.com", passwordHash: adminPass, role: "ADMIN" },
+    create: { name: "Admin", email: adminEmail, passwordHash: adminPass, role: "ADMIN" },
   });
 
   const category = await prisma.category.upsert({
@@ -17,7 +25,7 @@ async function main() {
     create: { name: "General", slug: "general" },
   });
 
-  console.log("Seeded admin user (admin@yourdomain.com / ChangeMe123! — change this immediately) and 1 category.");
+  console.log(`Seeded admin user (${adminEmail}) and 1 category.`);
 }
 
 main().finally(() => prisma.$disconnect());
