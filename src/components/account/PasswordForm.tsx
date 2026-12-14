@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { signOut } from "next-auth/react";
 
 /** Change your own password. POSTs /api/account/password, which checks the current one. */
 export default function PasswordForm() {
@@ -41,6 +42,10 @@ export default function PasswordForm() {
       }
       formEl.reset();
       setSaved(true);
+      // The change ended every sign-in this account had, including this one. Clear the
+      // cookie and go to the login page, which says the password was changed.
+      await signOut({ redirect: false });
+      window.location.assign("/login?reset=1");
     } catch {
       setError("Network error. Try again.");
     } finally {
@@ -83,7 +88,7 @@ export default function PasswordForm() {
       </div>
       {saved ? (
         <p className="portal-form__hint" role="status">
-          Your password has been changed.
+          Your password has been changed. Taking you to sign in again…
         </p>
       ) : null}
       <div className="portal-form__actions">

@@ -58,13 +58,16 @@ enum DiscountType {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  phone        String?
-  passwordHash String
-  role         Role     @default(CUSTOMER)
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  phone          String?
+  passwordHash   String
+  role           Role     @default(CUSTOMER)
+  createdAt      DateTime @default(now())
+  // Goes up by one whenever the password changes or is reset. A sign-in remembers the
+  // number it was issued with and stops working once the account's number has moved on.
+  sessionVersion Int      @default(0)
 
   vendor         Vendor?
   orders         Order[]

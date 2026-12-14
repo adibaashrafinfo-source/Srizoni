@@ -44,7 +44,9 @@ export async function POST(req: NextRequest) {
         data: { usedAt: new Date() },
       });
       if (claimed.count !== 1) throw new Invalid();
-      await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
+      // sessionVersion + 1 ends every sign-in the account already has: whoever held
+      // the old password (or a stolen session) is out as soon as it is reset.
+      await tx.user.update({ where: { id: row.userId }, data: { passwordHash, sessionVersion: { increment: 1 } } });
       await tx.passwordResetToken.deleteMany({ where: { userId: row.userId, id: { not: row.id } } });
     });
   } catch (err) {
