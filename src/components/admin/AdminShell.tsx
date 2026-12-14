@@ -15,7 +15,7 @@ const NAV = [
   { key: "coupons", label: "Coupons", href: "/admin/coupons" },
   { key: "reviews", label: "Reviews", href: "/admin/reviews" },
   { key: "payouts", label: "Payouts", href: "/admin/payouts" },
-  { key: "reports", label: "Reports", href: "/admin/reports", upcoming: true },
+  { key: "reports", label: "Reports", href: "/admin/reports" },
   { key: "settings", label: "Settings", href: "/admin/settings", upcoming: true },
 ] as const satisfies readonly PortalNavItem[];
 

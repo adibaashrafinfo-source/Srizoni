@@ -23,6 +23,8 @@ export default function SalesChart({ points }: { points: SalesPoint[] }) {
 
   const total = points.reduce((sum: number, p) => sum + p.totalMinor, 0);
   const label = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
+  // Long ranges (30, 90 days) would print the dates on top of each other, so label every few bars.
+  const tickEvery = points.length <= 16 ? 1 : Math.ceil(points.length / 12);
 
   return (
     <figure className="sales-chart">
@@ -44,9 +46,11 @@ export default function SalesChart({ points }: { points: SalesPoint[] }) {
               <rect className="sales-chart__bar" x={x} y={y} width={barW} height={h} rx={2}>
                 <title>{`${label(p.date)}: ${formatTaka(p.totalMinor)}`}</title>
               </rect>
-              <text className="sales-chart__tick" x={i * slot + slot / 2} y={VIEW_H - PAD_BOTTOM + 22} textAnchor="middle">
-                {label(p.date)}
-              </text>
+              {(points.length - 1 - i) % tickEvery === 0 ? (
+                <text className="sales-chart__tick" x={i * slot + slot / 2} y={VIEW_H - PAD_BOTTOM + 22} textAnchor="middle">
+                  {label(p.date)}
+                </text>
+              ) : null}
             </g>
           );
         })}
