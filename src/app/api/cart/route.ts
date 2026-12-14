@@ -22,27 +22,31 @@ import {
  * Cart API — cookie-stored cart id, rows in MySQL.
  *
  *   GET    current cart
- *   POST   add item        { productId, quantity }
- *   PATCH  update quantity { productId, quantity }  (0 removes the line)
- *   DELETE remove item     { productId }
+ *   POST   add item        { productId, quantity, variantId? }
+ *   PATCH  update quantity { productId, quantity, variantId? }  (0 removes the line)
+ *   DELETE remove item     { productId, variantId? }
  *
- * Every body is validated with zod before Prisma is touched (CLAUDE.md).
- * Quantities are checked against Product.stock here as well as at checkout —
- * this is a convenience guard, the authoritative one is in /api/checkout
- * inside the transaction.
+ * A product with options (Product.variantOptionName) needs a variantId; the
+ * line and its stock are then that option's. Every body is validated with zod
+ * before Prisma is touched (CLAUDE.md). Stock here is a convenience guard; the
+ * authoritative check is in /api/checkout inside the transaction.
  */
+
+const variantId = z.string().min(1).max(191).optional();
 
 const addSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().positive().max(999).default(1),
+  variantId,
 });
 
 const patchSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().min(0).max(999),
+  variantId,
 });
 
-const deleteSchema = z.object({ productId: z.string().min(1) });
+const deleteSchema = z.object({ productId: z.string().min(1), variantId });
 
 function cartIdFrom(req: NextRequest): string | undefined {
   return req.cookies.get(CART_COOKIE)?.value;
@@ -55,8 +59,30 @@ async function cartPayload(cartId: string | undefined) {
   return { cartId: cart?.id ?? null, ...totals };
 }
 
+/**
+ * Works out which option a request means. A product with options needs one
+ * (and it must belong to that product); a product without options must not
+ * get one. Returns the variant, or an error message for the shopper.
+ */
+async function resolveOption(
+  productId: string,
+  optionName: string | null,
+  requested: string | undefined,
+): Promise<{ variant: { id: string; stock: number } | null } | { error: string }> {
+  if (!optionName) {
+    return requested ? { error: "This product has no options." } : { variant: null };
+  }
+  if (!requested) return { error: "Choose an option first." };
+  const variant = await prisma.productVariant.findFirst({
+    where: { id: requested, productId },
+    select: { id: true, stock: true },
+  });
+  return variant ? { variant } : { error: "That option is not available." };
+}
+
 // ---------------------------------------------------------------------------
-// Preview mode (no DATABASE_URL): the whole cart lives in a cookie.
+// Preview mode (no DATABASE_URL): the whole cart lives in a cookie. Demo
+// products have no options, so the option id is ignored here.
 // ---------------------------------------------------------------------------
 
 function demoLines(req: NextRequest): DemoCartLine[] {
@@ -100,36 +126,43 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { productId, quantity } = parsed.data;
+  const { productId, quantity, variantId: requestedVariant } = parsed.data;
   if (isDemoMode) return demoSetQuantity(req, productId, quantity, true);
 
   // Only approved vendors sell (CLAUDE.md): same filter as the storefront.
-  const product = await prisma.product.findFirst({ where: { id: productId, ...approvedProductWhere } });
+  const product = await prisma.product.findFirst({
+    where: { id: productId, ...approvedProductWhere },
+    select: { id: true, stock: true, variantOptionName: true },
+  });
   if (!product) {
     return NextResponse.json({ error: "Product is not available" }, { status: 404 });
   }
+
+  const option = await resolveOption(product.id, product.variantOptionName, requestedVariant);
+  if ("error" in option) {
+    return NextResponse.json({ error: option.error }, { status: 400 });
+  }
+  const variant = option.variant;
+  const variantKey = variant?.id ?? "";
+  const available = variant ? variant.stock : product.stock;
 
   // Reuse the cookie's cart only if it still exists; a stale id must not 500.
   const existingId = cartIdFrom(req);
   const existing = existingId ? await prisma.cart.findUnique({ where: { id: existingId } }) : null;
   const cart = existing ?? (await prisma.cart.create({ data: {} }));
 
-  const line = await prisma.cartItem.findUnique({
-    where: { cartId_productId: { cartId: cart.id, productId } },
-  });
+  const key = { cartId_productId_variantKey: { cartId: cart.id, productId, variantKey } };
+  const line = await prisma.cartItem.findUnique({ where: key });
   const nextQty = (line?.quantity ?? 0) + quantity;
 
-  if (nextQty > product.stock) {
-    return NextResponse.json(
-      { error: `Only ${product.stock} left in stock`, stock: product.stock },
-      { status: 409 }
-    );
+  if (nextQty > available) {
+    return NextResponse.json({ error: `Only ${available} left in stock`, stock: available }, { status: 409 });
   }
 
   await prisma.cartItem.upsert({
-    where: { cartId_productId: { cartId: cart.id, productId } },
+    where: key,
     update: { quantity: nextQty },
-    create: { cartId: cart.id, productId, quantity },
+    create: { cartId: cart.id, productId, quantity, variantId: variant?.id ?? null, variantKey },
   });
   await prisma.cart.update({ where: { id: cart.id }, data: { updatedAt: new Date() } });
 
@@ -143,26 +176,29 @@ export async function PATCH(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { productId, quantity } = parsed.data;
+  const { productId, quantity, variantId: requestedVariant } = parsed.data;
   if (isDemoMode) return demoSetQuantity(req, productId, quantity, false);
 
   const cartId = cartIdFrom(req);
   if (!cartId) return NextResponse.json({ error: "No cart" }, { status: 404 });
 
   const line = await prisma.cartItem.findUnique({
-    where: { cartId_productId: { cartId, productId } },
-    include: { product: { select: { stock: true, title: true } } },
+    where: {
+      cartId_productId_variantKey: { cartId, productId, variantKey: requestedVariant ?? "" },
+    },
+    include: {
+      product: { select: { stock: true, title: true } },
+      variant: { select: { stock: true } },
+    },
   });
   if (!line) return NextResponse.json({ error: "Item not in cart" }, { status: 404 });
 
   if (quantity === 0) {
     await prisma.cartItem.delete({ where: { id: line.id } });
   } else {
-    if (quantity > line.product.stock) {
-      return NextResponse.json(
-        { error: `Only ${line.product.stock} left in stock`, stock: line.product.stock },
-        { status: 409 }
-      );
+    const available = line.variant ? line.variant.stock : line.product.stock;
+    if (quantity > available) {
+      return NextResponse.json({ error: `Only ${available} left in stock`, stock: available }, { status: 409 });
     }
     await prisma.cartItem.update({ where: { id: line.id }, data: { quantity } });
   }
@@ -180,7 +216,8 @@ export async function DELETE(req: NextRequest) {
   const cartId = cartIdFrom(req);
   if (!cartId) return NextResponse.json({ error: "No cart" }, { status: 404 });
 
-  await prisma.cartItem.deleteMany({ where: { cartId, productId: parsed.data.productId } });
+  await prisma.cartItem.deleteMany({
+    where: { cartId, productId: parsed.data.productId, variantKey: parsed.data.variantId ?? "" },
+  });
   return NextResponse.json(await cartPayload(cartId));
 }
-

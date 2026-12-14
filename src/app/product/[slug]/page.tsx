@@ -69,6 +69,8 @@ type PdpProduct = {
   returnDays: number;
   warrantyText: string | null;
   specs: { id: string; label: string; value: string }[];
+  variantOptionName: string | null;
+  variants: { id: string; value: string; stock: number }[];
   reviews: {
     id: string;
     rating: number;
@@ -93,6 +95,7 @@ async function loadProduct(slug: string): Promise<PdpProduct | null> {
       vendor: true,
       category: true,
       specs: { orderBy: { sortOrder: "asc" } },
+      variants: { orderBy: { sortOrder: "asc" }, select: { id: true, value: true, stock: true } },
       reviews: {
         orderBy: { createdAt: "desc" },
         include: { customer: { select: { name: true } } },
@@ -212,12 +215,12 @@ export default async function ProductPage({ params }: { params: { slug: string }
               )}
             </div>
 
-            {/* TODO(variants): Product has no variant/option model in
-                prisma/schema.prisma yet, so there is nothing to render. Add
-                ProductVariant (name, value, stock) with the UI-4 admin upload,
-                then render pill buttons here per layout-spec.md section 3. */}
-
-            <BuyPanel productId={product.id} stock={product.stock} />
+            <BuyPanel
+              productId={product.id}
+              stock={product.stock}
+              variantOptionName={product.variantOptionName}
+              variants={product.variants}
+            />
 
             <ServiceRows rows={serviceRows} />
 

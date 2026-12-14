@@ -4,21 +4,31 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 /**
- * Quantity stepper + Add to Cart / Buy Now — layout-spec.md section 3.
- * "Add to Cart" is outline, "Buy Now" is filled, side by side.
+ * Option picker, quantity stepper and Add to Cart / Buy Now — layout-spec.md
+ * section 3. "Add to Cart" is outline, "Buy Now" is filled, side by side.
  *
- * Both post to /api/cart (Prompt 4). Add to Cart stays on the page and
- * refreshes so the header badge updates; Buy Now continues to checkout.
+ * A product with options (for example Size) must have one chosen; the stock
+ * limit and the quantity then follow that option. Both buttons post to
+ * /api/cart. Add to Cart stays on the page and refreshes so the header badge
+ * updates; Buy Now continues to checkout.
  */
+export type OptionVariant = { id: string; value: string; stock: number };
+
 export default function BuyPanel({
   productId,
   stock,
+  variantOptionName,
+  variants,
 }: {
   productId: string;
+  /** Product stock; used only when the product has no options. */
   stock: number;
+  variantOptionName: string | null;
+  variants: OptionVariant[];
 }) {
-  const inStock = stock > 0;
-  const max = Math.max(1, stock);
+  const hasOptions = Boolean(variantOptionName) && variants.length > 0;
+  const firstInStock = variants.find((v) => v.stock > 0) ?? variants[0];
+  const [selectedId, setSelectedId] = useState<string | null>(hasOptions ? firstInStock?.id ?? null : null);
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
@@ -26,8 +36,21 @@ export default function BuyPanel({
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
+  const selected = hasOptions ? variants.find((v) => v.id === selectedId) ?? null : null;
+  const available = hasOptions ? selected?.stock ?? 0 : stock;
+  const inStock = available > 0 && (!hasOptions || selected !== null);
+  const max = Math.max(1, available);
+
   const clamp = (n: number) => Math.min(max, Math.max(1, n));
   const working = busy || pending;
+
+  function chooseOption(id: string) {
+    setSelectedId(id);
+    setAdded(false);
+    setError(null);
+    const next = variants.find((v) => v.id === id);
+    setQty((q) => Math.min(q, Math.max(1, next?.stock ?? 1)));
+  }
 
   async function post(): Promise<boolean> {
     setBusy(true);
@@ -36,7 +59,11 @@ export default function BuyPanel({
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, quantity: qty }),
+        body: JSON.stringify({
+          productId,
+          quantity: qty,
+          ...(hasOptions && selectedId ? { variantId: selectedId } : {}),
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -66,6 +93,27 @@ export default function BuyPanel({
 
   return (
     <div className="buypanel">
+      {hasOptions && variantOptionName && (
+        <div className="variant-picker" role="group" aria-label={`Choose ${variantOptionName.toLowerCase()}`}>
+          <span className="buypanel__qty-label">Choose {variantOptionName.toLowerCase()}</span>
+          <div className="variant-picker__options">
+            {variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className={`filter-chip${selectedId === v.id ? " filter-chip--active" : ""}`}
+                aria-pressed={selectedId === v.id}
+                disabled={v.stock === 0}
+                onClick={() => chooseOption(v.id)}
+              >
+                {v.value}
+                {v.stock === 0 ? " (sold out)" : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="buypanel__qty">
         <span className="buypanel__qty-label" id="qty-label">
           Quantity
@@ -105,9 +153,11 @@ export default function BuyPanel({
           </button>
         </div>
         {inStock ? (
-          <span className="buypanel__stock">{stock} in stock</span>
+          <span className="buypanel__stock">{available} in stock</span>
         ) : (
-          <span className="buypanel__stock buypanel__stock--out">Out of stock</span>
+          <span className="buypanel__stock buypanel__stock--out">
+            {hasOptions && !selected ? "Choose an option" : "Out of stock"}
+          </span>
         )}
       </div>
 

@@ -29,8 +29,10 @@ import {
 
 type FieldErrors = Record<string, string[] | undefined>;
 type SpecRow = { label: string; value: string };
+type VariantRow = { value: string; sku: string; stock: string };
 
 const MAX_SPECS = 20;
+const MAX_VARIANTS = 30;
 
 export default function ProductForm({
   categories,
@@ -51,10 +53,16 @@ export default function ProductForm({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [specs, setSpecs] = useState<SpecRow[]>([]);
+  const [optionName, setOptionName] = useState("");
+  const [variants, setVariants] = useState<VariantRow[]>([]);
   const [badges, setBadges] = useState<ProductBadge[]>([]);
 
   function toggleBadge(b: ProductBadge) {
     setBadges((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
+  }
+
+  function updateVariant(i: number, key: keyof VariantRow, value: string) {
+    setVariants((prev) => prev.map((row, idx) => (idx === i ? { ...row, [key]: value } : row)));
   }
 
   function updateSpec(i: number, key: keyof SpecRow, value: string) {
@@ -98,6 +106,20 @@ export default function ProductForm({
       specs: specs
         .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
         .filter((s) => s.label !== "" || s.value !== ""),
+      // Options are sent only when rows were entered; the stock above is then
+      // replaced by the sum of the option stocks on the server.
+      ...(variants.some((v) => v.value.trim() !== "")
+        ? {
+            variantOptionName: optionName.trim(),
+            variants: variants
+              .filter((v) => v.value.trim() !== "")
+              .map((v) => ({
+                value: v.value.trim(),
+                ...(v.sku.trim() ? { sku: v.sku.trim() } : {}),
+                stock: Number(v.stock || "0"),
+              })),
+          }
+        : {}),
     };
 
     try {
@@ -307,6 +329,75 @@ export default function ProductForm({
           {fieldError("warrantyText") ? <p className="portal-form__hint is-error">{fieldError("warrantyText")}</p> : null}
         </div>
       </div>
+
+      <fieldset className="portal-form__field variant-editor">
+        <legend className="portal-form__label">Options with their own stock (optional, up to {MAX_VARIANTS})</legend>
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="optionName">
+            Option name
+          </label>
+          <input
+            className="portal-form__input"
+            id="optionName"
+            value={optionName}
+            maxLength={40}
+            placeholder="e.g. Size or Colour"
+            onChange={(e) => setOptionName(e.target.value)}
+          />
+          {fieldError("variantOptionName") ? (
+            <p className="portal-form__hint is-error">{fieldError("variantOptionName")}</p>
+          ) : null}
+        </div>
+        {variants.map((row, i) => (
+          <div className="variant-editor__row" key={i}>
+            <input
+              className="portal-form__input"
+              aria-label={`Option ${i + 1} value`}
+              placeholder="Value, e.g. XL"
+              maxLength={60}
+              value={row.value}
+              onChange={(e) => updateVariant(i, "value", e.target.value)}
+            />
+            <input
+              className="portal-form__input"
+              aria-label={`Option ${i + 1} SKU`}
+              placeholder="SKU (optional)"
+              maxLength={64}
+              value={row.sku}
+              onChange={(e) => updateVariant(i, "sku", e.target.value)}
+            />
+            <input
+              className="portal-form__input"
+              aria-label={`Option ${i + 1} stock`}
+              type="number"
+              min="0"
+              step="1"
+              value={row.stock}
+              onChange={(e) => updateVariant(i, "stock", e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn--text"
+              onClick={() => setVariants((prev) => prev.filter((_, idx) => idx !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <p className="portal-form__hint">
+          Each option is bought separately and has its own stock. Price is the same for every option. When you add options,
+          the Stock field above is ignored.
+        </p>
+        {fieldError("variants") ? <p className="portal-form__hint is-error">{fieldError("variants")}</p> : null}
+        <button
+          type="button"
+          className="btn btn--outline btn--small"
+          disabled={variants.length >= MAX_VARIANTS}
+          onClick={() => setVariants((prev) => [...prev, { value: "", sku: "", stock: "0" }])}
+        >
+          Add option
+        </button>
+      </fieldset>
 
       <fieldset className="portal-form__field spec-editor">
         <legend className="portal-form__label">Specifications (optional, up to {MAX_SPECS})</legend>

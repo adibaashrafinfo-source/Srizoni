@@ -51,6 +51,17 @@ const productFields = z.object({
   deliveryMaxDays: z.number().int().min(1).max(60).default(5),
   returnDays: z.number().int().min(0).max(365).default(7),
   warrantyText: z.string().trim().max(191).optional(),
+  variantOptionName: z.string().trim().min(1).max(40).optional(),
+  variants: z
+    .array(
+      z.object({
+        value: z.string().trim().min(1).max(60),
+        sku: z.string().trim().max(64).optional(),
+        stock: z.number().int().min(0).max(99999),
+      }),
+    )
+    .max(30)
+    .default([]),
   specs: z
     .array(
       z.object({
@@ -65,6 +76,13 @@ const productFields = z.object({
 function checkRules(v: z.infer<typeof productFields>, ctx: z.RefinementCtx) {
   if (v.compareAtPrice !== undefined && v.compareAtPrice <= v.price) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "The was-price must be higher than the price", path: ["compareAtPrice"] });
+  }
+  if (v.variants.length > 0 && !v.variantOptionName) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Name the option, for example Size.", path: ["variantOptionName"] });
+  }
+  const values = v.variants.map((x) => x.value.toLowerCase());
+  if (new Set(values).size !== values.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Each option can be listed once.", path: ["variants"] });
   }
   if (v.deliveryMaxDays < v.deliveryMinDays) {
     ctx.addIssue({
@@ -113,7 +131,9 @@ export async function createProduct(vendorId: string, data: ProductInput) {
       description: data.description,
       price: data.price.toFixed(2),
       compareAtPrice: data.compareAtPrice === undefined ? null : data.compareAtPrice.toFixed(2),
-      stock: data.stock,
+      // With options, the product total is the sum of the option stocks.
+      stock: data.variants.length > 0 ? data.variants.reduce((n, x) => n + x.stock, 0) : data.stock,
+      variantOptionName: data.variants.length > 0 ? data.variantOptionName ?? null : null,
       condition: data.condition,
       badges: data.badges.length > 0 ? data.badges : Prisma.DbNull,
       shippingFee: data.shippingFee.toFixed(2),
@@ -123,6 +143,14 @@ export async function createProduct(vendorId: string, data: ProductInput) {
       warrantyText: data.warrantyText ? data.warrantyText : null,
       images: {
         create: data.images.map((url, sortOrder) => ({ url, sortOrder })),
+      },
+      variants: {
+        create: data.variants.map((x, sortOrder) => ({
+          value: x.value,
+          sku: x.sku ? x.sku : null,
+          stock: x.stock,
+          sortOrder,
+        })),
       },
       specs: {
         create: data.specs.map((s, sortOrder) => ({ label: s.label, value: s.value, sortOrder })),

@@ -11,13 +11,18 @@ import { useState, useTransition } from "react";
  */
 export default function CartLineControls({
   productId,
+  variantId,
   quantity,
   stock,
 }: {
   productId: string;
+  /** The chosen option of a product with options; null otherwise. */
+  variantId: string | null;
   quantity: number;
   stock: number;
 }) {
+  // Identifies this exact line: product plus option (when there is one).
+  const line = variantId ? { productId, variantId } : { productId };
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
@@ -47,7 +52,7 @@ export default function CartLineControls({
     }
   }
 
-  const setQty = (q: number) => send("PATCH", { productId, quantity: q });
+  const setQty = (q: number) => send("PATCH", { ...line, quantity: q });
 
   return (
     <div className="cartline__controls">
@@ -78,7 +83,7 @@ export default function CartLineControls({
       <button
         type="button"
         className="btn btn--text cartline__remove"
-        onClick={() => send("DELETE", { productId })}
+        onClick={() => send("DELETE", line)}
         disabled={working}
       >
         Remove

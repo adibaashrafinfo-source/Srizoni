@@ -2604,3 +2604,23 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 600px) {
   .spec-editor__row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------------------------------------------------------------------------
+   Options (UI-6): option picker on the product page, option editor on the
+   add-product form, option label in the cart.
+--------------------------------------------------------------------------- */
+.variant-picker { display: flex; flex-direction: column; gap: var(--space-sm); }
+.variant-picker__options { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.filter-chip:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
+.cartline__variant { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.variant-editor { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.variant-editor legend { padding: 0; }
+.variant-editor__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .variant-editor__row { grid-template-columns: minmax(0, 1fr); }
+}

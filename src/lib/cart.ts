@@ -31,9 +31,10 @@ export const cartInclude = {
   items: {
     orderBy: { createdAt: "asc" },
     include: {
+      variant: true,
       product: {
         include: {
-          vendor: { select: { id: true, storeName: true, storeSlug: true } },
+          vendor: { select: { id: true, storeName: true, storeSlug: true, status: true } },
           images: { orderBy: { sortOrder: "asc" }, take: 1 },
         },
       },
@@ -66,7 +67,8 @@ export function demoCartFromLines(lines: DemoCartLine[]): CartWithItems | null {
         productId: product.id,
         quantity: Math.min(line.quantity, product.stock),
         createdAt: now,
-        product: { ...product, images: product.images.slice(0, 1) },
+        // Preview vendors are all approved; the status check in summariseCart needs it.
+        product: { ...product, vendor: { ...product.vendor, status: "APPROVED" }, images: product.images.slice(0, 1) },
       },
     ];
   });
@@ -97,10 +99,14 @@ export async function getCart(): Promise<CartWithItems | null> {
 export type CartLine = {
   itemId: string;
   productId: string;
+  /** Set when the product has options; the line is one option of the product. */
+  variantId: string | null;
+  variantLabel: string | null;
   slug: string;
   title: string;
   imageUrl: string | null;
   quantity: number;
+  /** Stock of the chosen option, or of the product when it has no options. */
   stock: number;
   unitPriceMinor: number;
   compareAtMinor: number | null;
@@ -136,7 +142,9 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
 
   for (const item of cart?.items ?? []) {
     const p = item.product;
-    if (!p.isActive) continue;
+    // Only approved vendors sell (CLAUDE.md): a line from a suspended store drops out.
+    if (!p.isActive || p.vendor.status !== "APPROVED") continue;
+    const variant = item.variant ?? null;
 
     const unitPriceMinor = toMinor(p.price);
     const lineTotalMinor = unitPriceMinor * item.quantity;
@@ -155,11 +163,13 @@ export function summariseCart(cart: CartWithItems | null): CartTotals {
     group.lines.push({
       itemId: item.id,
       productId: p.id,
+      variantId: variant?.id ?? null,
+      variantLabel: variant && p.variantOptionName ? `${p.variantOptionName}: ${variant.value}` : null,
       slug: p.slug,
       title: p.title,
       imageUrl: p.images[0]?.url ?? null,
       quantity: item.quantity,
-      stock: p.stock,
+      stock: variant ? variant.stock : p.stock,
       unitPriceMinor,
       compareAtMinor: rawCompare !== null && rawCompare > unitPriceMinor ? rawCompare : null,
       lineTotalMinor,

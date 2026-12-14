@@ -68,8 +68,7 @@ export default async function CartPage() {
                         <Link href={`/product/${line.slug}`} className="cartline__title">
                           {line.title}
                         </Link>
-                        {/* TODO(variants): show the chosen variant here once a
-                            variant model exists (layout-spec.md section 4). */}
+                        {line.variantLabel && <p className="cartline__variant">{line.variantLabel}</p>}
                         <p className="cartline__unit">
                           {formatTaka(line.unitPriceMinor)}
                           {line.compareAtMinor !== null && (
@@ -79,6 +78,7 @@ export default async function CartPage() {
                         </p>
                         <CartLineControls
                           productId={line.productId}
+                          variantId={line.variantId}
                           quantity={line.quantity}
                           stock={line.stock}
                         />

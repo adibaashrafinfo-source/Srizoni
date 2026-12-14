@@ -54,6 +54,9 @@ export type DemoProduct = {
   returnDays: number;
   warrantyText: string | null;
   specs: { id: string; label: string; value: string; sortOrder: number }[];
+  // Options (UI-6). Preview products have none; the cart ignores option ids in preview.
+  variantOptionName: string | null;
+  variants: { id: string; value: string; stock: number }[];
 };
 
 const CATEGORIES: DemoCategory[] = [
@@ -173,6 +176,8 @@ export const demoProducts: DemoProduct[] = ROWS.map(
               { id: `${id}-spec-1`, label: "Origin", value: "Bangladesh", sortOrder: 1 },
             ]
           : [],
+      variantOptionName: null,
+      variants: [],
     };
   }
 );

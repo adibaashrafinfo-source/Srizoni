@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Cart rows -> the same { productId, quantity } shape the original route took.
-  const items = cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity }));
+  const items = cart.items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity }));
 
   const productIds = items.map((i) => i.productId);
   const products = await prisma.product.findMany({
@@ -57,15 +57,30 @@ export async function POST(req: NextRequest) {
     include: { vendor: true },
   });
 
-  if (products.length !== productIds.length) {
+  if (products.length !== new Set(productIds).size) {
     return NextResponse.json({ error: "One or more products are no longer available" }, { status: 409 });
   }
 
-  // stock check before touching the DB in a transaction
+  const variantIds = items.flatMap((i) => (i.variantId ? [i.variantId] : []));
+  const variants = variantIds.length
+    ? await prisma.productVariant.findMany({ where: { id: { in: variantIds } } })
+    : [];
+
+  // stock check before touching the DB in a transaction. An option has its own
+  // stock; a product with options must be bought as one of them.
   for (const item of items) {
     const product = products.find((p) => p.id === item.productId)!;
-    if (product.stock < item.quantity) {
-      return NextResponse.json({ error: `"${product.title}" only has ${product.stock} left` }, { status: 409 });
+    if (product.variantOptionName && !item.variantId) {
+      return NextResponse.json({ error: `Choose a ${product.variantOptionName.toLowerCase()} for "${product.title}"` }, { status: 409 });
+    }
+    const variant = item.variantId ? variants.find((v) => v.id === item.variantId) : undefined;
+    if (item.variantId && (!variant || variant.productId !== product.id)) {
+      return NextResponse.json({ error: `An option of "${product.title}" is no longer available` }, { status: 409 });
+    }
+    const available = variant ? variant.stock : product.stock;
+    if (available < item.quantity) {
+      const what = variant ? `${product.title} (${product.variantOptionName}: ${variant.value})` : `"${product.title}"`;
+      return NextResponse.json({ error: `${what} only has ${available} left` }, { status: 409 });
     }
   }
 
@@ -79,9 +94,12 @@ export async function POST(req: NextRequest) {
       : DEFAULT_COMMISSION;
     const commissionAmt = Number((lineTotal * (commissionPct / 100)).toFixed(2));
     subtotal += lineTotal;
+    const variant = item.variantId ? variants.find((v) => v.id === item.variantId) : undefined;
     return {
       productId: product.id,
       vendorId: product.vendorId,
+      variantId: variant?.id ?? null,
+      variantLabel: variant && product.variantOptionName ? `${product.variantOptionName}: ${variant.value}` : null,
       quantity: item.quantity,
       unitPrice,
       lineTotal,
@@ -147,12 +165,21 @@ export async function POST(req: NextRequest) {
       include: { items: true },
     });
 
-    // decrement stock per product
+    // Decrement stock per option (when chosen) and per product. Each UPDATE only
+    // matches while there is enough stock, so two checkouts cannot oversell.
     for (const item of items) {
-      await tx.product.update({
-        where: { id: item.productId },
+      if (item.variantId) {
+        const v = await tx.productVariant.updateMany({
+          where: { id: item.variantId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (v.count === 0) throw new Error("STOCK_CHANGED");
+      }
+      const p = await tx.product.updateMany({
+        where: { id: item.productId, stock: { gte: item.quantity } },
         data: { stock: { decrement: item.quantity } },
       });
+      if (p.count === 0) throw new Error("STOCK_CHANGED");
     }
 
     // The cart has become this order — empty it so a refresh cannot re-submit.
@@ -161,11 +188,17 @@ export async function POST(req: NextRequest) {
 
     return created;
   }).catch((e: unknown) => {
-    if (e instanceof Error && e.message === "COUPON_EXHAUSTED") return null;
+    if (e instanceof Error && (e.message === "COUPON_EXHAUSTED" || e.message === "STOCK_CHANGED")) return e.message;
     throw e;
   });
 
-  if (!order) {
+  if (order === "STOCK_CHANGED") {
+    return NextResponse.json(
+      { error: "Stock changed while you were checking out. Review your cart and try again." },
+      { status: 409 }
+    );
+  }
+  if (order === "COUPON_EXHAUSTED") {
     return NextResponse.json(
       { error: "That coupon was just fully redeemed. Remove it to continue.", field: "coupon" },
       { status: 409 }
