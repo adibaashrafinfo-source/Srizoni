@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BD_MOBILE_MESSAGE, normaliseBdMobile } from "@/lib/phone";
 
 /**
  * Checkout form — layout-spec.md section 5.
@@ -18,10 +19,13 @@ const METHODS = [
 
 export default function CheckoutForm({
   defaultName,
+  defaultPhone = "",
   totalLabel,
   previewNotice,
 }: {
   defaultName: string;
+  /** The phone saved on the account, if any, so a returning customer does not retype it. */
+  defaultPhone?: string;
   totalLabel: string;
   /** Set in preview mode (no database): orders can't be placed, so the button is disabled. */
   previewNotice?: string;
@@ -30,6 +34,7 @@ export default function CheckoutForm({
   const [method, setMethod] = useState<string>("COD");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({});
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,8 +42,8 @@ export default function CheckoutForm({
       setError(previewNotice);
       return;
     }
-    setBusy(true);
     setError(null);
+    setFieldErrors({});
 
     const form = new FormData(e.currentTarget);
     const payload = {
@@ -47,6 +52,14 @@ export default function CheckoutForm({
       shippingPhone: String(form.get("shippingPhone") ?? ""),
       shippingAddress: String(form.get("shippingAddress") ?? ""),
     };
+    // Same rule the server applies (src/lib/phone.ts), so the message appears at once.
+    // The server still checks, so this only saves a round trip.
+    if (normaliseBdMobile(payload.shippingPhone) === null) {
+      setFieldErrors({ shippingPhone: [BD_MOBILE_MESSAGE] });
+      document.getElementById("shippingPhone")?.focus();
+      return;
+    }
+    setBusy(true);
 
     try {
       const res = await fetch("/api/checkout", {
@@ -61,11 +74,15 @@ export default function CheckoutForm({
         return;
       }
       if (!res.ok) {
-        setError(
-          typeof data.error === "string"
-            ? data.error
-            : "Could not place the order. Please check your details."
-        );
+        if (data.error && typeof data.error === "object" && data.error.fieldErrors) {
+          // The server's per-field messages, shown under the field they belong to.
+          setFieldErrors(data.error.fieldErrors);
+          setError("Please fix the highlighted fields.");
+          const first = ["shippingName", "shippingPhone", "shippingAddress"].find((f) => data.error.fieldErrors[f]?.length);
+          if (first) document.getElementById(first)?.focus();
+          return;
+        }
+        setError(typeof data.error === "string" ? data.error : "Could not place the order. Please check your details.");
         return;
       }
       router.push(`/checkout/confirmation?order=${encodeURIComponent(data.orderId)}`);
@@ -85,7 +102,8 @@ export default function CheckoutForm({
 
         <div className="field">
           <label htmlFor="shippingName">Full name</label>
-          <input id="shippingName" name="shippingName" defaultValue={defaultName} required minLength={2} />
+          <input id="shippingName" name="shippingName" defaultValue={defaultName} required minLength={2} maxLength={80} aria-invalid={!!fieldErrors.shippingName} />
+          {fieldErrors.shippingName?.[0] ? <p className="field__error">{fieldErrors.shippingName[0]}</p> : null}
         </div>
 
         <div className="field">
@@ -94,10 +112,23 @@ export default function CheckoutForm({
             id="shippingPhone"
             name="shippingPhone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             required
-            minLength={6}
+            defaultValue={defaultPhone}
             placeholder="01XXXXXXXXX"
+            aria-invalid={!!fieldErrors.shippingPhone}
+            aria-describedby="shippingPhone-help"
           />
+          {fieldErrors.shippingPhone?.[0] ? (
+            <p className="field__error" id="shippingPhone-help">
+              {fieldErrors.shippingPhone[0]}
+            </p>
+          ) : (
+            <p className="field__hint" id="shippingPhone-help">
+              The courier calls this number before delivery.
+            </p>
+          )}
         </div>
 
         <div className="field">
@@ -109,7 +140,9 @@ export default function CheckoutForm({
             minLength={5}
             rows={3}
             placeholder="House, road, area, district"
+            aria-invalid={!!fieldErrors.shippingAddress}
           />
+          {fieldErrors.shippingAddress?.[0] ? <p className="field__error">{fieldErrors.shippingAddress[0]}</p> : null}
         </div>
         {/* TODO(addresses): layout-spec.md section 5 mentions saved addresses
             for logged-in users. There is no Address model in the schema yet. */}

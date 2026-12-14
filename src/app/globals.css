@@ -1576,6 +1576,10 @@ a { color: inherit; text-decoration: none; }
   outline-offset: 1px;
 }
 
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--color-status-danger); }
+.field__hint, .field__error { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.field__error { color: var(--color-status-danger); }
+
 .paymethods { display: grid; gap: var(--space-sm); }
 
 .paymethod {

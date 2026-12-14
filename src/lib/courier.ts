@@ -1,4 +1,7 @@
 import { feePerStore } from "@/lib/delivery";
+import { normaliseBdMobile } from "@/lib/phone";
+
+export { normaliseBdMobile };
 
 /**
  * Courier rules that do not touch the network or the database (so they are
@@ -129,15 +132,11 @@ export function bookingBlockedReason(order: {
   return null;
 }
 
-/** 01XXXXXXXXX, or null if this is not a Bangladesh mobile number. Accepts +88 / 88 and spaces or dashes. */
-export function normaliseBdMobile(input: string): string | null {
-  const digits = input.replace(/[\s-]/g, "").replace(/^\+/, "");
-  const local = digits.startsWith("88") && digits.length === 13 ? digits.slice(2) : digits;
-  return /^01[3-9]\d{8}$/.test(local) ? local : null;
-}
+/** The courier's own limit for the address line. Checkout enforces it too, so a booking never fails on length. */
+export const COURIER_ADDRESS_MAX = 250;
 
 /** The courier's address field: one line, no more than `max` characters (never cut, so nothing is silently lost). */
-export function courierAddress(input: string, max = 250): { ok: true; value: string } | { ok: false; length: number } {
+export function courierAddress(input: string, max = COURIER_ADDRESS_MAX): { ok: true; value: string } | { ok: false; length: number } {
   const value = input.replace(/\s+/g, " ").trim();
   return value.length <= max ? { ok: true, value } : { ok: false, length: value.length };
 }

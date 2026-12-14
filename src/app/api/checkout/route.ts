@@ -11,6 +11,8 @@ import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { limit } from "@/lib/rate-limit";
 import { fireOrderEmail } from "@/lib/order-email";
+import { BD_MOBILE_MESSAGE, normaliseBdMobile } from "@/lib/phone";
+import { COURIER_ADDRESS_MAX, courierAddress } from "@/lib/courier";
 
 // Input shape adapted for Prompt 4: the buyer comes from the next-auth
 // session (never the request body — that was spoofable) and the line items
@@ -18,9 +20,20 @@ import { fireOrderEmail } from "@/lib/order-email";
 // The commission-splitting block below is unchanged.
 const checkoutSchema = z.object({
   paymentMethod: z.enum(["BKASH", "NAGAD", "COD"]),
-  shippingName: z.string().min(2),
-  shippingPhone: z.string().min(6),
-  shippingAddress: z.string().min(5),
+  shippingName: z.string().trim().min(2, "Enter your full name.").max(80, "Keep the name under 80 characters."),
+  // Stored as 01XXXXXXXXX. A number the courier would refuse is turned away here,
+  // while the customer is still on the page to fix it.
+  shippingPhone: z
+    .string()
+    .trim()
+    .max(30, BD_MOBILE_MESSAGE)
+    .refine((v) => normaliseBdMobile(v) !== null, BD_MOBILE_MESSAGE)
+    .transform((v) => normaliseBdMobile(v) as string),
+  shippingAddress: z
+    .string()
+    .trim()
+    .min(5, "Enter your full address.")
+    .refine((v) => courierAddress(v).ok, `Keep the address under ${COURIER_ADDRESS_MAX} characters.`),
 });
 
 // DEFAULT_COMMISSION_PERCENT, or 10 when it is missing or not a number from 0 to 100

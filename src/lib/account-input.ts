@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BD_MOBILE_MESSAGE, normaliseBdMobile } from "@/lib/phone";
 
 /**
  * Input rules for customer accounts (UI-14): sign-up, profile and password.
@@ -9,8 +10,6 @@ import { z } from "zod";
  *  - Passwords are 8 to 72 bytes: bcrypt only reads the first 72 bytes, so a longer
  *    one would silently be cut short and a "different" long password could match.
  */
-
-const BD_MOBILE = /^(\+?88)?01[3-9]\d{8}$/;
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72;
@@ -25,10 +24,11 @@ const name = z.string().trim().min(2, "Enter your name.").max(80, "Keep the name
 const phone = z
   .string()
   .trim()
+  .max(30, BD_MOBILE_MESSAGE)
   .optional()
   .transform((v) => (v ? v : undefined))
-  .refine((v) => v === undefined || BD_MOBILE.test(v), "Enter a Bangladesh mobile number like 01712345678.")
-  .transform((v) => (v === undefined ? undefined : v.replace(/^(\+?88)/, "")));
+  .refine((v) => v === undefined || normaliseBdMobile(v) !== null, BD_MOBILE_MESSAGE)
+  .transform((v) => (v === undefined ? undefined : (normaliseBdMobile(v) as string)));
 
 export const registerSchema = z
   .object({

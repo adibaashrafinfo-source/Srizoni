@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { getCart, summariseCart } from "@/lib/cart";
 import { formatTaka } from "@/lib/money";
 import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
@@ -22,6 +23,12 @@ export default async function CheckoutPage() {
   if (!isDemoMode && !session?.user) {
     redirect(`/login?callbackUrl=${encodeURIComponent("/checkout")}`);
   }
+
+  // The phone saved on the account (already a valid Bangladesh mobile), offered as the starting value.
+  const savedPhone =
+    !isDemoMode && session?.user
+      ? ((await prisma.user.findUnique({ where: { id: (session.user as { id?: string }).id ?? "" }, select: { phone: true } }))?.phone ?? "")
+      : "";
 
   const cart = await getCart();
   const totals = summariseCart(cart, { freeOverMinor: await loadFreeDeliveryOverMinor() });
@@ -49,6 +56,7 @@ export default async function CheckoutPage() {
         <div className="cart__layout">
           <CheckoutForm
             defaultName={session?.user?.name ?? ""}
+            defaultPhone={savedPhone}
             totalLabel={formatTaka(totals.totalMinor)}
             previewNotice={isDemoMode ? DEMO_NOTICE : undefined}
           />
