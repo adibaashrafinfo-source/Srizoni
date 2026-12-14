@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import type { Prisma } from "@prisma/client";
 import AdminShell from "@/components/admin/AdminShell";
 import ReviewHideButton from "@/components/admin/ReviewHideButton";
@@ -118,9 +119,7 @@ export default async function AdminReviewsPage({
                         {r.editedAt ? <span className="muted-inline"> · edited</span> : null}
                       </td>
                       <td>
-                        <span className={r.isHidden ? "status-pill is-warn" : "status-pill is-live"}>
-                          {r.isHidden ? "Hidden" : "Visible"}
-                        </span>
+                        <StatusPill status={r.isHidden ? "PENDING" : "APPROVED"} label={r.isHidden ? "Hidden" : "Visible"} />
                       </td>
                       <td>
                         <ReviewHideButton reviewId={r.id} isHidden={r.isHidden} />

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import type { Prisma } from "@prisma/client";
 import AdminShell from "@/components/admin/AdminShell";
 import { Pager, SortHeader, readTableParams } from "@/components/vendor/table";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
+import { demoAdminOrders } from "@/lib/demo-portal";
 import { formatTaka, toMinor } from "@/lib/money";
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/order-status";
 
@@ -43,9 +45,43 @@ export default async function AdminOrdersPage({
   if (isDemoMode) {
     return (
       <AdminShell active="orders" title="Orders">
-        <div className="portal-notice" role="status">
-          <p className="portal-notice__body">Preview mode: there is no database, so there are no orders to show.</p>
-        </div>
+        <section className="portal-panel">
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Order</th>
+                  <th scope="col" className="data-table__th">Customer</th>
+                  <th scope="col" className="data-table__th is-numeric">Items</th>
+                  <th scope="col" className="data-table__th is-numeric">Total</th>
+                  <th scope="col" className="data-table__th">Payment</th>
+                  <th scope="col" className="data-table__th">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoAdminOrders.map((order) => (
+                  <tr key={order.id}>
+                    <td>
+                      <code className="order-ref">{order.ref}</code>
+                      <span className="muted-block">{order.createdAt.toISOString().slice(0, 10)}</span>
+                    </td>
+                    <td>
+                      {order.customer}
+                      <span className="muted-inline"> · {order.phone}</span>
+                    </td>
+                    <td className="is-numeric">{order.items}</td>
+                    <td className="is-numeric">{formatTaka(order.totalMinor)}</td>
+                    <td>
+                      {order.paymentMethod}{" "}
+                      <StatusPill status={order.paymentStatus} />
+                    </td>
+                    <td><StatusPill status={order.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </AdminShell>
     );
   }
@@ -125,14 +161,10 @@ export default async function AdminOrdersPage({
                         <td className="is-numeric">{formatTaka(toMinor(order.total))}</td>
                         <td>
                           {PAYMENT_METHOD_LABELS[order.paymentMethod]}{" "}
-                          <span className={toVerify ? "status-pill is-warn" : "status-pill"}>
-                            {PAYMENT_STATUS_LABELS[order.paymentStatus]}
-                          </span>
+                          <StatusPill status={toVerify ? "PENDING_VERIFICATION" : order.paymentStatus} label={PAYMENT_STATUS_LABELS[order.paymentStatus]} />
                         </td>
                         <td>
-                          <span className={order.status === "DELIVERED" ? "status-pill is-live" : "status-pill"}>
-                            {ORDER_STATUS_LABELS[order.status]}
-                          </span>
+                          <StatusPill status={order.status} label={ORDER_STATUS_LABELS[order.status]} />
                         </td>
                       </tr>
                     );

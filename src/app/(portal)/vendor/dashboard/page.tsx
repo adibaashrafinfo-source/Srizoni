@@ -1,7 +1,8 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
-import { formatTaka, toMinor } from "@/lib/money";
+import { formatTaka, formatTakaGrouped, toMinor } from "@/lib/money";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import MetricCard from "@/components/vendor/MetricCard";
@@ -80,22 +81,26 @@ export default async function VendorOverview() {
       <section className="metric-grid" aria-label="Store metrics">
         <MetricCard
           label="Sales today"
-          value={formatTaka(salesTodayMinor)}
+          icon="chart"
+          value={formatTakaGrouped(salesTodayMinor)}
           hint={salesTodayMinor > 0 ? "Your line totals on orders placed today" : "No orders placed today yet"}
           tone="brand"
         />
         <MetricCard
           label="Pending orders"
+          icon="box"
           value={String(pendingOrderGroups.length)}
           hint="Paid or processing, not yet shipped"
         />
         <MetricCard
           label="Payout due"
-          value={formatTaka(payoutDueMinor)}
+          icon="wallet"
+          value={formatTakaGrouped(payoutDueMinor)}
           hint="Delivered items not yet in a payout batch"
         />
         <MetricCard
           label="Store rating"
+          icon="star"
           value={avgRating === null ? "—" : `${avgRating.toFixed(1)} / 5`}
           hint={
             reviewCount === 0
@@ -144,7 +149,7 @@ export default async function VendorOverview() {
                     <td className="is-numeric">{formatTaka(toMinor(item.lineTotal))}</td>
                     <td className="is-numeric">{formatTaka(toMinor(item.vendorPayable))}</td>
                     <td>
-                      <span className="status-pill">{humanStatus(item.order.status)}</span>
+                      <StatusPill status={item.order.status} label={humanStatus(item.order.status)} />
                     </td>
                     <td>{item.payoutId ? "Paid out" : "Pending"}</td>
                   </tr>

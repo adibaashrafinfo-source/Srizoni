@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
@@ -95,7 +96,7 @@ export default async function VendorOrders({
                       </td>
                       <td className="is-numeric">{formatTaka(toMinor(item.vendorPayable))}</td>
                       <td>
-                        <span className="status-pill">{humanStatus(item.order.status)}</span>
+                        <StatusPill status={item.order.status} label={humanStatus(item.order.status)} />
                       </td>
                       <td>
                         {item.order.paymentMethod}

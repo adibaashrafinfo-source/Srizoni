@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import StatusPill from "@/components/portal/StatusPill";
 import { getSessionVendor } from "@/lib/vendor";
 import { formatTaka, toMinor } from "@/lib/money";
 import VendorShell from "@/components/vendor/VendorShell";
@@ -89,9 +90,7 @@ export default async function VendorPayouts({
                       <td className="is-numeric">{payout._count.items}</td>
                       <td>{payout.method ?? "—"}</td>
                       <td>
-                        <span className={payout.status === "PAID" ? "status-pill is-live" : "status-pill"}>
-                          {humanStatus(payout.status)}
-                        </span>
+                        <StatusPill status={payout.status === "PAID" ? "APPROVED" : "PENDING"} label={humanStatus(payout.status)} />
                       </td>
                       <td>{payout.reference ? <code className="order-ref">{payout.reference}</code> : "—"}</td>
                       <td className="is-numeric">{payout.paidAt ? payout.paidAt.toISOString().slice(0, 10) : "—"}</td>

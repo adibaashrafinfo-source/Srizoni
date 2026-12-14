@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import StatusPill from "@/components/portal/StatusPill";
 import { formatTaka, toMinor } from "@/lib/money";
 import AdminShell from "@/components/admin/AdminShell";
 import { CreatePayoutButton, MarkPaidForm } from "@/components/admin/PayoutActions";
+import { isDemoMode } from "@/lib/demo";
+import { demoOutstanding, demoPayoutBatches } from "@/lib/demo-portal";
 import { Pager, SortHeader, humanStatus, readTableParams } from "@/components/vendor/table";
 
 /**
@@ -23,6 +26,71 @@ export default async function AdminPayoutsPage({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  if (isDemoMode) {
+    const owed = demoOutstanding.reduce((sum: number, r) => sum + r.amountMinor, 0);
+    return (
+      <AdminShell active="payouts" title="Payouts">
+        <section className="portal-panel" aria-labelledby="owed-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="owed-heading">Outstanding, not yet batched</h2>
+            <p className="portal-panel__total">{formatTaka(owed)}</p>
+          </div>
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Vendor</th>
+                  <th scope="col" className="data-table__th">Store status</th>
+                  <th scope="col" className="data-table__th is-numeric">Items</th>
+                  <th scope="col" className="data-table__th is-numeric">Owed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoOutstanding.map((row) => (
+                  <tr key={row.vendor}>
+                    <td><span className="data-table__strong">{row.vendor}</span></td>
+                    <td><StatusPill status={row.status} label={humanStatus(row.status)} /></td>
+                    <td className="is-numeric">{row.items}</td>
+                    <td className="is-numeric">{formatTaka(row.amountMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section className="portal-panel" aria-labelledby="batches-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="batches-heading">Payout batches</h2>
+          </div>
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Vendor</th>
+                  <th scope="col" className="data-table__th is-numeric">Amount</th>
+                  <th scope="col" className="data-table__th is-numeric">Items</th>
+                  <th scope="col" className="data-table__th">Status</th>
+                  <th scope="col" className="data-table__th">Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoPayoutBatches.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.vendor}</td>
+                    <td className="is-numeric">{formatTaka(b.amountMinor)}</td>
+                    <td className="is-numeric">{b.items}</td>
+                    <td><StatusPill status={b.status === "PAID" ? "APPROVED" : "PENDING"} label={humanStatus(b.status)} /></td>
+                    <td>{b.reference ? <code className="order-ref">{b.reference}</code> : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </AdminShell>
+    );
+  }
+
   const { sort, dir, page } = readTableParams(searchParams, SORTABLE, { sort: "createdAt", dir: "desc" });
 
   // Owed-but-unbatched, grouped per vendor. _sum runs in the database, so the
@@ -95,9 +163,7 @@ export default async function AdminPayoutsPage({
                       <span className="data-table__strong">{row.vendor?.storeName ?? "Unknown vendor"}</span>
                     </td>
                     <td>
-                      <span className={row.vendor?.status === "APPROVED" ? "status-pill is-live" : "status-pill"}>
-                        {humanStatus(row.vendor?.status ?? "UNKNOWN")}
-                      </span>
+                      <StatusPill status={row.vendor?.status ?? "UNKNOWN"} label={humanStatus(row.vendor?.status ?? "UNKNOWN")} />
                     </td>
                     <td className="is-numeric">{row.itemCount}</td>
                     <td className="is-numeric">{formatTaka(row.amountMinor)}</td>
@@ -144,9 +210,7 @@ export default async function AdminPayoutsPage({
                       <td className="is-numeric">{formatTaka(toMinor(payout.amount))}</td>
                       <td className="is-numeric">{payout._count.items}</td>
                       <td>
-                        <span className={payout.status === "PAID" ? "status-pill is-live" : "status-pill"}>
-                          {humanStatus(payout.status)}
-                        </span>
+                        <StatusPill status={payout.status === "PAID" ? "APPROVED" : "PENDING"} label={humanStatus(payout.status)} />
                       </td>
                       <td>
                         {payout.reference ? (

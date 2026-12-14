@@ -17,6 +17,12 @@ export function fromMinor(minor: number): number {
 }
 
 /** Format for display, e.g. 1450 -> "৳1450". */
+/** Same amount with lakh/crore digit grouping (৳3,16,196.58) for dashboards and totals. */
+export function formatTakaGrouped(minor: number): string {
+  const taka = minor / 100;
+  return `৳${taka.toLocaleString("en-IN", { minimumFractionDigits: minor % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
+
 export function formatTaka(minor: number): string {
   return `৳${(minor / 100).toFixed(minor % 100 === 0 ? 0 : 2)}`;
 }

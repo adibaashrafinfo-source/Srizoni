@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
 import { formatTaka, toMinor } from "@/lib/money";
@@ -98,9 +99,7 @@ export default async function VendorProducts({
                       </td>
                       <td className="is-numeric">{product._count.orderItems}</td>
                       <td>
-                        <span className={product.isActive ? "status-pill is-live" : "status-pill"}>
-                          {product.isActive ? "Live" : "Hidden"}
-                        </span>
+                        <StatusPill status={product.isActive ? "APPROVED" : "UNKNOWN"} label={product.isActive ? "Live" : "Hidden"} />
                       </td>
                       <td className="is-numeric">{product.createdAt.toISOString().slice(0, 10)}</td>
                     </tr>

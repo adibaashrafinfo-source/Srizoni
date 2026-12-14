@@ -1,9 +1,12 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
 import AdminShell from "@/components/admin/AdminShell";
 import VendorRowActions from "@/components/admin/VendorRowActions";
 import { Pager, SortHeader, humanStatus, readTableParams } from "@/components/vendor/table";
 import { readDefaultCommission } from "@/lib/platform-settings";
+import { isDemoMode } from "@/lib/demo";
+import { demoAdminVendors } from "@/lib/demo-portal";
 
 /**
  * Vendor approval queue — layout-spec.md section 8: a table with inline
@@ -33,6 +36,51 @@ export default async function AdminVendorsPage({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  if (isDemoMode) {
+    return (
+      <AdminShell active="vendors" title="Vendors">
+        <section className="portal-panel">
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Store</th>
+                  <th scope="col" className="data-table__th">Owner</th>
+                  <th scope="col" className="data-table__th">Phone</th>
+                  <th scope="col" className="data-table__th is-numeric">Products</th>
+                  <th scope="col" className="data-table__th">Status</th>
+                  <th scope="col" className="data-table__th is-numeric">Applied</th>
+                  <th scope="col" className="data-table__th">Commission</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoAdminVendors.map((vendor) => (
+                  <tr key={vendor.id}>
+                    <td>
+                      <span className="data-table__strong">{vendor.storeName}</span>
+                      <span className="muted-block">{vendor.storeSlug}</span>
+                    </td>
+                    <td>
+                      {vendor.owner}
+                      <span className="muted-block">{vendor.email}</span>
+                    </td>
+                    <td>{vendor.phone}</td>
+                    <td className="is-numeric">{vendor.products}</td>
+                    <td>
+                      <StatusPill status={vendor.status} label={humanStatus(vendor.status)} />
+                    </td>
+                    <td className="is-numeric">{vendor.createdAt.toISOString().slice(0, 10)}</td>
+                    <td>{vendor.commissionPct === null ? "Platform default" : `${vendor.commissionPct}%`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </AdminShell>
+    );
+  }
+
   const { sort, dir, page } = readTableParams(searchParams, SORTABLE, { sort: "createdAt", dir: "asc" });
 
   const rawStatus = typeof searchParams.status === "string" ? searchParams.status : "";
@@ -111,9 +159,7 @@ export default async function AdminVendorsPage({
                       <td>{vendor.phone}</td>
                       <td className="is-numeric">{vendor._count.products}</td>
                       <td>
-                        <span className={vendor.status === "APPROVED" ? "status-pill is-live" : "status-pill"}>
-                          {humanStatus(vendor.status)}
-                        </span>
+                        <StatusPill status={vendor.status} label={humanStatus(vendor.status)} />
                       </td>
                       <td className="is-numeric">{vendor.createdAt.toISOString().slice(0, 10)}</td>
                       <td>

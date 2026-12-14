@@ -9,6 +9,12 @@ export default withAuth(
     const role = (req.nextauth.token as any)?.role;
     const path = req.nextUrl.pathname;
 
+    // Read-only design preview: with no database there are no accounts, so the
+    // admin panel opens on sample data. Never true once DATABASE_URL is set.
+    if (isDemoMode && path.startsWith("/admin")) {
+      return NextResponse.next();
+    }
+
     if (path.startsWith("/vendor") && role !== "VENDOR") {
       return NextResponse.redirect(new URL("/", req.url));
     }
@@ -18,7 +24,12 @@ export default withAuth(
     return NextResponse.next();
   },
   {
-    callbacks: { authorized: ({ token }) => !!token },
+    callbacks: {
+      authorized: ({ token, req }) => {
+        if (isDemoMode && /^\/admin(\/|$)/.test(req.nextUrl.pathname)) return true;
+        return !!token;
+      },
+    },
     // Same sign-in page as authOptions. Without this the guard sends logged-out
     // visitors to next-auth's generic page instead of our /login (which also
     // honours ?callbackUrl= so they land back where they were going).

@@ -1,24 +1,40 @@
 import type { ReactNode } from "react";
-import PortalShell, { type PortalNavItem } from "@/components/portal/PortalShell";
+import PortalShell, { type PortalNavGroup } from "@/components/portal/PortalShell";
 
 /**
- * Admin panel nav — layout-spec.md section 8. An entry marked `upcoming` is
- * shown as "soon" rather than as a link that 404s; none are left at the moment.
+ * Admin panel nav — layout-spec.md section 8, grouped the way an operator works: look at the
+ * numbers, run the catalogue, handle sales and money, then configure. An entry marked
+ * `upcoming` is shown as "soon" rather than as a link that 404s; none are left at the moment.
  */
-const NAV = [
-  { key: "dashboard", label: "Dashboard", href: "/admin/dashboard" },
-  { key: "vendors", label: "Vendors", href: "/admin/vendors" },
-  { key: "content", label: "Content", href: "/admin/content" },
-  { key: "products", label: "Products", href: "/admin/products" },
-  { key: "orders", label: "Orders", href: "/admin/orders" },
-  { key: "coupons", label: "Coupons", href: "/admin/coupons" },
-  { key: "reviews", label: "Reviews", href: "/admin/reviews" },
-  { key: "payouts", label: "Payouts", href: "/admin/payouts" },
-  { key: "reports", label: "Reports", href: "/admin/reports" },
-  { key: "settings", label: "Settings", href: "/admin/settings" },
-] as const satisfies readonly PortalNavItem[];
+const GROUPS = [
+  { label: "Overview", items: [{ key: "dashboard", label: "Dashboard", href: "/admin/dashboard", icon: "dashboard" }] },
+  {
+    label: "Catalogue",
+    items: [
+      { key: "products", label: "Products", href: "/admin/products", icon: "box" },
+      { key: "content", label: "Content", href: "/admin/content", icon: "file" },
+      { key: "coupons", label: "Coupons", href: "/admin/coupons", icon: "tag" },
+      { key: "reviews", label: "Reviews", href: "/admin/reviews", icon: "star" },
+    ],
+  },
+  {
+    label: "Sales",
+    items: [
+      { key: "orders", label: "Orders", href: "/admin/orders", icon: "receipt" },
+      { key: "vendors", label: "Vendors", href: "/admin/vendors", icon: "store" },
+      { key: "payouts", label: "Payouts", href: "/admin/payouts", icon: "wallet" },
+    ],
+  },
+  {
+    label: "Insights",
+    items: [{ key: "reports", label: "Reports", href: "/admin/reports", icon: "chart" }],
+  },
+  { label: "System", items: [{ key: "settings", label: "Settings", href: "/admin/settings", icon: "sliders" }] },
+] as const satisfies readonly PortalNavGroup[];
 
-export type AdminNavKey = (typeof NAV)[number]["key"];
+type NavItem = (typeof GROUPS)[number]["items"][number];
+
+export type AdminNavKey = NavItem["key"];
 
 export default function AdminShell({
   active,
@@ -32,7 +48,7 @@ export default function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <PortalShell eyebrow="Admin panel" heading="Srizoni.com" nav={NAV} active={active} title={title} actions={actions}>
+    <PortalShell eyebrow="Admin panel" heading="Srizoni.com" groups={GROUPS as unknown as PortalNavGroup[]} active={active} title={title} actions={actions}>
       {children}
     </PortalShell>
   );

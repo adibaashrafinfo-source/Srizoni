@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import { redirect } from "next/navigation";
 import Footer from "@/components/home/Footer";
 import { Pager, readTableParams } from "@/components/vendor/table";
@@ -100,14 +101,10 @@ export default async function MyOrdersPage({
                           <td className="is-numeric">{formatTaka(toMinor(order.total))}</td>
                           <td>
                             {PAYMENT_METHOD_LABELS[order.paymentMethod]}{" "}
-                            <span className={needsDetails ? "status-pill is-warn" : "status-pill"}>
-                              {needsDetails ? "Send payment details" : PAYMENT_STATUS_LABELS[order.paymentStatus]}
-                            </span>
+                            <StatusPill status={needsDetails ? "PENDING" : order.paymentStatus} label={needsDetails ? "Send payment details" : PAYMENT_STATUS_LABELS[order.paymentStatus]} />
                           </td>
                           <td>
-                            <span className={order.status === "DELIVERED" ? "status-pill is-live" : "status-pill"}>
-                              {ORDER_STATUS_LABELS[order.status]}
-                            </span>
+                            <StatusPill status={order.status} label={ORDER_STATUS_LABELS[order.status]} />
                           </td>
                         </tr>
                       );

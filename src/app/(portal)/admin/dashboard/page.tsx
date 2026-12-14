@@ -1,10 +1,13 @@
 import Link from "next/link";
+import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
-import { formatTaka, toMinor } from "@/lib/money";
+import { formatTaka, formatTakaGrouped, toMinor } from "@/lib/money";
 import AdminShell from "@/components/admin/AdminShell";
 import MetricCard from "@/components/vendor/MetricCard";
 import SalesChart, { type SalesPoint } from "@/components/admin/SalesChart";
 import { humanStatus } from "@/components/vendor/table";
+import { isDemoMode } from "@/lib/demo";
+import { demoAdminVendors, demoDashboard, demoSales } from "@/lib/demo-portal";
 
 /**
  * Admin dashboard — layout-spec.md section 8: platform-wide metric cards
@@ -28,11 +31,7 @@ function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-export default async function AdminDashboard() {
-  const today = startOfToday();
-  const chartStart = new Date(today);
-  chartStart.setDate(chartStart.getDate() - (CHART_DAYS - 1));
-
+async function loadLive(chartStart: Date, today: Date) {
   const [gmvOrders, ordersToday, activeVendors, pendingPayouts, unbatchedItems, recentVendors, pendingVendors, chartOrders] =
     await Promise.all([
       // GMV: everything sold through the platform, cancellations excluded.
@@ -72,6 +71,42 @@ export default async function AdminDashboard() {
     return { date, totalMinor: buckets.get(dayKey(date)) ?? 0 };
   });
 
+  return {
+    gmvMinor,
+    ordersToday,
+    activeVendors,
+    pendingVendors,
+    pendingPayoutMinor,
+    unbatchedMinor,
+    points,
+    recentVendors: recentVendors.map((v) => ({
+      id: v.id,
+      storeName: v.storeName,
+      email: v.user.email,
+      status: v.status as string,
+      createdAt: v.createdAt,
+    })),
+  };
+}
+
+function loadDemo() {
+  return {
+    ...demoDashboard,
+    points: demoSales as SalesPoint[],
+    recentVendors: [...demoAdminVendors]
+      .sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime())
+      .map((v) => ({ id: v.id, storeName: v.storeName, email: v.email, status: v.status as string, createdAt: v.createdAt })),
+  };
+}
+
+export default async function AdminDashboard() {
+  const today = startOfToday();
+  const chartStart = new Date(today);
+  chartStart.setDate(chartStart.getDate() - (CHART_DAYS - 1));
+
+  const { gmvMinor, ordersToday, activeVendors, pendingVendors, pendingPayoutMinor, unbatchedMinor, points, recentVendors } =
+    isDemoMode ? loadDemo() : await loadLive(chartStart, today);
+
   return (
     <AdminShell
       active="dashboard"
@@ -85,16 +120,18 @@ export default async function AdminDashboard() {
       }
     >
       <section className="metric-grid" aria-label="Platform metrics">
-        <MetricCard label="GMV" value={formatTaka(gmvMinor)} hint="All orders placed, cancellations excluded" tone="brand" />
-        <MetricCard label="Orders today" value={String(ordersToday)} hint="Placed since midnight" />
+        <MetricCard label="GMV" icon="chart" value={formatTakaGrouped(gmvMinor)} hint="All orders placed, cancellations excluded" tone="brand" />
+        <MetricCard label="Orders today" icon="receipt" value={String(ordersToday)} hint="Placed since midnight" />
         <MetricCard
           label="Active vendors"
+          icon="store"
           value={String(activeVendors)}
           hint={pendingVendors > 0 ? `${pendingVendors} awaiting approval` : "No applications waiting"}
         />
         <MetricCard
           label="Pending payouts"
-          value={formatTaka(pendingPayoutMinor)}
+          icon="wallet"
+          value={formatTakaGrouped(pendingPayoutMinor)}
           hint={
             unbatchedMinor > 0
               ? `Batched but unpaid. A further ${formatTaka(unbatchedMinor)} is delivered and not yet batched.`
@@ -138,11 +175,9 @@ export default async function AdminDashboard() {
                 {recentVendors.map((vendor) => (
                   <tr key={vendor.id}>
                     <td>{vendor.storeName}</td>
-                    <td>{vendor.user.email}</td>
+                    <td>{vendor.email}</td>
                     <td>
-                      <span className={vendor.status === "APPROVED" ? "status-pill is-live" : "status-pill"}>
-                        {humanStatus(vendor.status)}
-                      </span>
+                      <StatusPill status={vendor.status} label={humanStatus(vendor.status)} />
                     </td>
                     <td className="is-numeric">{vendor.createdAt.toISOString().slice(0, 10)}</td>
                   </tr>
