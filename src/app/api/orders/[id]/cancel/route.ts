@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { getSessionUserId } from "@/lib/customer";
 import { restoreOrderStock } from "@/lib/orders";
+import { fireOrderEmail } from "@/lib/order-email";
 
 // POST /api/orders/[id]/cancel
 // A customer may cancel their own order only while it is still waiting for
@@ -52,5 +53,6 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   if (!cancelled) {
     return NextResponse.json({ error: "This order just changed and can no longer be cancelled here." }, { status: 409 });
   }
+  fireOrderEmail(order.id, "cancelled");
   return NextResponse.json({ ok: true });
 }

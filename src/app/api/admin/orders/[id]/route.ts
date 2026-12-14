@@ -4,6 +4,7 @@ import { adminDenied, requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import { restoreOrderStock } from "@/lib/orders";
+import { emailForChange, fireOrderEmail } from "@/lib/order-email";
 import { ORDER_STATUSES, PAYMENT_STATUSES, checkOrderChange } from "@/lib/order-status";
 
 // PATCH /api/admin/orders/[id]  { status?, paymentStatus? }
@@ -102,5 +103,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     throw error;
   }
 
+  // The guarded update above succeeded for this caller only, so one change sends one email.
+  const kind = emailForChange({ status: order.status, paymentStatus: order.paymentStatus, paymentMethod: order.paymentMethod }, next);
+  if (kind) fireOrderEmail(order.id, kind);
   return NextResponse.json({ ok: true, order: { id: order.id, ...next } });
 }

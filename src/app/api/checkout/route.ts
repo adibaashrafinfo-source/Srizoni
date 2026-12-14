@@ -10,6 +10,7 @@ import { readDefaultCommission } from "@/lib/platform-settings";
 import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 import { limit } from "@/lib/rate-limit";
+import { fireOrderEmail } from "@/lib/order-email";
 
 // Input shape adapted for Prompt 4: the buyer comes from the next-auth
 // session (never the request body — that was spoofable) and the line items
@@ -226,5 +227,6 @@ export async function POST(req: NextRequest) {
   // and only flip paymentStatus to VERIFIED once their callback confirms it.
   // Until merchant API approval lands, admin verifies manually from /admin/orders.
 
+  fireOrderEmail(order.id, "placed");
   return NextResponse.json({ orderId: order.id, total: order.total });
 }
