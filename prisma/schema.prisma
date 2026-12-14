@@ -288,3 +288,24 @@ model Coupon {
 
   @@index([isActive])
 }
+
+/// Editable storefront copy (tagline, trust lines, social URLs, copyright).
+/// Keys are validated against SITE_SETTING_KEYS in src/lib/site.ts.
+model SiteSetting {
+  key       String   @id @db.VarChar(64)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+/// Editable link lists for the header promo bar, header utility links and
+/// footer columns. `group` is validated against SITE_LINK_GROUPS in src/lib/site.ts.
+model SiteLink {
+  id        String   @id @default(cuid())
+  group     String   @db.VarChar(40)
+  label     String   @db.VarChar(80)
+  href      String   @db.VarChar(191)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+
+  @@index([group, sortOrder])
+}

@@ -1,10 +1,14 @@
 {
-  "$schema": "brand design tokens — orange + black, own identity, NOT Temu's palette",
+  "$schema": "brand design tokens — navy + orange palette taken from the Srizoni logo (not Temu's palette)",
   "color": {
     "brand": {
-      "primary": "#FF6A00",
-      "primaryDark": "#D95700",
-      "primaryTint": "#FFE8D9",
+      "primary": "#032B68",
+      "primaryDark": "#021F4D",
+      "primaryTint": "#E8EEF8",
+      "accent": "#F86000",
+      "accentDark": "#B84A00",
+      "yellow": "#F8D800",
+      "green": "#1B7F0B",
       "black": "#111111",
       "charcoal": "#2A2A2A"
     },
@@ -16,16 +20,17 @@
     },
     "text": {
       "primary": "#111111",
-      "secondary": "#6B6B6B",
+      "secondary": "#5C5C5C",
       "inverse": "#FFFFFF",
-      "onBrand": "#111111"
+      "onBrand": "#FFFFFF",
+      "onAccent": "#111111"
     },
     "status": {
-      "success": "#1A8F4C",
+      "success": "#1B7F0B",
       "warning": "#E0A800",
       "danger": "#D7263D",
-      "dealBadge": "#FF6A00",
-      "dealBadgeText": "#FFFFFF"
+      "dealBadge": "#F86000",
+      "dealBadgeText": "#111111"
     }
   },
   "typography": {
@@ -39,10 +44,27 @@
       "xl": "24px",
       "xxl": "32px"
     },
-    "weight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 }
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    }
   },
-  "spacing": { "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "xxl": "48px" },
-  "radius": { "sm": "4px", "md": "8px", "lg": "12px", "pill": "999px" },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+    "xxl": "48px"
+  },
+  "radius": {
+    "sm": "4px",
+    "md": "8px",
+    "lg": "12px",
+    "pill": "999px"
+  },
   "shadow": {
     "card": "0 1px 3px rgba(0,0,0,0.08)",
     "popover": "0 8px 24px rgba(0,0,0,0.16)"
@@ -64,9 +86,15 @@
       "background": "color.brand.black",
       "digitBackground": "#000000",
       "text": "color.text.inverse",
-      "accent": "color.brand.primary"
+      "accent": "color.brand.accent"
     },
-    "priceNow": { "color": "color.brand.primary", "weight": "typography.weight.bold" },
-    "priceWas": { "color": "color.text.secondary", "decoration": "strikethrough" }
+    "priceNow": {
+      "color": "color.brand.primary",
+      "weight": "typography.weight.bold"
+    },
+    "priceWas": {
+      "color": "color.text.secondary",
+      "decoration": "strikethrough"
+    }
   }
 }
