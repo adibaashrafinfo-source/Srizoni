@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import {
   productCardInclude,
+  approvedProductWhere,
   toProductCard,
   PRODUCTS_PAGE_SIZE,
   type ProductCardData,
@@ -63,13 +64,13 @@ function loadDemoHome(): HomeData {
 async function loadHome(): Promise<HomeData> {
   const [products, flashDealProducts, categories] = await Promise.all([
     prisma.product.findMany({
-      where: { isActive: true },
+      where: approvedProductWhere,
       include: productCardInclude,
       orderBy: { createdAt: "desc" },
       take: PRODUCTS_PAGE_SIZE,
     }),
     prisma.product.findMany({
-      where: { isActive: true, compareAtPrice: { not: null } },
+      where: { ...approvedProductWhere, compareAtPrice: { not: null } },
       include: productCardInclude,
       orderBy: { createdAt: "desc" },
       take: 12,
@@ -80,9 +81,9 @@ async function loadHome(): Promise<HomeData> {
         id: true,
         name: true,
         slug: true,
-        _count: { select: { products: true } },
+        _count: { select: { products: { where: approvedProductWhere } } },
         products: {
-          where: { isActive: true },
+          where: approvedProductWhere,
           orderBy: { createdAt: "desc" },
           take: 1,
           select: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
@@ -129,7 +130,7 @@ export default async function HomePage() {
         <FlashDealsStrip products={flashDeals} deadline={endOfTodayISO()} />
         <CategoryStrip categories={stripCategories} />
         <CategoryGrid categories={tileCategories} />
-        <ProductGrid initialProducts={gridProducts} />
+        <ProductGrid initialProducts={gridProducts} categories={stripCategories} />
       </main>
       <Footer />
       <WelcomeModal />

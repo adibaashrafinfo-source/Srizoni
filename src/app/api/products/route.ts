@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { productCardInclude, PRODUCTS_PAGE_SIZE } from "@/lib/products";
+import { productCardInclude, approvedProductWhere, PRODUCTS_PAGE_SIZE } from "@/lib/products";
 import { getSessionVendor } from "@/lib/vendor";
 import { isDemoMode, demoProductPage } from "@/lib/demo";
 
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
 
   const products = await prisma.product.findMany({
     where: {
-      isActive: true,
+      ...approvedProductWhere,
       ...(category ? { category: { slug: category } } : {}),
       ...(q ? { title: { contains: q } } : {}),
     },

@@ -6,6 +6,17 @@ import type { Prisma } from "@prisma/client";
  * arrived with the first render or with an infinite-scroll page.
  */
 
+/**
+ * Storefront visibility rule (CLAUDE.md: vendors list only after admin
+ * approval). Every public product query — homepage, /api/products, search,
+ * category — must include this. Products from pending, rejected or suspended
+ * vendors never reach a customer.
+ */
+export const approvedProductWhere = {
+  isActive: true,
+  vendor: { status: "APPROVED" },
+} as const satisfies Prisma.ProductWhereInput;
+
 export const productCardInclude = {
   images: { take: 1, orderBy: { sortOrder: "asc" } },
   vendor: { select: { storeName: true } },
