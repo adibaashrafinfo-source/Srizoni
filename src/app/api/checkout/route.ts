@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { approvedProductWhere } from "@/lib/products";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { CART_COOKIE, discountForSubtotal, findCartById } from "@/lib/cart";
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
 
   const productIds = items.map((i) => i.productId);
   const products = await prisma.product.findMany({
-    where: { id: { in: productIds }, isActive: true },
+    where: { id: { in: productIds }, ...approvedProductWhere },
     include: { vendor: true },
   });
 

@@ -8,6 +8,12 @@ import {
   type ProductCardData,
 } from "@/lib/products";
 import { loadSiteContent } from "@/lib/site";
+import {
+  parseBadges,
+  PRODUCT_BADGE_LABELS,
+  PRODUCT_CONDITION_LABELS,
+  type ProductConditionValue,
+} from "@/lib/products";
 import ProductGallery from "@/components/product/ProductGallery";
 import BuyPanel from "@/components/product/BuyPanel";
 import RatingSummary from "@/components/product/RatingSummary";
@@ -22,10 +28,19 @@ import { isDemoMode, demoProductBySlug, demoProducts } from "@/lib/demo";
 // Product detail page — built to design/layout-spec.md section 3.
 export const dynamic = "force-dynamic";
 
-// TODO(courier): hard-coded until a courier is chosen per order. CourierBooking
-// already models "steadfast" | "pathao"; surface the real provider + SLA here
-// once courier API wiring lands.
-const DELIVERY_ESTIMATE = "3–5 days via Steadfast";
+// TODO(courier): the delivery window is entered per product (UI-4). The courier
+// provider is not shown yet; surface Steadfast/Pathao here once courier API
+// wiring lands (CourierBooking already models both).
+
+/** "3 days" or "3–5 days", from the product's delivery window. */
+function deliveryText(min: number, max: number): string {
+  return min === max ? `${min} day${min === 1 ? "" : "s"}` : `${min}–${max} days`;
+}
+
+/** Delivery fee as shown to shoppers: "Free" or "৳60". */
+function feeText(fee: number): string {
+  return fee > 0 ? `৳${fee.toFixed(0)}` : "Free";
+}
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -46,6 +61,14 @@ type PdpProduct = {
   images: { id: string; url: string }[];
   vendor: { storeName: string; storeSlug: string };
   category: { name: string; slug: string } | null;
+  condition: string;
+  badges: unknown;
+  shippingFee: unknown;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
+  returnDays: number;
+  warrantyText: string | null;
+  specs: { id: string; label: string; value: string }[];
   reviews: {
     id: string;
     rating: number;
@@ -69,6 +92,7 @@ async function loadProduct(slug: string): Promise<PdpProduct | null> {
       images: { orderBy: { sortOrder: "asc" } },
       vendor: true,
       category: true,
+      specs: { orderBy: { sortOrder: "asc" } },
       reviews: {
         orderBy: { createdAt: "desc" },
         include: { customer: { select: { name: true } } },
@@ -105,11 +129,24 @@ export default async function ProductPage({ params }: { params: { slug: string }
   }));
 
   const site = await loadSiteContent();
+  const shippingFee = Number(product.shippingFee);
+  const badges = parseBadges(product.badges);
+  const conditionLabel =
+    PRODUCT_CONDITION_LABELS[product.condition as ProductConditionValue] ?? product.condition;
   const serviceRows: ServiceRow[] = [
-    { title: "Delivery", body: DELIVERY_ESTIMATE },
+    {
+      title: "Delivery",
+      body: `${deliveryText(product.deliveryMinDays, product.deliveryMaxDays)} · ${
+        shippingFee > 0 ? `${feeText(shippingFee)} delivery fee` : "free delivery"
+      }`,
+    },
+    {
+      title: "Returns",
+      body: product.returnDays > 0 ? `${product.returnDays}-day returns` : "No returns on this item",
+    },
+    ...(product.warrantyText ? [{ title: "Warranty", body: product.warrantyText }] : []),
     { title: site.settings["trust.1.title"], body: site.settings["trust.1.body"] },
     { title: site.settings["trust.2.title"], body: site.settings["trust.2.body"] },
-    { title: site.settings["trust.3.title"], body: site.settings["trust.3.body"] },
   ].filter((row) => row.title.trim() !== "");
 
   // Other products from the same approved store, and that store's product count.
@@ -152,6 +189,17 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <div className="pdp__info">
             <h1 className="pdp__title">{product.title}</h1>
 
+            {(badges.length > 0 || product.condition !== "NEW") && (
+              <ul className="pdp__badges" aria-label="Product highlights">
+                {badges.map((b) => (
+                  <li key={b} className="pdp__badge">
+                    {PRODUCT_BADGE_LABELS[b]}
+                  </li>
+                ))}
+                {product.condition !== "NEW" && <li className="pdp__badge pdp__badge--condition">{conditionLabel}</li>}
+              </ul>
+            )}
+
             <RatingSummary rating={rating} reviewCount={reviewCount} />
 
             <div className="pdp__price">
@@ -187,11 +235,17 @@ export default async function ProductPage({ params }: { params: { slug: string }
           </Collapsible>
 
           <Collapsible title="Specifications">
-            {/* TODO(schema): there is no specifications field on Product. These
-                are the only structured attributes available today. UI-4 adds a
-                ProductSpec table (productId, label, value, sortOrder) for
-                admin-entered specs. */}
             <dl className="specs">
+              {product.specs.map((s) => (
+                <div className="specs__row" key={s.id}>
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))}
+              <div className="specs__row">
+                <dt>Condition</dt>
+                <dd>{conditionLabel}</dd>
+              </div>
               <div className="specs__row">
                 <dt>Category</dt>
                 <dd>{product.category?.name ?? "Uncategorised"}</dd>

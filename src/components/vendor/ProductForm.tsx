@@ -2,28 +2,64 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  PRODUCT_BADGES,
+  PRODUCT_BADGE_LABELS,
+  PRODUCT_CONDITIONS,
+  PRODUCT_CONDITION_LABELS,
+  type ProductBadge,
+} from "@/lib/products";
 
 /**
- * Add-product form. POSTs JSON to /api/products, which takes vendorId from
- * the session — this form never sends one.
+ * Add-product form, used by vendors and by admin.
+ *
+ * Vendor mode (no `vendors` prop): POSTs to /api/products, which takes vendorId
+ * from the session — this form never sends one.
+ * Admin mode (`vendors` given): shows a vendor picker and POSTs to
+ * /api/admin/products with the chosen vendorId.
  *
  * Images are entered as URLs: either a path already served by this site
  * (/uploads/...) or an absolute https URL. There is no upload endpoint yet
  * (TODO: POST /api/uploads writing into /public/uploads, then swap the
  * textarea for a file input).
+ *
+ * Variants (size/colour with SKU and stock) are not in this form yet: a sold
+ * variant needs cart and checkout support first, so it is a later phase.
  */
 
 type FieldErrors = Record<string, string[] | undefined>;
+type SpecRow = { label: string; value: string };
+
+const MAX_SPECS = 20;
 
 export default function ProductForm({
   categories,
+  vendors,
+  endpoint = "/api/products",
+  successHref = "/vendor/products",
+  cancelHref = "/vendor/products",
 }: {
   categories: { id: string; name: string }[];
+  /** Admin mode only: approved vendors the product can be listed under. */
+  vendors?: { id: string; name: string }[];
+  endpoint?: string;
+  successHref?: string;
+  cancelHref?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [specs, setSpecs] = useState<SpecRow[]>([]);
+  const [badges, setBadges] = useState<ProductBadge[]>([]);
+
+  function toggleBadge(b: ProductBadge) {
+    setBadges((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
+  }
+
+  function updateSpec(i: number, key: keyof SpecRow, value: string) {
+    setSpecs((prev) => prev.map((row, idx) => (idx === i ? { ...row, [key]: value } : row)));
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -35,8 +71,11 @@ export default function ProductForm({
     const text = (key: string) => String(form.get(key) ?? "").trim();
     const compareAt = text("compareAtPrice");
     const categoryId = text("categoryId");
+    const warranty = text("warrantyText");
+    const vendorId = text("vendorId");
 
     const payload = {
+      ...(vendors ? { vendorId } : {}),
       title: text("title"),
       description: text("description"),
       // Number() at the boundary only; the API re-validates and hands a fixed
@@ -49,18 +88,28 @@ export default function ProductForm({
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean),
+      condition: text("condition") || "NEW",
+      badges,
+      shippingFee: Number(text("shippingFee") || "0"),
+      deliveryMinDays: Number(text("deliveryMinDays") || "3"),
+      deliveryMaxDays: Number(text("deliveryMaxDays") || "5"),
+      returnDays: Number(text("returnDays") || "0"),
+      ...(warranty ? { warrantyText: warranty } : {}),
+      specs: specs
+        .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
+        .filter((s) => s.label !== "" || s.value !== ""),
     };
 
     try {
-      const res = await fetch("/api/products", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
 
-      if (res.status === 401 || res.status === 403) {
-        setError(typeof data.error === "string" ? data.error : "Your vendor account cannot add products yet.");
+      if (res.status === 401 || res.status === 403 || res.status === 409) {
+        setError(typeof data.error === "string" ? data.error : "This product could not be saved.");
         return;
       }
       if (!res.ok) {
@@ -73,7 +122,7 @@ export default function ProductForm({
         return;
       }
 
-      router.push("/vendor/products");
+      router.push(successHref);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -90,6 +139,25 @@ export default function ProductForm({
         <p className="portal-form__error" role="alert">
           {error}
         </p>
+      ) : null}
+
+      {vendors ? (
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="vendorId">
+            Vendor (store)
+          </label>
+          <select className="portal-form__input" id="vendorId" name="vendorId" defaultValue="" required>
+            <option value="" disabled>
+              Choose an approved vendor
+            </option>
+            {vendors.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+          {fieldError("vendorId") ? <p className="portal-form__hint is-error">{fieldError("vendorId")}</p> : null}
+        </div>
       ) : null}
 
       <div className="portal-form__field">
@@ -147,20 +215,138 @@ export default function ProductForm({
         </div>
       </div>
 
-      <div className="portal-form__field">
-        <label className="portal-form__label" htmlFor="categoryId">
-          Category
-        </label>
-        <select className="portal-form__input" id="categoryId" name="categoryId" defaultValue="">
-          <option value="">Uncategorised</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        {fieldError("categoryId") ? <p className="portal-form__hint is-error">{fieldError("categoryId")}</p> : null}
+      <div className="portal-form__row">
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="categoryId">
+            Category
+          </label>
+          <select className="portal-form__input" id="categoryId" name="categoryId" defaultValue="">
+            <option value="">Uncategorised</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {fieldError("categoryId") ? <p className="portal-form__hint is-error">{fieldError("categoryId")}</p> : null}
+        </div>
+
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="condition">
+            Condition
+          </label>
+          <select className="portal-form__input" id="condition" name="condition" defaultValue="NEW">
+            {PRODUCT_CONDITIONS.map((c) => (
+              <option key={c} value={c}>
+                {PRODUCT_CONDITION_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
+
+      <fieldset className="portal-form__field badge-options">
+        <legend className="portal-form__label">Badges (optional, up to {PRODUCT_BADGES.length})</legend>
+        <div className="badge-options__list">
+          {PRODUCT_BADGES.map((b) => (
+            <label key={b} className="badge-options__item">
+              <input type="checkbox" checked={badges.includes(b)} onChange={() => toggleBadge(b)} />
+              <span>{PRODUCT_BADGE_LABELS[b]}</span>
+            </label>
+          ))}
+        </div>
+        {fieldError("badges") ? <p className="portal-form__hint is-error">{fieldError("badges")}</p> : null}
+      </fieldset>
+
+      <div className="portal-form__row">
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="shippingFee">
+            Delivery fee (BDT)
+          </label>
+          <input className="portal-form__input" id="shippingFee" name="shippingFee" type="number" min="0" step="0.01" defaultValue={0} />
+          <p className="portal-form__hint">0 means free delivery.</p>
+          {fieldError("shippingFee") ? <p className="portal-form__hint is-error">{fieldError("shippingFee")}</p> : null}
+        </div>
+
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="deliveryMinDays">
+            Delivery: fastest (days)
+          </label>
+          <input className="portal-form__input" id="deliveryMinDays" name="deliveryMinDays" type="number" min="1" max="60" step="1" defaultValue={3} />
+          {fieldError("deliveryMinDays") ? (
+            <p className="portal-form__hint is-error">{fieldError("deliveryMinDays")}</p>
+          ) : null}
+        </div>
+
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="deliveryMaxDays">
+            Delivery: longest (days)
+          </label>
+          <input className="portal-form__input" id="deliveryMaxDays" name="deliveryMaxDays" type="number" min="1" max="60" step="1" defaultValue={5} />
+          {fieldError("deliveryMaxDays") ? (
+            <p className="portal-form__hint is-error">{fieldError("deliveryMaxDays")}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="portal-form__row">
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="returnDays">
+            Return window (days)
+          </label>
+          <input className="portal-form__input" id="returnDays" name="returnDays" type="number" min="0" max="365" step="1" defaultValue={7} />
+          <p className="portal-form__hint">0 means no returns.</p>
+          {fieldError("returnDays") ? <p className="portal-form__hint is-error">{fieldError("returnDays")}</p> : null}
+        </div>
+
+        <div className="portal-form__field">
+          <label className="portal-form__label" htmlFor="warrantyText">
+            Warranty (optional)
+          </label>
+          <input className="portal-form__input" id="warrantyText" name="warrantyText" maxLength={191} placeholder="e.g. 1-year brand warranty" />
+          {fieldError("warrantyText") ? <p className="portal-form__hint is-error">{fieldError("warrantyText")}</p> : null}
+        </div>
+      </div>
+
+      <fieldset className="portal-form__field spec-editor">
+        <legend className="portal-form__label">Specifications (optional, up to {MAX_SPECS})</legend>
+        {specs.map((row, i) => (
+          <div className="spec-editor__row" key={i}>
+            <input
+              className="portal-form__input"
+              aria-label={`Specification ${i + 1} name`}
+              placeholder="Name, e.g. Battery"
+              maxLength={80}
+              value={row.label}
+              onChange={(e) => updateSpec(i, "label", e.target.value)}
+            />
+            <input
+              className="portal-form__input"
+              aria-label={`Specification ${i + 1} value`}
+              placeholder="Value, e.g. 500 mAh"
+              maxLength={191}
+              value={row.value}
+              onChange={(e) => updateSpec(i, "value", e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn--text"
+              onClick={() => setSpecs((prev) => prev.filter((_, idx) => idx !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        {fieldError("specs") ? <p className="portal-form__hint is-error">{fieldError("specs")}</p> : null}
+        <button
+          type="button"
+          className="btn btn--outline btn--small"
+          disabled={specs.length >= MAX_SPECS}
+          onClick={() => setSpecs((prev) => [...prev, { label: "", value: "" }])}
+        >
+          Add specification
+        </button>
+      </fieldset>
 
       <div className="portal-form__field">
         <label className="portal-form__label" htmlFor="images">
@@ -185,7 +371,7 @@ export default function ProductForm({
         <button className="btn btn--primary" type="submit" disabled={busy}>
           {busy ? "Saving…" : "Save product"}
         </button>
-        <button className="btn btn--outline" type="button" onClick={() => router.push("/vendor/products")} disabled={busy}>
+        <button className="btn btn--outline" type="button" onClick={() => router.push(cancelHref)} disabled={busy}>
           Cancel
         </button>
       </div>

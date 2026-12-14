@@ -2549,3 +2549,58 @@ a { color: inherit; text-decoration: none; }
 
 .reviews-block { display: flex; flex-direction: column; gap: var(--space-md); }
 .reviews-block .filter-chips { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------------------
+   Product options (UI-4): highlight badges on the product page, and the
+   badge checkboxes and specification editor on the add-product form.
+--------------------------------------------------------------------------- */
+.pdp__badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.pdp__badge {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-status-deal-badge);
+  color: var(--color-status-deal-badge-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.pdp__badge--condition {
+  background: var(--color-brand-primary-tint);
+  color: var(--color-brand-primary);
+}
+
+.badge-options__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+}
+.badge-options__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: calc(var(--space-xl) + var(--space-md)); /* 48px touch target */
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.badge-options__item input { width: var(--space-md); height: var(--space-md); accent-color: var(--color-brand-primary); }
+
+.spec-editor { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.spec-editor legend { padding: 0; }
+.spec-editor__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .spec-editor__row { grid-template-columns: minmax(0, 1fr); }
+}

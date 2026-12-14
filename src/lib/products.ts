@@ -87,3 +87,32 @@ export function toProductCard(p: RawProduct): ProductCardData {
 }
 
 export const PRODUCTS_PAGE_SIZE = 24;
+
+// ---------------------------------------------------------------------------
+// Product detail options (UI-4). Client-safe: labels and allowed values only.
+// ---------------------------------------------------------------------------
+
+export const PRODUCT_BADGES = ["BEST_SELLER", "NEW_ARRIVAL", "FREE_SHIPPING", "LIMITED_OFFER"] as const;
+export type ProductBadge = (typeof PRODUCT_BADGES)[number];
+
+export const PRODUCT_BADGE_LABELS: Record<ProductBadge, string> = {
+  BEST_SELLER: "Best seller",
+  NEW_ARRIVAL: "New arrival",
+  FREE_SHIPPING: "Free shipping",
+  LIMITED_OFFER: "Limited offer",
+};
+
+export const PRODUCT_CONDITIONS = ["NEW", "USED", "REFURBISHED"] as const;
+export type ProductConditionValue = (typeof PRODUCT_CONDITIONS)[number];
+
+export const PRODUCT_CONDITION_LABELS: Record<ProductConditionValue, string> = {
+  NEW: "New",
+  USED: "Used",
+  REFURBISHED: "Refurbished",
+};
+
+/** Badges are stored as JSON; keep only values we know how to label. */
+export function parseBadges(raw: unknown): ProductBadge[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((b): b is ProductBadge => (PRODUCT_BADGES as readonly string[]).includes(b as string));
+}

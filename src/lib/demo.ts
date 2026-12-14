@@ -45,6 +45,15 @@ export type DemoProduct = {
   category: DemoCategory;
   images: { id: string; url: string; sortOrder: number }[];
   reviews: DemoReview[];
+  // Product detail options (UI-4), same shape as the Product columns.
+  condition: "NEW" | "USED" | "REFURBISHED";
+  badges: string[];
+  shippingFee: number;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
+  returnDays: number;
+  warrantyText: string | null;
+  specs: { id: string; label: string; value: string; sortOrder: number }[];
 };
 
 const CATEGORIES: DemoCategory[] = [
@@ -149,6 +158,21 @@ export const demoProducts: DemoProduct[] = ROWS.map(
         createdAt: new Date(BASE_DATE - (i + r + 1) * DAY),
         customer: { name: REVIEWERS[(i + r) % REVIEWERS.length] },
       })),
+      // Varied detail options so the preview shows each block; not real terms.
+      condition: i % 5 === 4 ? "REFURBISHED" : "NEW",
+      badges: i % 3 === 0 ? ["BEST_SELLER"] : i % 3 === 1 ? ["FREE_SHIPPING"] : [],
+      shippingFee: i % 3 === 1 ? 0 : 60,
+      deliveryMinDays: 3,
+      deliveryMaxDays: i % 2 === 0 ? 5 : 7,
+      returnDays: i % 4 === 3 ? 0 : 7,
+      warrantyText: i % 2 === 0 ? "1-year brand warranty" : null,
+      specs:
+        i % 2 === 0
+          ? [
+              { id: `${id}-spec-0`, label: "Brand", value: vendor.storeName, sortOrder: 0 },
+              { id: `${id}-spec-1`, label: "Origin", value: "Bangladesh", sortOrder: 1 },
+            ]
+          : [],
     };
   }
 );

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { approvedProductWhere } from "@/lib/products";
 import {
   CART_COOKIE,
   cartCookieOptions,
@@ -102,8 +103,9 @@ export async function POST(req: NextRequest) {
   const { productId, quantity } = parsed.data;
   if (isDemoMode) return demoSetQuantity(req, productId, quantity, true);
 
-  const product = await prisma.product.findUnique({ where: { id: productId } });
-  if (!product || !product.isActive) {
+  // Only approved vendors sell (CLAUDE.md): same filter as the storefront.
+  const product = await prisma.product.findFirst({ where: { id: productId, ...approvedProductWhere } });
+  if (!product) {
     return NextResponse.json({ error: "Product is not available" }, { status: 404 });
   }
 
