@@ -137,7 +137,8 @@ export default async function HomePage() {
           products={flashDeals}
           deadline={endOfTodayISO()}
         />
-        <CategoryStrip categories={stripCategories} />
+        {/* The tiles already link every category with a picture; the letter strip is only the fallback when none has one. */}
+        {tileCategories.some((c) => c.imageUrl) ? null : <CategoryStrip categories={stripCategories} />}
         <CategoryGrid categories={tileCategories} />
         <ProductGrid initialProducts={gridProducts} categories={stripCategories} />
       </main>

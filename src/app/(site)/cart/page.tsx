@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Icon from "@/components/portal/Icon";
 import { getCart, summariseCart } from "@/lib/cart";
 import { formatTaka } from "@/lib/money";
 import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
@@ -20,8 +21,12 @@ export default async function CartPage() {
     return (
       <>
         <main className="container cart cart--empty">
+          <span className="cart__empty-icon" aria-hidden="true">
+            <Icon name="box" />
+          </span>
           <h1 className="cart__title">Your cart</h1>
           <p className="muted-note">Your cart is empty.</p>
+          <p className="cart__empty-hint">Today&apos;s deals and new arrivals are waiting. Add something you like and it will show up here.</p>
           <Link href="/" className="btn btn--primary">
             Start shopping
           </Link>
