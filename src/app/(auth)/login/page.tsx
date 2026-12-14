@@ -27,6 +27,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const justReset = params.get("reset") === "1";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,6 +55,11 @@ function LoginForm() {
       <p className="auth__sub">Use the email and password for your account.</p>
 
       <form className="portal-form" onSubmit={submit}>
+        {justReset && !error ? (
+          <p className="portal-form__hint" role="status">
+            Your password was changed. Log in with the new one.
+          </p>
+        ) : null}
         {error ? (
           <p className="portal-form__error" role="alert">
             {error}
@@ -90,6 +96,9 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <p className="portal-form__hint">
+            <Link href="/forgot-password">Forgot your password?</Link>
+          </p>
         </div>
 
         <div className="portal-form__actions">

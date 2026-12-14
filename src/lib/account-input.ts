@@ -15,7 +15,7 @@ const BD_MOBILE = /^(\+?88)?01[3-9]\d{8}$/;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72;
 
-const password = z
+export const passwordRule = z
   .string()
   .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
   .refine((v) => new TextEncoder().encode(v).length <= PASSWORD_MAX_BYTES, `Use at most ${PASSWORD_MAX_BYTES} bytes (about 72 letters).`);
@@ -35,7 +35,7 @@ export const registerSchema = z
     name,
     email: z.string().trim().toLowerCase().email("Enter a valid email.").max(191),
     phone,
-    password,
+    password: passwordRule,
   })
   .strict();
 
@@ -44,7 +44,7 @@ export const profileSchema = z.object({ name, phone }).strict();
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password.").max(200),
-    newPassword: password,
+    newPassword: passwordRule,
   })
   .strict()
   .refine((v) => v.currentPassword !== v.newPassword, { path: ["newPassword"], message: "Choose a password different from the current one." });

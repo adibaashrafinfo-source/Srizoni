@@ -39,6 +39,9 @@ export const RULES = {
   review: { limit: 20, windowMs: HOUR }, // per signed-in user
   coupon: { limit: 60, windowMs: 10 * MINUTE }, // per address: stops coupon-code guessing
   cartAdd: { limit: 200, windowMs: 10 * MINUTE }, // per address: stops bots creating carts in bulk
+  forgotIp: { limit: 10, windowMs: HOUR }, // reset-link requests per address
+  forgotEmail: { limit: 3, windowMs: HOUR }, // reset-link emails per account, so nobody can flood an inbox
+  resetIp: { limit: 20, windowMs: 15 * MINUTE }, // reset-link submissions per address
 } satisfies Record<string, Rule>;
 
 type Entry = { count: number; resetAt: number };

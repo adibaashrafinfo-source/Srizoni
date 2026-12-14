@@ -66,11 +66,27 @@ model User {
   role         Role     @default(CUSTOMER)
   createdAt    DateTime @default(now())
 
-  vendor  Vendor?
-  orders  Order[]
-  reviews Review[]
+  vendor         Vendor?
+  orders         Order[]
+  reviews        Review[]
+  passwordResets PasswordResetToken[]
 
   @@index([role])
+}
+
+// "Forgot password" links. Only a SHA-256 of the token is stored, so a copy of the
+// database cannot be used to reset anyone's password. A token works once and expires.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Vendor {

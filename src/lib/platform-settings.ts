@@ -60,6 +60,10 @@ export function readEnvStatus(env: NodeJS.ProcessEnv = process.env): EnvStatus[]
     { name: "BKASH_APP_KEY", purpose: "bKash merchant API. Payments are verified by hand until this is connected.", set: isSet("BKASH_APP_KEY"), used: false, required: false },
     { name: "BKASH_APP_SECRET", purpose: "bKash merchant API.", set: isSet("BKASH_APP_SECRET"), used: false, required: false },
     { name: "NAGAD_MERCHANT_ID", purpose: "Nagad merchant API. Payments are verified by hand until this is connected.", set: isSet("NAGAD_MERCHANT_ID"), used: false, required: false },
+    { name: "SMTP_HOST", purpose: "Outgoing mail server (your cPanel mailbox). Without the four mail settings, password-reset emails are off.", set: isSet("SMTP_HOST"), used: true, required: false },
+    { name: "SMTP_USER", purpose: "Mailbox login, e.g. no-reply@yourdomain.com.", set: isSet("SMTP_USER"), used: true, required: false },
+    { name: "SMTP_PASS", purpose: "Mailbox password.", set: isSet("SMTP_PASS"), used: true, required: false },
+    { name: "MAIL_FROM", purpose: "The From address on emails, e.g. Srizoni.com <no-reply@yourdomain.com>.", set: isSet("MAIL_FROM"), used: true, required: false },
     { name: "STEADFAST_API_KEY", purpose: "Steadfast courier. Without the two Steadfast keys the Book courier button on an order stays off.", set: isSet("STEADFAST_API_KEY"), used: true, required: false },
     { name: "STEADFAST_SECRET_KEY", purpose: "Steadfast courier.", set: isSet("STEADFAST_SECRET_KEY"), used: true, required: false },
   ];
