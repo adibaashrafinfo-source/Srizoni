@@ -50,3 +50,8 @@ jobs:
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
           protocol: ftp
           dangerous-clean-slate: false
+          # The action's default exclude list drops **/node_modules/**, which
+          # removes the runtime dependencies the standalone server needs.
+          exclude: |
+            **/.git*
+            **/.git*/**
