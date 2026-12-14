@@ -56,7 +56,12 @@ export default async function MyOrdersPage({
   return (
     <>
       <main className="container account">
-        <h1 className="account__title">My orders</h1>
+        <div className="account__head">
+          <h1 className="account__title">My orders</h1>
+          <Link className="btn btn--outline" href="/account/settings">
+            Account settings
+          </Link>
+        </div>
         <section className="portal-panel">
           {total === 0 ? (
             <p className="portal-panel__empty">

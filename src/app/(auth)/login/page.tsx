@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safeCallbackPath } from "@/lib/safe-callback";
 
 /**
  * Sign in. Every value here comes from globals.css tokens — the page used to
@@ -19,7 +20,8 @@ function LoginForm() {
   const callbackUrl = params.get("callbackUrl");
   // Only ever return to a path on this site, never to an absolute URL
   // supplied in the query string.
-  const safeCallback = callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/";
+  const safeCallback = safeCallbackPath(callbackUrl);
+  const registerHref = callbackUrl ? `/register?callbackUrl=${encodeURIComponent(safeCallback)}` : "/register";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -95,6 +97,9 @@ function LoginForm() {
         </div>
       </form>
 
+      <p className="auth__alt">
+        New here? <Link href={registerHref}>Create an account</Link>
+      </p>
       <p className="auth__alt">
         Want to sell here? <Link href="/vendor/apply">Apply for a store</Link>
       </p>
