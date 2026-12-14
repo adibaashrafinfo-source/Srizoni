@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import SiteContentEditor from "@/components/admin/SiteContentEditor";
 import { loadSiteContent } from "@/lib/site";
@@ -24,6 +25,9 @@ export default async function AdminContentPage() {
           </p>
         </div>
       )}
+      <p className="muted-note">
+        Payment numbers and the free-delivery amount are in <Link href="/admin/settings">Settings</Link>.
+      </p>
       <SiteContentEditor initial={content} readOnly={isDemoMode} />
     </AdminShell>
   );

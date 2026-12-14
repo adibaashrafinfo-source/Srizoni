@@ -3,6 +3,7 @@ import { getSessionVendor } from "@/lib/vendor";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import { humanStatus } from "@/components/vendor/table";
+import { readDefaultCommission } from "@/lib/platform-settings";
 
 /**
  * Store Settings — the fifth nav item in layout-spec.md section 7.
@@ -27,7 +28,7 @@ export default async function VendorSettings() {
   });
 
   // Vendor.commissionPct null means "use the platform default" (CLAUDE.md).
-  const defaultPct = process.env.DEFAULT_COMMISSION_PERCENT ?? "10";
+  const defaultPct = String(readDefaultCommission().pct);
   const effectivePct = vendor.commissionPct === null ? defaultPct : String(Number(vendor.commissionPct));
 
   const rows: { label: string; value: string; note?: string }[] = [

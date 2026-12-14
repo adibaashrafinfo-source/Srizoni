@@ -33,6 +33,20 @@ export const SITE_SETTING_KEYS = [
 ] as const;
 export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
 
+/**
+ * Settings that run the shop rather than dress it. They are edited on Admin >
+ * Settings (PUT /api/admin/settings) and are left out of the storefront content
+ * editor and its API, so saving one page can never overwrite the other with a
+ * stale copy. Storefront code still reads them through loadSiteContent().
+ */
+export const PLATFORM_SETTING_KEYS = ["pay.bkash.number", "pay.nagad.number", "delivery.freeOver"] as const satisfies readonly SiteSettingKey[];
+export type PlatformSettingKey = (typeof PLATFORM_SETTING_KEYS)[number];
+
+/** The copy settings the storefront content editor owns. */
+export const CONTENT_SETTING_KEYS = SITE_SETTING_KEYS.filter(
+  (k): k is Exclude<SiteSettingKey, PlatformSettingKey> => !(PLATFORM_SETTING_KEYS as readonly string[]).includes(k),
+);
+
 export const SITE_SETTING_META: Record<
   SiteSettingKey,
   { label: string; kind: "text" | "long" | "url" | "link" | "money"; max: number; group: string }
@@ -185,14 +199,14 @@ const linkOrEmpty = z
   });
 
 // A Taka amount like 1500 or 1500.50, or empty.
-const moneyOrEmpty = z
+export const moneyOrEmpty = z
   .string()
   .trim()
   .max(10)
   .refine((v) => v === "" || /^\d{1,7}(\.\d{1,2})?$/.test(v), { message: "Enter an amount like 1500, or leave empty." });
 
 const settingsShape = Object.fromEntries(
-  SITE_SETTING_KEYS.map((key) => {
+  CONTENT_SETTING_KEYS.map((key) => {
     const meta = SITE_SETTING_META[key];
     const field =
       meta.kind === "url"
@@ -204,7 +218,7 @@ const settingsShape = Object.fromEntries(
             : z.string().trim().max(meta.max);
     return [key, field];
   }),
-) as unknown as Record<SiteSettingKey, z.ZodTypeAny>;
+) as unknown as Record<(typeof CONTENT_SETTING_KEYS)[number], z.ZodTypeAny>;
 
 const heroSlideSchema = z.object({
   eyebrow: z.string().trim().min(1).max(60),

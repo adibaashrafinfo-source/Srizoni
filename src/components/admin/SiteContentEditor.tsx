@@ -7,7 +7,7 @@ import {
   HERO_TONE_LABELS,
   SITE_LINK_GROUPS,
   SITE_LINK_GROUP_LABELS,
-  SITE_SETTING_KEYS,
+  CONTENT_SETTING_KEYS,
   SITE_SETTING_META,
   type HeroSlideItem,
   type HeroTone,
@@ -161,7 +161,7 @@ export default function SiteContentEditor({
     }
   };
 
-  const settingGroups = Array.from(new Set(SITE_SETTING_KEYS.map((k) => SITE_SETTING_META[k].group)));
+  const settingGroups = Array.from(new Set(CONTENT_SETTING_KEYS.map((k) => SITE_SETTING_META[k].group)));
 
   return (
     <form
@@ -310,7 +310,7 @@ export default function SiteContentEditor({
               {group}
             </h2>
           </div>
-          {SITE_SETTING_KEYS.filter((k) => SITE_SETTING_META[k].group === group).map((key) => {
+          {CONTENT_SETTING_KEYS.filter((k) => SITE_SETTING_META[k].group === group).map((key) => {
             const meta = SITE_SETTING_META[key];
             const id = `setting-${key}`;
             return (

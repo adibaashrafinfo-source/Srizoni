@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import {
   SITE_SETTING_KEYS,
+  CONTENT_SETTING_KEYS,
   SITE_LINK_GROUPS,
   DEFAULT_SETTINGS,
   DEFAULT_LINKS,
@@ -113,7 +114,8 @@ export async function saveSiteContent(input: z.infer<typeof siteContentSchema>) 
   });
 
   await prisma.$transaction([
-    ...SITE_SETTING_KEYS.map((key) =>
+    // Only the storefront copy: payment and delivery settings belong to Admin > Settings.
+    ...CONTENT_SETTING_KEYS.map((key) =>
       prisma.siteSetting.upsert({
         where: { key },
         create: { key, value: input.settings[key] ?? "" },

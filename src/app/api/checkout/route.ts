@@ -6,6 +6,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { CART_COOKIE, discountForSubtotal, findCartById } from "@/lib/cart";
 import { fromMinor, toMinor } from "@/lib/money";
+import { readDefaultCommission } from "@/lib/platform-settings";
 import { deliveryFeeFor, loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
 
@@ -20,7 +21,9 @@ const checkoutSchema = z.object({
   shippingAddress: z.string().min(5),
 });
 
-const DEFAULT_COMMISSION = Number(process.env.DEFAULT_COMMISSION_PERCENT || 10);
+// DEFAULT_COMMISSION_PERCENT, or 10 when it is missing or not a number from 0 to 100
+// (a bad value must never reach the commission maths as NaN).
+const DEFAULT_COMMISSION = readDefaultCommission().pct;
 
 // POST /api/checkout
 // Core logic: ONE cart -> ONE order, but line items keep their own vendorId

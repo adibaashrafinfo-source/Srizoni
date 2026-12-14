@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import PortalShell, { type PortalNavItem } from "@/components/portal/PortalShell";
 
 /**
- * Admin panel nav — layout-spec.md section 8 lists seven entries. Prompt 6
- * builds Dashboard, Vendors and Payouts; the other three are shown as
- * upcoming rather than as links that 404.
+ * Admin panel nav — layout-spec.md section 8. An entry marked `upcoming` is
+ * shown as "soon" rather than as a link that 404s; none are left at the moment.
  */
 const NAV = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard" },
@@ -16,7 +15,7 @@ const NAV = [
   { key: "reviews", label: "Reviews", href: "/admin/reviews" },
   { key: "payouts", label: "Payouts", href: "/admin/payouts" },
   { key: "reports", label: "Reports", href: "/admin/reports" },
-  { key: "settings", label: "Settings", href: "/admin/settings", upcoming: true },
+  { key: "settings", label: "Settings", href: "/admin/settings" },
 ] as const satisfies readonly PortalNavItem[];
 
 export type AdminNavKey = (typeof NAV)[number]["key"];

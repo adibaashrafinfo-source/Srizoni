@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import AdminShell from "@/components/admin/AdminShell";
 import VendorRowActions from "@/components/admin/VendorRowActions";
 import { Pager, SortHeader, humanStatus, readTableParams } from "@/components/vendor/table";
+import { readDefaultCommission } from "@/lib/platform-settings";
 
 /**
  * Vendor approval queue — layout-spec.md section 8: a table with inline
@@ -56,7 +57,7 @@ export default async function AdminVendorsPage({
       : (counts.find((c) => c.status === key)?._count._all ?? 0);
 
   // Vendor.commissionPct null = use the platform default (CLAUDE.md).
-  const defaultPct = process.env.DEFAULT_COMMISSION_PERCENT ?? "10";
+  const defaultPct = String(readDefaultCommission().pct);
   const params = status === "" ? undefined : { status };
 
   return (
