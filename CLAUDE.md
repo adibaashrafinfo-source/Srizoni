@@ -74,3 +74,14 @@ logo, or exact color palette anywhere in the UI or copy.
 - Don't copy Temu's logo, wordmark, exact color values, or marketing copy.
 - Don't invent a new auth/role system — extend the existing `Role` enum and
   middleware instead of adding a parallel permission layer.
+
+## Deployment package (owner asked to remember this)
+
+To give the owner a zip for cPanel File Manager: run `bash scripts/make-deploy-zip.sh`.
+It builds a clean copy of the committed code exactly like CI (no DB, no `.env`) and writes
+`deploy/srizoni-web-<date>.zip` (extract into the Node app root; `server.js` at its top)
+plus `deploy/srizoni-db-migrations.zip` (SQL for phpMyAdmin). `deploy/` is git-ignored.
+Steps for the owner are in `docs/DEPLOY_ZIP_BN.md`. Never put `.env`, passwords or the
+DATABASE_URL in the zip; they are set as environment variables in the hosting panel. After
+building, verify by unzipping elsewhere and running `node server.js` against a test DB.
+Whenever a new migration is added, remind the owner to import it in phpMyAdmin.

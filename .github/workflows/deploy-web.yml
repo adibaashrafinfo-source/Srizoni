@@ -39,6 +39,10 @@ jobs:
           cp -r .next/static deploy/.next/static
           cp -r public deploy/public
           cp package.json deploy/package.json
+          # One Prisma query engine per server type (CloudLinux/AlmaLinux differ in OpenSSL);
+          # Next's file tracing only keeps the one for the build machine.
+          mkdir -p deploy/node_modules/.prisma/client
+          cp node_modules/.prisma/client/libquery_engine-*.so.node deploy/node_modules/.prisma/client/
 
       - name: Upload to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

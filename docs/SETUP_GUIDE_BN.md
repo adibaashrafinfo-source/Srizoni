@@ -64,7 +64,7 @@ Server-এ `npm install` ও `prisma` CLI চালানো আটকে যে
    - `20261216090000_session_version/migration.sql`
    - `20261217090000_contact_message/migration.sql`
    - **পরে নতুন release-এ নতুন migration ফোল্ডার এলে** শুধু সেই নতুনগুলো (আগের import করা হয়ে থাকলে) একই নিয়মে import করুন। না করলে সংশ্লিষ্ট ফিচার (যেমন Contact form, `ContactMessage` table) কাজ করবে না।
-3. Migration শেষ হলে যাচাই করুন। phpMyAdmin-এর SQL ট্যাবে চালান:
+3. (Zip দিয়ে deploy করার ধাপ: `docs/DEPLOY_ZIP_BN.md`।) Migration শেষ হলে যাচাই করুন। phpMyAdmin-এর SQL ট্যাবে চালান:
    ```sql
    SHOW TABLES;
    ```

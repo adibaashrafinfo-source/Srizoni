@@ -22,7 +22,7 @@ mkdir -p "$OUT"
 echo "==> Clean copy of the committed code"
 git -C "$ROOT" archive HEAD | tar -x -C "$WORK"
 cd "$WORK"
-rm -rf android-app design docs   # not part of the website
+rm -rf android-app docs   # not part of the website (design/ is needed: the layout imports the tokens)
 
 echo "==> npm ci"
 npm ci --no-audit --no-fund
