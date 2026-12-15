@@ -8,6 +8,7 @@ import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import MetricCard from "@/components/vendor/MetricCard";
+import DashHero from "@/components/portal/DashHero";
 import { humanStatus } from "@/components/vendor/table";
 
 /**
@@ -81,6 +82,15 @@ export default async function VendorOverview() {
 
   return (
     <VendorShell storeName={vendor.storeName} active="overview" title="Overview">
+      <DashHero eyebrow="Seller centre" title={vendor.storeName} text="Your sales, orders and payouts at a glance.">
+        <Link className="btn btn--accent" href="/vendor/products/new">
+          Add a product
+        </Link>
+        <Link className="btn btn--glass" href="/vendor/orders">
+          Orders
+        </Link>
+      </DashHero>
+
       <section className="metric-grid" aria-label="Store metrics">
         <MetricCard
           label="Sales today"

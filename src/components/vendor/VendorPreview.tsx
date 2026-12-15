@@ -1,6 +1,7 @@
 import Link from "next/link";
 import VendorShell from "@/components/vendor/VendorShell";
 import MetricCard from "@/components/vendor/MetricCard";
+import DashHero from "@/components/portal/DashHero";
 import StatusPill from "@/components/portal/StatusPill";
 import { humanStatus } from "@/components/vendor/table";
 import { demoProducts } from "@/lib/demo";
@@ -65,6 +66,14 @@ export default function VendorPreview({ section }: { section: VendorPreviewSecti
   if (section === "overview") {
     return (
       <VendorShell storeName={name} active="overview" title="Overview">
+        <DashHero eyebrow="Seller centre" title={name} text="Your sales, orders and payouts at a glance.">
+          <Link className="btn btn--accent" href="/vendor/products/new">
+            Add a product
+          </Link>
+          <Link className="btn btn--glass" href="/vendor/orders">
+            Orders
+          </Link>
+        </DashHero>
         <section className="metric-grid" aria-label="Store metrics">
           <MetricCard label="Sales today" icon="chart" value={formatTakaGrouped(todayMinor)} hint="Your line totals on orders placed today" tone="brand" />
           <MetricCard label="Pending orders" icon="box" value={String(pending)} hint="Paid or processing, not yet shipped" />

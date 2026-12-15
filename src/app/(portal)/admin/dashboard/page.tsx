@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { formatTaka, formatTakaGrouped, toMinor } from "@/lib/money";
 import AdminShell from "@/components/admin/AdminShell";
 import MetricCard from "@/components/vendor/MetricCard";
+import DashHero from "@/components/portal/DashHero";
 import SalesChart, { type SalesPoint } from "@/components/admin/SalesChart";
 import { humanStatus } from "@/components/vendor/table";
 import { isDemoMode } from "@/lib/demo";
@@ -119,6 +120,15 @@ export default async function AdminDashboard() {
         ) : undefined
       }
     >
+      <DashHero eyebrow="Admin panel" title="Marketplace at a glance" text="Sales, vendors and payouts across every store, in one place.">
+        <Link className="btn btn--accent" href="/admin/orders">
+          Open orders
+        </Link>
+        <Link className="btn btn--glass" href="/admin/payouts">
+          Payouts
+        </Link>
+      </DashHero>
+
       <section className="metric-grid" aria-label="Platform metrics">
         <MetricCard label="GMV" icon="chart" value={formatTakaGrouped(gmvMinor)} hint="All orders placed, cancellations excluded" tone="brand" />
         <MetricCard label="Orders today" icon="receipt" value={String(ordersToday)} hint="Placed since midnight" />

@@ -3249,3 +3249,192 @@ a { color: inherit; text-decoration: none; }
 .addresspick__who { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .addresspick__text { overflow-wrap: anywhere; white-space: pre-line; }
 .addresspick__save { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--font-size-sm); margin-top: var(--space-sm); }
+
+
+/* ==========================================================================
+   UI-33 — Premium pass: filled navy footer and category bar, richer product
+   cards, and a more polished admin / vendor / customer dashboard skin.
+   Only design tokens and color-mix() of tokens are used. Loaded last, so it
+   deliberately refines the rules above instead of editing each one.
+   ========================================================================== */
+:root {
+  --premium-ring: 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  --premium-shadow: 0 1px 2px color-mix(in srgb, var(--color-brand-black) 6%, transparent), 0 8px 24px color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  --premium-shadow-lift: 0 2px 4px color-mix(in srgb, var(--color-brand-black) 8%, transparent), 0 16px 36px color-mix(in srgb, var(--color-brand-primary) 16%, transparent);
+  --premium-hero: linear-gradient(120deg, var(--color-brand-primary-dark), var(--color-brand-primary));
+  --premium-glass: color-mix(in srgb, var(--color-text-inverse) 14%, transparent);
+  --premium-glass-line: color-mix(in srgb, var(--color-text-inverse) 22%, transparent);
+  --premium-on-navy: color-mix(in srgb, var(--color-text-inverse) 78%, transparent);
+}
+
+/* ---- Storefront: category bar filled with the brand colour --------------- */
+.site-header { box-shadow: var(--premium-shadow); border-bottom: 0; }
+.site-header__categories { background: var(--color-brand-primary); border-top: 0; }
+.site-header__category-link { color: var(--premium-on-navy); }
+.site-header__category-link:hover,
+.site-header__category-link[aria-current="page"] { color: var(--color-text-inverse); border-bottom-color: var(--color-brand-accent); }
+.site-header__sell { color: var(--color-brand-yellow); }
+.site-header__sell:hover { color: var(--color-text-inverse); }
+.site-header__action:hover { background: var(--color-brand-primary-tint); }
+
+/* ---- Storefront: filled footer ------------------------------------------- */
+.footer {
+  position: relative;
+  margin-top: var(--space-xxl);
+  padding: var(--space-xl) 0 var(--space-lg);
+  background: linear-gradient(180deg, var(--color-brand-primary), var(--color-brand-primary-dark));
+  border-top: 0;
+  color: var(--color-text-inverse);
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--space-xs);
+  background: linear-gradient(90deg, var(--color-brand-accent), var(--color-brand-yellow) 55%, var(--color-brand-green));
+}
+.footer__trust { border-bottom-color: var(--premium-glass-line); }
+.footer__trust-item { padding: var(--space-md); border: 1px solid var(--premium-glass-line); border-radius: var(--radius-lg); background: var(--premium-glass); }
+.footer__trust-title { color: var(--color-brand-yellow); }
+.footer__trust-body { color: var(--premium-on-navy); }
+.footer__heading { color: var(--color-text-inverse); }
+.footer__link { color: var(--premium-on-navy); }
+.footer__link:hover { color: var(--color-brand-yellow); text-decoration: underline; }
+.footer__pill { background: var(--premium-glass); border-color: var(--premium-glass-line); color: var(--color-text-inverse); }
+.footer__pill:hover { background: var(--color-text-inverse); border-color: var(--color-text-inverse); color: var(--color-brand-primary); }
+.footer__bar { border-top-color: var(--premium-glass-line); }
+.footer__logo img { border: 0; border-radius: var(--radius-md); }
+.footer__tagline, .footer__payments-label, .footer__legal { color: var(--premium-on-navy); }
+.footer__payment { background: var(--color-surface-card); border-color: transparent; color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.footer__legal-links a { color: var(--premium-on-navy); }
+.footer__legal-links a:hover { color: var(--color-brand-yellow); }
+
+/* ---- Storefront: richer cards, sections and chips ------------------------ */
+.pcard { border-radius: var(--radius-lg); border-color: color-mix(in srgb, var(--color-surface-border) 70%, transparent); box-shadow: var(--premium-ring); transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
+.pcard:hover { transform: translateY(calc(var(--space-xs) * -1)); border-color: var(--color-brand-primary); box-shadow: var(--premium-shadow-lift); }
+.pcard__deal-badge { border-radius: var(--radius-pill); box-shadow: var(--shadow-card); }
+.pcard__title { color: var(--color-text-primary); }
+.pcard__price-now { letter-spacing: -0.01em; }
+.explore__chip, .filter-chip { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+.explore__chip--active, .explore__chip--active:hover, .filter-chip--active, .filter-chip--active:hover { background: var(--color-brand-primary); border-color: var(--color-brand-primary); }
+.hero, .hero__slide { border-radius: var(--radius-lg); }
+@media (prefers-reduced-motion: reduce) { .pcard { transition: none; } .pcard:hover { transform: none; } }
+
+/* ---- Buttons shared by every dashboard ----------------------------------- */
+.btn--accent, .btn--glass { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--space-xl); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); border: 1px solid transparent; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); text-decoration: none; cursor: pointer; transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease; }
+.btn--accent { background: var(--color-brand-accent); color: var(--color-text-on-accent); box-shadow: 0 6px 16px color-mix(in srgb, var(--color-brand-accent) 38%, transparent); }
+.btn--accent:hover { background: color-mix(in srgb, var(--color-brand-accent) 88%, var(--color-text-inverse)); transform: translateY(-1px); }
+.btn--glass { background: var(--premium-glass); border-color: var(--premium-glass-line); color: var(--color-text-inverse); }
+.btn--glass:hover { background: color-mix(in srgb, var(--color-text-inverse) 24%, transparent); }
+.app .btn--primary, .acct .btn--primary { background: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-primary) 88%, var(--color-text-inverse)), var(--color-brand-primary)); box-shadow: 0 4px 12px color-mix(in srgb, var(--color-brand-primary) 28%, transparent); font-weight: var(--font-weight-semibold); }
+.app .btn--primary:hover, .acct .btn--primary:hover { background: var(--color-brand-primary-dark); }
+
+/* ---- Welcome band --------------------------------------------------------- */
+.dash-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-inverse);
+  background:
+    radial-gradient(circle at 94% -10%, color-mix(in srgb, var(--color-brand-accent) 62%, transparent) 0, transparent 36%),
+    radial-gradient(circle at 62% 140%, color-mix(in srgb, var(--color-brand-yellow) 34%, transparent) 0, transparent 40%),
+    var(--premium-hero);
+  box-shadow: var(--premium-shadow-lift);
+  isolation: isolate;
+}
+.dash-hero::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--space-xxl) * -1);
+  bottom: calc(var(--space-xxl) * -1.5);
+  width: calc(var(--space-xxl) * 5);
+  height: calc(var(--space-xxl) * 5);
+  border-radius: 50%;
+  border: var(--space-lg) solid color-mix(in srgb, var(--color-text-inverse) 7%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.dash-hero__text { min-width: 0; display: grid; gap: var(--space-xs); }
+.dash-hero__eyebrow { margin: 0; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-brand-yellow); }
+.dash-hero__title { margin: 0; font-size: var(--font-size-xxl); line-height: 1.15; letter-spacing: -0.02em; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.dash-hero__lead { margin: 0; max-width: 60ch; font-size: var(--font-size-base); color: var(--premium-on-navy); }
+.dash-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+/* ---- Admin / vendor shell ------------------------------------------------- */
+.app { background: var(--color-surface-bg-alt); }
+.app__sidebar { background: linear-gradient(180deg, var(--color-brand-primary-dark), color-mix(in srgb, var(--color-brand-primary-dark) 82%, var(--color-brand-black))); box-shadow: 1px 0 0 var(--premium-glass-line); }
+.app__brand { border-bottom-color: var(--premium-glass-line); }
+.app__brand-mark { background: linear-gradient(135deg, var(--color-brand-accent), var(--color-brand-yellow)); box-shadow: 0 6px 16px color-mix(in srgb, var(--color-brand-accent) 45%, transparent); }
+.app__nav-label { color: color-mix(in srgb, var(--color-brand-yellow) 78%, var(--color-text-inverse)); opacity: 0.85; }
+.app__nav-link { opacity: 0.82; transition: background-color 140ms ease, opacity 140ms ease, transform 140ms ease; }
+.app__nav-link:hover { transform: translateX(2px); }
+.app__nav-link.is-active { background: linear-gradient(90deg, var(--premium-glass), color-mix(in srgb, var(--color-text-inverse) 4%, transparent)); box-shadow: inset 0 0 0 1px var(--premium-glass-line); }
+.app__nav-link.is-active .icon { color: var(--color-brand-yellow); }
+.app__sidebar-foot { border-top-color: var(--premium-glass-line); }
+.app__topbar { background: color-mix(in srgb, var(--color-surface-card) 86%, transparent); -webkit-backdrop-filter: saturate(160%) blur(var(--space-sm)); backdrop-filter: saturate(160%) blur(var(--space-sm)); border-bottom-color: color-mix(in srgb, var(--color-surface-border) 70%, transparent); }
+.app__avatar, .acct__avatar { background: linear-gradient(135deg, var(--color-brand-primary), color-mix(in srgb, var(--color-brand-primary) 60%, var(--color-brand-accent))); box-shadow: var(--shadow-card); }
+.app__title { font-size: var(--font-size-xl); }
+
+/* ---- Cards, tables, panels (admin, vendor, customer) --------------------- */
+.app .portal-panel, .acct .portal-panel { border: 1px solid color-mix(in srgb, var(--color-surface-border) 70%, transparent); box-shadow: var(--premium-shadow); }
+.app .portal-panel__head, .acct .portal-panel__head { padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); border-bottom: 1px solid color-mix(in srgb, var(--color-surface-border) 60%, transparent); }
+.app .portal-panel__title, .acct .portal-panel__title { font-weight: var(--font-weight-bold); letter-spacing: -0.01em; }
+
+.app .metric-card, .acct .metric-card { overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-surface-border) 70%, transparent); border-radius: var(--radius-lg); background: var(--color-surface-card); box-shadow: var(--premium-shadow); transition: transform 160ms ease, box-shadow 160ms ease; }
+.app .metric-card::before, .acct .metric-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--space-xs); background: linear-gradient(90deg, var(--color-brand-primary), color-mix(in srgb, var(--color-brand-primary) 40%, var(--color-surface-card))); }
+.app .metric-card:hover, .acct .metric-card:hover { transform: translateY(-2px); box-shadow: var(--premium-shadow-lift); }
+.app .metric-card__label, .acct .metric-card__label { font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--font-size-xs); }
+.app .metric-card__value, .acct .metric-card__value { font-variant-numeric: tabular-nums; }
+.metric-grid > .metric-card:nth-child(2)::before { background: linear-gradient(90deg, var(--color-brand-accent), color-mix(in srgb, var(--color-brand-accent) 40%, var(--color-surface-card))); }
+.metric-grid > .metric-card:nth-child(3)::before { background: linear-gradient(90deg, var(--color-brand-green), color-mix(in srgb, var(--color-brand-green) 40%, var(--color-surface-card))); }
+.metric-grid > .metric-card:nth-child(4)::before { background: linear-gradient(90deg, var(--color-brand-yellow), color-mix(in srgb, var(--color-brand-yellow) 40%, var(--color-surface-card))); }
+.app .metric-grid > .metric-card:nth-child(2) > .metric-card__icon, .acct .metric-grid > .metric-card:nth-child(2) > .metric-card__icon { background: color-mix(in srgb, var(--color-brand-accent) 14%, var(--color-surface-card)); color: var(--color-brand-accent-dark); }
+.app .metric-grid > .metric-card:nth-child(3) > .metric-card__icon, .acct .metric-grid > .metric-card:nth-child(3) > .metric-card__icon { background: color-mix(in srgb, var(--color-brand-green) 12%, var(--color-surface-card)); color: var(--color-brand-green); }
+.app .metric-grid > .metric-card:nth-child(4) > .metric-card__icon, .acct .metric-grid > .metric-card:nth-child(4) > .metric-card__icon { background: color-mix(in srgb, var(--color-brand-yellow) 26%, var(--color-surface-card)); color: var(--color-brand-charcoal); }
+
+.app .data-table thead th, .acct .data-table thead th { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); background: color-mix(in srgb, var(--color-brand-primary) 5%, var(--color-surface-bg-alt)); }
+.app .data-table tbody tr, .acct .data-table tbody tr { transition: background-color 100ms ease; }
+.app .data-table tbody tr:hover, .acct .data-table tbody tr:hover { background: color-mix(in srgb, var(--color-brand-primary) 6%, var(--color-surface-card)); }
+.app .data-table td, .acct .data-table td { border-bottom-color: color-mix(in srgb, var(--color-surface-border) 70%, transparent); }
+
+.status-pill { border-color: color-mix(in srgb, currentColor 18%, transparent); }
+
+/* ---- Customer dashboard --------------------------------------------------- */
+.acct__side { border-color: color-mix(in srgb, var(--color-surface-border) 70%, transparent); box-shadow: var(--premium-shadow); }
+.acct__link { position: relative; transition: background-color 120ms ease; }
+.acct__link.is-active { background: linear-gradient(90deg, var(--color-brand-primary-tint), color-mix(in srgb, var(--color-brand-primary-tint) 30%, var(--color-surface-card))); }
+.acct__link.is-active::before { content: ""; position: absolute; left: 0; top: var(--space-sm); bottom: var(--space-sm); width: 3px; border-radius: var(--radius-pill); background: var(--color-brand-accent); }
+.order-card { border-color: color-mix(in srgb, var(--color-surface-border) 70%, transparent); box-shadow: var(--premium-shadow); }
+.order-card:hover { transform: translateY(-1px); box-shadow: var(--premium-shadow-lift); }
+.acct__attention { box-shadow: var(--premium-shadow); }
+
+@media (max-width: 640px) {
+  .dash-hero { padding: var(--space-lg); }
+  .dash-hero__title { font-size: var(--font-size-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .metric-card, .acct .metric-card, .order-card, .app__nav-link, .btn--accent, .btn--glass { transition: none; }
+  .app .metric-card:hover, .acct .metric-card:hover, .order-card:hover, .app__nav-link:hover, .btn--accent:hover { transform: none; }
+}
+
+/* ---- Storefront: promo band and section headings ------------------------- */
+.home-banner {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 120%, color-mix(in srgb, var(--color-brand-accent) 55%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 92% -40%, color-mix(in srgb, var(--color-brand-primary) 80%, transparent) 0, transparent 50%),
+    var(--color-brand-black);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--premium-shadow);
+}
+.home-banner__link { padding: var(--space-md); color: var(--color-text-inverse); font-size: var(--font-size-md); font-weight: var(--font-weight-bold); letter-spacing: -0.01em; }
+.home-banner__link:focus-visible { outline-color: var(--color-text-inverse); }
+.section__title { position: relative; padding-left: var(--space-md); letter-spacing: -0.01em; }
+.section__title::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; width: var(--space-xs); border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--color-brand-accent), var(--color-brand-yellow)); }

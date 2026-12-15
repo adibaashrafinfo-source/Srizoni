@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import MetricCard from "@/components/vendor/MetricCard";
+import DashHero from "@/components/portal/DashHero";
 import OrderCard from "@/components/account/OrderCard";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
@@ -96,15 +97,14 @@ export default async function AccountPage() {
 
   return (
     <>
-      <div className="account__head">
-        <div>
-          <h1 className="account__title">Hello, {firstName}</h1>
-          <p className="muted-note">Here is what is happening with your orders.</p>
-        </div>
-        <Link className="btn btn--primary" href="/">
+      <DashHero as="h1" eyebrow="My account" title={`Hello, ${firstName}`} text="Here is what is happening with your orders.">
+        <Link className="btn btn--accent" href="/">
           Continue shopping
         </Link>
-      </div>
+        <Link className="btn btn--glass" href="/account/orders">
+          My orders
+        </Link>
+      </DashHero>
 
       <section className="metric-grid" aria-label="Your orders at a glance">
         <MetricCard label="Orders" icon="receipt" value={String(counts.all)} hint="All time" />
