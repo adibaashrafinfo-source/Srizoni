@@ -12,14 +12,14 @@
 3. **Node app:** Webuzo/cPanel Application Manager-এ app তৈরি করুন (Node ১৮ বা তার বেশি)। Startup file: `server.js`।
 4. **Environment variables** (শুধু ওই panel-এ বসান): `PORT`, `HOSTNAME=127.0.0.1`, `DATABASE_URL`, `NEXTAUTH_URL=https://srizoni.com`, `NEXTAUTH_SECRET` (লম্বা random), `DEFAULT_COMMISSION_PERCENT=10`। Email চাইলে `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`।
 5. **Upload:** cPanel **File Manager** → app-এর root ফোল্ডার → **Upload** → `srizoni-web-….zip` → ফাইলটির ওপর right-click → **Extract**। `server.js` ফোল্ডারের একদম ওপরে থাকবে।
-6. App **Restart** করুন।
+6. App **Restart** করুন। (`server.js` একটি launcher; পরে নতুন build আপলোড হলে সে নিজেই আসল server restart করে।)
 7. যাচাই: `https://srizoni.com/` খোলে কিনা, `/login` দিয়ে admin ঢুকে দেখুন।
 
 ## নতুন সংস্করণ দিলে
 1. নতুন migration থাকলে (`srizoni-db-migrations.zip`-এর নতুন ফোল্ডার) শুধু সেগুলো import করুন।
 2. App **Stop** করে নতুন zip upload ও Extract (পুরনো ফাইল overwrite হবে)।
 3. **`uploads-data` এবং `public/uploads` ফোল্ডার মুছবেন না।** Vendor ও admin-এর upload করা product ছবি `uploads-data`-তে (app root-এ, `server.js`-এর পাশে) জমা হয়। Zip-এ এই ফোল্ডার নেই, তাই extract করলে ছবি মোছে না। Zip-এর ফাইল শুধু একই নামের ফাইল বদলায়, বাকিগুলো থাকে।
-4. App **Restart**।
+4. App **Restart** (launcher থাকলে ১ মিনিটে নিজেই হয়ে যায়; না হলে হাতে দিন)।
 
 ## সমস্যা হলে
 - Upload সীমায় আটকালে zip FTP দিয়ে দিন, বা File Manager-এর সীমা বাড়াতে hosting support-কে বলুন।

@@ -44,6 +44,11 @@ cp node_modules/.prisma/client/libquery_engine-*.so.node "$PKG/node_modules/.pri
 cp node_modules/.prisma/client/schema.prisma "$PKG/node_modules/.prisma/client/" 2>/dev/null || true
 rm -f "$PKG/.env" "$PKG/.env."*
 
+# The generated server becomes next-server.js; server.js is our launcher, which restarts it
+# by itself when a newer build is uploaded (see scripts/launcher.js for why).
+test -f "$PKG/server.js" || { echo "server.js missing: build did not produce a standalone server" >&2; exit 1; }
+mv "$PKG/server.js" "$PKG/next-server.js"
+cp scripts/launcher.js "$PKG/server.js"
 test -f "$PKG/server.js" || { echo "server.js missing: build did not produce a standalone server" >&2; exit 1; }
 if find "$PKG" -name ".env*" | grep -q .; then echo "an .env file is in the package" >&2; exit 1; fi
 

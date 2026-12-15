@@ -45,6 +45,11 @@ jobs:
           cp node_modules/.prisma/client/libquery_engine-*.so.node deploy/node_modules/.prisma/client/
           # Prisma schema and migrations, so SQL can be applied on the server.
           cp -r prisma deploy/prisma
+          # server.js is our launcher; the generated Next server becomes next-server.js. The
+          # launcher restarts it by itself when a newer build is uploaded, so the running app
+          # never serves a half-replaced build (unstyled pages) waiting for a manual Restart.
+          mv deploy/server.js deploy/next-server.js
+          cp scripts/launcher.js deploy/server.js
 
       - name: Upload to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

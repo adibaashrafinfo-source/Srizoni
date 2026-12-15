@@ -98,3 +98,6 @@ it started. Only JPEG/PNG/WebP, decided from the bytes; never SVG. Do not move u
 - Checkout pre-selects the default and lets the buyer pick another saved one or type a new one (optionally saved). The order always stores a *copy* of name/phone/address in the `Order` shipping fields, never a reference, so editing or deleting a saved address never changes past orders. `/api/checkout` is untouched.
 - Account deletion removes saved addresses (cascade + explicit delete).
 - New migration `20261218090000_saved_addresses` must be imported on cPanel (phpMyAdmin) before this feature works there.
+
+## Launcher (server.js in the deploy package)
+`server.js` in the zip/CI package is `scripts/launcher.js`; the generated Next standalone server is `next-server.js`. Next keeps the build in memory, so uploading a new build under a running process made the old process serve pages whose `/_next/static/*` files no longer existed (unstyled site, 400 for the CSS). The launcher runs the real server as a child and restarts it when `.next/BUILD_ID` changes (after the upload has been quiet for 20 s) or when it crashes. `SRIZONI_NO_LAUNCHER=1` bypasses it. Both `scripts/make-deploy-zip.sh` and `.github/workflows/deploy-web.yml` must keep the `mv server.js next-server.js` + `cp scripts/launcher.js server.js` step.

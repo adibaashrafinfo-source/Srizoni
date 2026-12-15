@@ -95,7 +95,11 @@ Application Manager-এ `srizoni` app-এর জন্য:
   - `NEXTAUTH_SECRET=` (লম্বা random string; আপনি generate করে বসাবেন)
   - `DEFAULT_COMMISSION_PERCENT=10`
 
-প্রতিবার deploy-এর পর Webuzo থেকে app **Restart** করতে হবে। FTP upload-এর পর app নিজে থেকে নতুন কোড ধরে না।
+`server.js` এখন একটি launcher (আসল Next server আছে `next-server.js`-এ)। নতুন build upload হলে launcher ১ মিনিটের মধ্যে নিজেই আসল server restart করে নেয়, তাই প্রতিবার Webuzo-তে Restart চাপতে হয় না।
+
+> **একবার** হাতে Restart লাগবে: যে deploy-এ launcher প্রথম আসে (এই ফাইল বদলানোর deploy), সেটার পর Webuzo থেকে app Restart করুন। এরপর থেকে সব deploy নিজে থেকে সামলায়।
+> Launcher ভুল করলে `SRIZONI_NO_LAUNCHER=1` environment variable বসিয়ে Restart দিলে সোজা আগের মতো চলবে।
+> **লক্ষণ:** Restart ছাড়া পুরনো app চললে সাইট স্টাইল ছাড়া (সাদা পেজ, বিশাল আইকন) দেখায়। এই অবস্থায় শুধু app Restart করলেই ঠিক হয়।
 
 ---
 
@@ -167,13 +171,13 @@ keytool -list -v -keystore srizoni-release.keystore -alias srizoni
 
 | কী পরিবর্তন করলেন | কী হবে |
 |---|---|
-| Web code / UI / লেখা | `main`-এ push → web নিজে deploy → Webuzo-তে Restart → app-এও দেখাবে |
+| Web code / UI / লেখা | `main`-এ push → web নিজে deploy → launcher ~১ মিনিটে নিজে restart → app-এও দেখাবে |
 | Android config বা icon | `android-app/` পরিবর্তন → Build workflow → নতুন AAB → Play-তে upload |
 
 ---
 
 ## সীমাবদ্ধতা (জেনে রাখুন)
-- Webuzo-তে Node app-এর Restart এখনও হাতে করতে হয়।
+- Launcher বসানোর প্রথম deploy-এর পর একবার Webuzo-তে হাতে Restart করতে হয়; তারপর নিজে থেকে হয়। DB migration এখনও phpMyAdmin-এ হাতে import করতে হয়।
 - Android app লোকালি build ও signing যাচাই হয়েছে, কিন্তু আসল ফোনে/emulator-এ চালিয়ে দেখা হয়নি। প্রথম APK ফোনে install করে লোড, status bar ও offline পেজ দেখে নিন।
 - Workflow-র প্রথম আসল GitHub Actions run এখনো হয়নি; fail করলে log দেখে ঠিক করতে হবে।
 - সাইটে এখনো `/privacy` পেজ ও account deletion-এর পথ নেই। Play Console-এ এ দুটো লাগবে। আইনি লেখা আপনার/আইনজীবীর দেওয়া উচিত।
