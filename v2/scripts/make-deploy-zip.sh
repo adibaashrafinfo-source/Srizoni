@@ -48,6 +48,11 @@ mv "$PKG/server.js" "$PKG/next-server.js"
 cp "$WORK/scripts/launcher.js" "$PKG/server.js"
 if find "$PKG" -name ".env*" | grep -q .; then echo "an .env file is in the package" >&2; exit 1; fi
 
+# One-file copy of the v1 -> v2 data migration, runnable on the server with plain `node` (uses the package's own
+# node_modules for the Prisma client; mysql2 is bundled). Dry run by default; see docs/V2_GOLIVE_STEPS_BN.md.
+npx esbuild scripts/migrate-from-v1.ts --bundle --platform=node --target=node18 --external:@prisma/client --external:.prisma/client --log-level=warning --outfile="$PKG/migrate-from-v1.js"
+test -s "$PKG/migrate-from-v1.js"
+
 ZIP="$OUT/srizoni-v2-web-$STAMP.zip"
 rm -f "$ZIP"
 (cd "$PKG" && zip -qr -X "$ZIP" .)
