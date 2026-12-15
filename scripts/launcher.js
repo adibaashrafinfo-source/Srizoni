@@ -22,7 +22,7 @@ const DIR = __dirname;
 const SERVER = path.join(DIR, "next-server.js");
 const BUILD_ID_FILE = path.join(DIR, ".next", "BUILD_ID");
 const POLL_MS = 5000;
-const QUIET_MS = 20000; // the build folder must be untouched for this long before restarting
+const QUIET_MS = 20000; // the build files must look unchanged for this long before restarting
 const MAX_WAIT_MS = 5 * 60 * 1000;
 
 if (process.env.SRIZONI_NO_LAUNCHER === "1") {
@@ -39,29 +39,44 @@ const readBuildId = () => {
   }
 };
 
-/** Newest modification time of anything under .next, so a half-finished upload is noticed. */
-function newestMtime(dir) {
-  let newest = 0;
-  let entries = [];
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return 0;
-  }
-  for (const e of entries) {
-    const full = path.join(dir, e.name);
+/**
+ * A fingerprint of the files a running server depends on: the build id, every file under
+ * .next/static, and every .js file under .next/server. It changes while a new build is being
+ * uploaded or extracted (files appear, vanish or change size) and is stable otherwise. Runtime
+ * cache files (.next/cache, ISR html/json) are deliberately left out so normal traffic never
+ * looks like a deploy. Modification times are left out too, because a zip keeps the old ones.
+ */
+function signature() {
+  let count = 0;
+  let bytes = 0;
+  const walk = (dir, jsOnly) => {
+    let entries = [];
     try {
-      newest = Math.max(newest, fs.statSync(full).mtimeMs);
-      if (e.isDirectory()) newest = Math.max(newest, newestMtime(full));
+      entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch {
-      /* file vanished mid-scan: ignore */
+      return;
     }
-  }
-  return newest;
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full, jsOnly);
+      else if (!jsOnly || e.name.endsWith(".js")) {
+        try {
+          bytes += fs.statSync(full).size;
+          count += 1;
+        } catch {
+          /* vanished mid-scan: the next scan will differ, which is the point */
+        }
+      }
+    }
+  };
+  walk(path.join(DIR, ".next", "static"), false);
+  walk(path.join(DIR, ".next", "server"), true);
+  return `${readBuildId()}:${count}:${bytes}`;
 }
 
 let child = null;
 let runningBuild = "";
+let runningSig = "";
 let startedAt = 0;
 let stopping = false;
 let restarting = false;
@@ -70,6 +85,7 @@ let respawnTimer = null;
 
 function start() {
   runningBuild = readBuildId();
+  runningSig = signature();
   startedAt = Date.now();
   log(`starting server (build ${runningBuild || "unknown"})`);
   child = spawn(process.execPath, [SERVER], { cwd: DIR, env: process.env, stdio: "inherit" });
@@ -97,13 +113,19 @@ function stopChild() {
   });
 }
 
-async function restartForNewBuild(newId) {
+async function restartForNewBuild() {
   restarting = true;
-  log(`new build detected (${runningBuild} -> ${newId}); waiting for the upload to finish`);
+  log("build files changed; waiting for the upload to finish");
   const began = Date.now();
+  let last = signature();
+  let stableSince = Date.now();
   while (Date.now() - began < MAX_WAIT_MS) {
-    if (Date.now() - newestMtime(path.join(DIR, ".next")) >= QUIET_MS) break;
     await new Promise((r) => setTimeout(r, POLL_MS));
+    const now = signature();
+    if (now !== last) {
+      last = now;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince >= QUIET_MS) break;
   }
   await stopChild();
   crashes = 0;
@@ -111,10 +133,13 @@ async function restartForNewBuild(newId) {
   start();
 }
 
+// Cheap check every few seconds (build id), full fingerprint every ~30 s to catch the rest.
+let ticks = 0;
 setInterval(() => {
   if (stopping || restarting) return;
+  ticks += 1;
   const id = readBuildId();
-  if (id && id !== runningBuild) void restartForNewBuild(id);
+  if ((id && id !== runningBuild) || (ticks % 6 === 0 && signature() !== runningSig)) void restartForNewBuild();
 }, POLL_MS).unref();
 
 function shutdown() {
