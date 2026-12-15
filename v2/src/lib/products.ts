@@ -1,0 +1,192 @@
+import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import { discountPercent } from "@/lib/utils";
+import type { CategoryData, DealData, ProductCardData, ProductDetail, ReviewData } from "@/types";
+
+/** Money is Decimal in the database; it becomes a Number here, at the read boundary. */
+const cardSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  price: true,
+  originalPrice: true,
+  discountPercent: true,
+  rating: true,
+  reviewCount: true,
+  badge: true,
+  soldCount: true,
+  seller: { select: { rating: true } },
+  images: { orderBy: { sortOrder: "asc" as const }, take: 1, select: { imageUrl: true } },
+} satisfies Prisma.ProductSelect;
+
+type CardRow = Prisma.ProductGetPayload<{ select: typeof cardSelect }>;
+
+export function toCard(p: CardRow): ProductCardData {
+  const price = Number(p.price);
+  const originalPrice = Number(p.originalPrice);
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    image: p.images[0]?.imageUrl ?? "/images/products/placeholder.svg",
+    price,
+    originalPrice,
+    discount: p.discountPercent || discountPercent(price, originalPrice),
+    rating: Number(p.rating),
+    reviewCount: p.reviewCount,
+    badge: p.badge,
+    soldCount: p.soldCount,
+    starStore: Number(p.seller.rating ?? 0) >= 4.8,
+  };
+}
+
+export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "rating" | "best-selling";
+
+export interface ProductQuery {
+  category?: string; // slug (parent or child)
+  q?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  sort?: SortKey;
+  skip?: number;
+  take?: number;
+}
+
+function orderFor(sort: SortKey | undefined): Prisma.ProductOrderByWithRelationInput[] {
+  switch (sort) {
+    case "newest":
+      return [{ createdAt: "desc" }];
+    case "price-asc":
+      return [{ price: "asc" }];
+    case "price-desc":
+      return [{ price: "desc" }];
+    case "rating":
+      return [{ rating: "desc" }, { reviewCount: "desc" }];
+    case "best-selling":
+      return [{ soldCount: "desc" }];
+    default:
+      return [{ isFeatured: "desc" }, { soldCount: "desc" }, { id: "asc" }];
+  }
+}
+
+export async function listProducts(query: ProductQuery): Promise<{ items: ProductCardData[]; total: number }> {
+  const where: Prisma.ProductWhereInput = { isActive: true, seller: { status: "approved" } };
+  if (query.category) {
+    where.category = { OR: [{ slug: query.category }, { parent: { slug: query.category } }] };
+  }
+  if (query.q) where.OR = [{ title: { contains: query.q } }, { description: { contains: query.q } }];
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    where.price = { gte: query.minPrice, lte: query.maxPrice };
+  }
+  if (query.minRating) where.rating = { gte: query.minRating };
+
+  const take = Math.min(Math.max(query.take ?? 20, 1), 60);
+  const [rows, total] = await Promise.all([
+    db.product.findMany({ where, orderBy: orderFor(query.sort), skip: query.skip ?? 0, take, select: cardSelect }),
+    db.product.count({ where }),
+  ]);
+  return { items: rows.map(toCard), total };
+}
+
+export async function listTopCategories(): Promise<CategoryData[]> {
+  const rows = await db.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" } });
+  return rows.map((c) => ({ id: c.id, name: c.name, slug: c.slug, icon: c.icon }));
+}
+
+export async function listDeals(take = 6): Promise<DealData[]> {
+  const now = new Date();
+  const deals = await db.flashDeal.findMany({
+    where: { isActive: true, startTime: { lte: now }, endTime: { gt: now } },
+    orderBy: { endTime: "asc" },
+    take,
+    include: { product: { select: cardSelect } },
+  });
+  return deals.map((d) => {
+    const card = toCard(d.product);
+    const dealPrice = Number(d.dealPrice);
+    const originalPrice = Number(d.originalPrice);
+    return {
+      ...card,
+      price: dealPrice,
+      originalPrice,
+      discount: discountPercent(dealPrice, originalPrice),
+      dealPrice,
+      endTime: d.endTime.toISOString(),
+      totalStock: d.totalStock,
+      soldStock: d.soldStock,
+    };
+  });
+}
+
+export const productCardSelect = cardSelect;
+
+export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
+  const p = await db.product.findFirst({
+    where: { slug, isActive: true, seller: { status: "approved" } },
+    include: {
+      images: { orderBy: { sortOrder: "asc" } },
+      variants: { orderBy: { id: "asc" } },
+      specs: { orderBy: { sortOrder: "asc" } },
+      category: { include: { parent: true } },
+      seller: true,
+    },
+  });
+  if (!p) return null;
+  const grouped = await db.review.groupBy({ by: ["rating"], where: { productId: p.id }, _count: { _all: true } });
+  const breakdown: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const g of grouped) if (g.rating >= 1 && g.rating <= 5) breakdown[g.rating as 1 | 2 | 3 | 4 | 5] = g._count._all;
+  const price = Number(p.price);
+  const originalPrice = Number(p.originalPrice);
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    image: p.images[0]?.imageUrl ?? "/images/products/placeholder.svg",
+    price,
+    originalPrice,
+    discount: p.discountPercent || discountPercent(price, originalPrice),
+    rating: Number(p.rating),
+    reviewCount: p.reviewCount,
+    badge: p.badge,
+    soldCount: p.soldCount,
+    starStore: Number(p.seller.rating ?? 0) >= 4.8,
+    description: p.description,
+    images: p.images.map((i) => i.imageUrl),
+    variants: p.variants.map((v) => ({ id: v.id, type: v.variantType, value: v.variantValue, priceAdjustment: Number(v.priceAdjustment), stock: v.stockQuantity })),
+    specs: p.specs.map((s) => ({ key: s.specKey, value: s.specValue })),
+    stock: p.stockQuantity,
+    category: { name: p.category.name, slug: p.category.slug, parent: p.category.parent ? { name: p.category.parent.name, slug: p.category.parent.slug } : null },
+    seller: { id: p.seller.id, shopName: p.seller.shopName, rating: p.seller.rating === null ? null : Number(p.seller.rating), totalSales: Number(p.seller.totalSales) },
+    ratingBreakdown: breakdown,
+  };
+}
+
+export async function listRelated(productId: number, categoryId: number | undefined, take = 5): Promise<ProductCardData[]> {
+  const base = await db.product.findUnique({ where: { id: productId }, select: { categoryId: true } });
+  const sameCategory = await db.product.findMany({
+    where: { isActive: true, seller: { status: "approved" }, id: { not: productId }, categoryId: categoryId ?? base?.categoryId },
+    orderBy: [{ soldCount: "desc" }],
+    take,
+    select: cardSelect,
+  });
+  let rows = sameCategory;
+  if (rows.length < take) {
+    // Small categories: top up with best sellers elsewhere so the section is never half empty.
+    const taken = [productId, ...rows.map((r) => r.id)];
+    const more = await db.product.findMany({ where: { isActive: true, seller: { status: "approved" }, id: { notIn: taken } }, orderBy: [{ soldCount: "desc" }], take: take - rows.length, select: cardSelect });
+    rows = [...rows, ...more];
+  }
+  return rows.map(toCard);
+}
+
+export async function listReviews(productId: number, skip = 0, take = 10): Promise<ReviewData[]> {
+  const rows = await db.review.findMany({ where: { productId }, orderBy: { createdAt: "desc" }, skip, take, include: { user: { select: { name: true } } } });
+  return rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment, helpfulCount: r.helpfulCount, createdAt: r.createdAt.toISOString(), userName: maskName(r.user.name) }));
+}
+
+/** "Rahim Uddin" -> "Rahim U." — reviewer privacy */
+function maskName(name: string): string {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
+}

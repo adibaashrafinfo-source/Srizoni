@@ -1,0 +1,30 @@
+import { db } from "@/lib/db";
+import { formatPrice } from "@/lib/utils";
+import OrderActions from "@/components/portal/OrderActions";
+
+export const metadata = { title: "Orders" };
+
+export default async function AdminOrders() {
+  const orders = await db.order.findMany({ orderBy: { id: "desc" }, take: 100, include: { user: { select: { name: true, email: true } } } });
+  return (
+    <div>
+      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Orders</h1>
+      <div className="overflow-x-auto rounded-2xl bg-white">
+        <table className="w-full text-left text-[13px]">
+          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Order", "Customer", "Total", "Payment", "Status / actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id} className="border-t border-[#eee] align-top">
+                <td className="px-4 py-3 font-semibold">{o.orderNumber}<div className="font-normal text-srizoni-muted">{o.createdAt.toLocaleDateString("en-GB")}</div></td>
+                <td className="px-4 py-3">{o.user.name}<div className="text-srizoni-muted">{o.user.email}</div></td>
+                <td className="px-4 py-3">{formatPrice(Number(o.totalAmount))}</td>
+                <td className="px-4 py-3 uppercase">{o.paymentMethod}<div className="normal-case text-srizoni-muted">{o.paymentStatus}</div></td>
+                <td className="px-4 py-3"><OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

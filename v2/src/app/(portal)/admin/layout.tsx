@@ -1,0 +1,14 @@
+import PortalNav from "@/components/portal/PortalNav";
+import { requireAdmin } from "@/lib/guard";
+
+const LINKS: [string, string][] = [["/admin", "Overview"], ["/admin/sellers", "Sellers"], ["/admin/orders", "Orders"]];
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
+  return (
+    <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <PortalNav title="Admin" links={LINKS} active="" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

@@ -1,0 +1,106 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { X } from "lucide-react";
+import { useUi } from "@/store/uiStore";
+import { useToast } from "@/store/toastStore";
+
+export default function SignInModal({ social }: { social: { google: boolean; facebook: boolean } }) {
+  const { signInOpen, closeSignIn } = useUi();
+  const show = useToast((s) => s.show);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const firstField = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!signInOpen) return;
+    firstField.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSignIn();
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [signInOpen, closeSignIn]);
+
+  if (!signInOpen) return null;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const res = await signIn("credentials", { identifier, password, redirect: false });
+    setBusy(false);
+    if (res?.error) {
+      setError("Email/phone or password is incorrect");
+      return;
+    }
+    setPassword("");
+    closeSignIn();
+    show("Signed in. Welcome back!");
+  }
+
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && closeSignIn()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="signin-title" className="relative w-full max-w-[420px] rounded-2xl bg-white p-8 shadow-2xl">
+        <button onClick={closeSignIn} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1 text-srizoni-faint hover:bg-srizoni-bg hover:text-srizoni-ink">
+          <X size={20} />
+        </button>
+        <div className="mb-5 flex flex-col items-center text-center">
+          <Image src="/logo.webp" alt="Srizoni" width={120} height={44} className="mb-3 h-11 w-auto" priority />
+          <h2 id="signin-title" className="text-[22px] font-extrabold text-srizoni-navy">Welcome to Srizoni</h2>
+          <p className="mt-1 text-[13px] text-srizoni-muted">Sign in to track orders and check out faster</p>
+        </div>
+
+        {social.google || social.facebook ? (
+          <>
+            <div className="space-y-2.5">
+              {social.google ? (
+                <button onClick={() => signIn("google")} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#ddd] bg-white py-2.5 text-sm font-semibold text-srizoni-ink hover:bg-srizoni-bg">
+                  Continue with Google
+                </button>
+              ) : null}
+              {social.facebook ? (
+                <button onClick={() => signIn("facebook")} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] py-2.5 text-sm font-semibold text-white hover:opacity-90">
+                  Continue with Facebook
+                </button>
+              ) : null}
+            </div>
+            <div className="my-4 flex items-center gap-3 text-xs text-srizoni-faint">
+              <span className="h-px flex-1 bg-[#e5e5e5]" />
+              or sign in with email
+              <span className="h-px flex-1 bg-[#e5e5e5]" />
+            </div>
+          </>
+        ) : null}
+
+        <form onSubmit={submit} className="space-y-3" noValidate>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-srizoni-muted">Email or phone</span>
+            <input ref={firstField} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" required className="w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-srizoni-muted">Password</span>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required className="w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy" />
+          </label>
+          {error ? <p role="alert" className="text-[13px] font-medium text-[#c0262d]">{error}</p> : null}
+          <button disabled={busy || !identifier || !password} className="w-full rounded-full bg-srizoni-orange py-3 text-sm font-bold text-white transition hover:bg-srizoni-orange-dark disabled:opacity-60">
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <div className="mt-4 flex justify-between text-[13px]">
+          <Link href="/register" onClick={closeSignIn} className="font-semibold">Create account</Link>
+          <Link href="/forgot-password" onClick={closeSignIn} className="text-srizoni-muted">Forgot password?</Link>
+        </div>
+        <p className="mt-5 text-center text-[11px] leading-relaxed text-srizoni-faint">
+          By continuing you agree to our <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
+      </div>
+    </div>
+  );
+}
