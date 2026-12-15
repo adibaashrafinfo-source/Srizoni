@@ -92,3 +92,9 @@ POST /api/uploads (approved vendors and admins) writes to `UPLOAD_DIR`, default 
 beside `server.js`, outside what a deploy zip replaces; GET /uploads/files/[name] serves them.
 They are not under `public/` because the production server does not serve files added there after
 it started. Only JPEG/PNG/WebP, decided from the bytes; never SVG. Do not move uploads into the zip.
+
+## Saved addresses
+- Logged-in customers can keep up to 5 addresses (`Address` model, `/account/addresses`, `/api/account/addresses[/id]`). Exactly one is the default; deleting the default promotes the newest remaining one. Every query is scoped by the session user id (another user's id → 404).
+- Checkout pre-selects the default and lets the buyer pick another saved one or type a new one (optionally saved). The order always stores a *copy* of name/phone/address in the `Order` shipping fields, never a reference, so editing or deleting a saved address never changes past orders. `/api/checkout` is untouched.
+- Account deletion removes saved addresses (cascade + explicit delete).
+- New migration `20261218090000_saved_addresses` must be imported on cPanel (phpMyAdmin) before this feature works there.

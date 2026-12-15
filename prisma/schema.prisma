@@ -74,8 +74,27 @@ model User {
   orders         Order[]
   reviews        Review[]
   passwordResets PasswordResetToken[]
+  addresses      Address[]
 
   @@index([role])
+}
+
+// Delivery addresses a customer saved for next time (checkout offers them). An order
+// copies the address it was placed with (Order.shipping*), so editing or deleting a saved
+// one never changes an order. At most MAX_ADDRESSES per person; one is the default.
+model Address {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  label     String?  @db.VarChar(30) // "Home", "Office"
+  name      String   @db.VarChar(80)
+  phone     String   @db.VarChar(20)
+  address   String   @db.Text
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 // Messages sent from the public Contact form. No link to User: anyone can send one,

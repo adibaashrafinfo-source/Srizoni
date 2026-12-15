@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
         data: { shippingName: DELETED_NAME, shippingPhone: "", shippingAddress: DELETED_ADDRESS, paymentSender: null },
       });
       await tx.review.deleteMany({ where: { customerId: userId } });
+      await tx.address.deleteMany({ where: { userId } });
       await tx.passwordResetToken.deleteMany({ where: { userId } });
       // Contact-form messages they sent from this address.
       await tx.contactMessage.deleteMany({ where: { email: user.email } });

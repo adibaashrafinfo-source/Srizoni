@@ -8,11 +8,12 @@ import Icon, { type IconName } from "@/components/portal/Icon";
 const ITEMS: { href: string; label: string; icon: IconName; exact?: boolean }[] = [
   { href: "/account", label: "Overview", icon: "dashboard", exact: true },
   { href: "/account/orders", label: "My orders", icon: "box" },
+  { href: "/account/addresses", label: "Addresses", icon: "home" },
   { href: "/account/settings", label: "Account settings", icon: "user" },
 ];
 
 /**
- * The customer dashboard's side menu: a card with who is signed in, the three
+ * The customer dashboard's side menu: a card with who is signed in, the
  * sections, and sign out. On a phone it becomes a row of tabs above the page.
  */
 export default function AccountNav({ name, email, preview }: { name: string; email: string; preview: boolean }) {

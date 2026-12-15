@@ -16,6 +16,12 @@ export const demoCustomer = {
   phone: "01712345678",
 };
 
+/** Sample saved addresses for the preview. Invented. */
+export const demoAddresses = [
+  { id: "da1", label: "Home", name: demoCustomer.name, phone: demoCustomer.phone, address: "House 14, Road 5, Dhanmondi, Dhaka 1209", isDefault: true },
+  { id: "da2", label: "Office", name: demoCustomer.name, phone: demoCustomer.phone, address: "Level 6, Plot 22, Gulshan Avenue, Dhaka 1212", isDefault: false },
+];
+
 type Method = "COD" | "BKASH" | "NAGAD";
 type Pay = "PENDING_VERIFICATION" | "VERIFIED" | "FAILED" | "REFUNDED";
 

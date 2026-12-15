@@ -63,12 +63,12 @@ Server-এ `npm install` ও `prisma` CLI চালানো আটকে যে
    - `20261215120000_password_reset/migration.sql`
    - `20261216090000_session_version/migration.sql`
    - `20261217090000_contact_message/migration.sql`
-   - **পরে নতুন release-এ নতুন migration ফোল্ডার এলে** শুধু সেই নতুনগুলো (আগের import করা হয়ে থাকলে) একই নিয়মে import করুন। না করলে সংশ্লিষ্ট ফিচার (যেমন Contact form, `ContactMessage` table) কাজ করবে না।
+   - **পরে নতুন release-এ নতুন migration ফোল্ডার এলে** শুধু সেই নতুনগুলো (আগের import করা হয়ে থাকলে) একই নিয়মে import করুন। না করলে সংশ্লিষ্ট ফিচার (যেমন Contact form → `ContactMessage` table, সেভড অ্যাড্রেস → `Address` table) কাজ করবে না।
 3. (Zip দিয়ে deploy করার ধাপ: `docs/DEPLOY_ZIP_BN.md`।) Migration শেষ হলে যাচাই করুন। phpMyAdmin-এর SQL ট্যাবে চালান:
    ```sql
    SHOW TABLES;
    ```
-   এখানে `User`, `Vendor`, `Category`, `Product`, `ProductImage`, `Order`, `OrderItem`, `Payout`, `CourierBooking`, `Review`, `Cart`, `CartItem`, `Coupon`, `SiteSetting`, `SiteLink`, `HeroSlide`, `ProductSpec`, `ProductVariant`, `PasswordResetToken`, `ContactMessage` — এই table গুলো দেখা উচিত।
+   এখানে `User`, `Vendor`, `Category`, `Product`, `ProductImage`, `Order`, `OrderItem`, `Payout`, `CourierBooking`, `Review`, `Cart`, `CartItem`, `Coupon`, `SiteSetting`, `SiteLink`, `HeroSlide`, `ProductSpec`, `ProductVariant`, `PasswordResetToken`, `ContactMessage`, `Address` — এই table গুলো দেখা উচিত।
 
 4. **Admin account তৈরি (নিজের password দিয়ে):** আপনার নিজের কম্পিউটারে project folder-এ চালান:
    ```bash

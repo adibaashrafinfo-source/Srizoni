@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BD_MOBILE_MESSAGE, normaliseBdMobile } from "@/lib/phone";
@@ -17,12 +18,19 @@ const METHODS = [
   { value: "COD", label: "Cash on Delivery", hint: "Pay the courier in cash when your order arrives." },
 ] as const;
 
+export type CheckoutAddress = { id: string; label: string | null; name: string; phone: string; address: string; isDefault: boolean };
+
 export default function CheckoutForm({
   defaultName,
   defaultPhone = "",
   totalLabel,
   previewNotice,
+  savedAddresses = [],
+  maxAddresses = 5,
 }: {
+  /** The person's saved addresses, default first. Choosing one fills the order's delivery details. */
+  savedAddresses?: CheckoutAddress[];
+  maxAddresses?: number;
   defaultName: string;
   /** The phone saved on the account, if any, so a returning customer does not retype it. */
   defaultPhone?: string;
@@ -35,6 +43,14 @@ export default function CheckoutForm({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({});
+  // "new" = type an address; otherwise the id of the saved address chosen (the default one to begin with).
+  const [choice, setChoice] = useState<string>(savedAddresses.find((a) => a.isDefault)?.id ?? savedAddresses[0]?.id ?? "new");
+  const [name, setName] = useState(defaultName);
+  const [phone, setPhone] = useState(defaultPhone);
+  const [address, setAddress] = useState("");
+  const [saveIt, setSaveIt] = useState(savedAddresses.length === 0);
+  const chosen = savedAddresses.find((a) => a.id === choice) ?? null;
+  const canSave = savedAddresses.length < maxAddresses;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,12 +61,11 @@ export default function CheckoutForm({
     setError(null);
     setFieldErrors({});
 
-    const form = new FormData(e.currentTarget);
     const payload = {
       paymentMethod: method,
-      shippingName: String(form.get("shippingName") ?? ""),
-      shippingPhone: String(form.get("shippingPhone") ?? ""),
-      shippingAddress: String(form.get("shippingAddress") ?? ""),
+      shippingName: chosen ? chosen.name : name,
+      shippingPhone: chosen ? chosen.phone : phone,
+      shippingAddress: chosen ? chosen.address : address,
     };
     // Same rule the server applies (src/lib/phone.ts), so the message appears at once.
     // The server still checks, so this only saves a round trip.
@@ -85,6 +100,14 @@ export default function CheckoutForm({
         setError(typeof data.error === "string" ? data.error : "Could not place the order. Please check your details.");
         return;
       }
+      // The order is placed; saving the address is a bonus, so a failure here is ignored.
+      if (!chosen && saveIt && canSave) {
+        await fetch("/api/account/addresses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: payload.shippingName, phone: payload.shippingPhone, address: payload.shippingAddress }),
+        }).catch(() => undefined);
+      }
       router.push(`/checkout/confirmation?order=${encodeURIComponent(data.orderId)}`);
     } catch {
       setError("Could not reach the server.");
@@ -100,9 +123,40 @@ export default function CheckoutForm({
           <span className="checkout__step-num">1</span> Shipping address
         </h2>
 
+        {savedAddresses.length > 0 && (
+          <div className="addresspick" role="radiogroup" aria-label="Deliver to">
+            {savedAddresses.map((a) => (
+              <label key={a.id} className={`addresspick__card${choice === a.id ? " is-active" : ""}`}>
+                <input type="radio" name="addressChoice" value={a.id} checked={choice === a.id} onChange={() => setChoice(a.id)} />
+                <span className="addresspick__body">
+                  <span className="addresspick__head">
+                    <strong>{a.label || "Saved address"}</strong>
+                    {a.isDefault ? <span className="address-card__badge">Default</span> : null}
+                  </span>
+                  <span className="addresspick__who">
+                    {a.name} · {a.phone}
+                  </span>
+                  <span className="addresspick__text">{a.address}</span>
+                </span>
+              </label>
+            ))}
+            <label className={`addresspick__card${choice === "new" ? " is-active" : ""}`}>
+              <input type="radio" name="addressChoice" value="new" checked={choice === "new"} onChange={() => setChoice("new")} />
+              <span className="addresspick__body">
+                <strong>Use a different address</strong>
+              </span>
+            </label>
+            <p className="field__hint">
+              <Link href="/account/addresses">Manage saved addresses</Link>
+            </p>
+          </div>
+        )}
+
+        {!chosen && (
+          <>
         <div className="field">
           <label htmlFor="shippingName">Full name</label>
-          <input id="shippingName" name="shippingName" defaultValue={defaultName} required minLength={2} maxLength={80} aria-invalid={!!fieldErrors.shippingName} />
+          <input id="shippingName" name="shippingName" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} aria-invalid={!!fieldErrors.shippingName} />
           {fieldErrors.shippingName?.[0] ? <p className="field__error">{fieldErrors.shippingName[0]}</p> : null}
         </div>
 
@@ -115,7 +169,8 @@ export default function CheckoutForm({
             inputMode="tel"
             autoComplete="tel"
             required
-            defaultValue={defaultPhone}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
             placeholder="01XXXXXXXXX"
             aria-invalid={!!fieldErrors.shippingPhone}
             aria-describedby="shippingPhone-help"
@@ -139,13 +194,21 @@ export default function CheckoutForm({
             required
             minLength={5}
             rows={3}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
             placeholder="House, road, area, district"
             aria-invalid={!!fieldErrors.shippingAddress}
           />
           {fieldErrors.shippingAddress?.[0] ? <p className="field__error">{fieldErrors.shippingAddress[0]}</p> : null}
         </div>
-        {/* TODO(addresses): layout-spec.md section 5 mentions saved addresses
-            for logged-in users. There is no Address model in the schema yet. */}
+
+            {canSave && (
+              <label className="addresspick__save">
+                <input type="checkbox" checked={saveIt} onChange={(e) => setSaveIt(e.target.checked)} /> Save this address for next time
+              </label>
+            )}
+          </>
+        )}
       </section>
 
       <section className="checkout__step">

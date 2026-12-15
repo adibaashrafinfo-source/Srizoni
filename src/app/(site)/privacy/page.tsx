@@ -19,6 +19,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Your name, email address and (if you give one) mobile number, and a scrambled form of your password. We cannot read your password.</li>
         <li>For each order: the name, phone number and address you want it delivered to, the items, the amounts, and the date.</li>
+        <li>Addresses you choose to save in your account (up to 5), so checkout can fill them in. You can edit or delete them any time under Account → Addresses.</li>
         <li>For bKash or Nagad payments: the transaction ID and the number you paid from, so we can match your payment.</li>
         <li>Reviews you write.</li>
         <li>Messages you send through the Contact form: your name, email, optional mobile number and the message.</li>

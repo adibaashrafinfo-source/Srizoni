@@ -9,6 +9,7 @@ import { loadFreeDeliveryOverMinor } from "@/lib/delivery";
 import CheckoutForm from "@/components/cart/CheckoutForm";
 import Footer from "@/components/home/Footer";
 import { isDemoMode, DEMO_NOTICE } from "@/lib/demo";
+import { MAX_ADDRESSES } from "@/lib/address-input";
 
 // Checkout — design/layout-spec.md section 5.
 export const dynamic = "force-dynamic";
@@ -29,6 +30,16 @@ export default async function CheckoutPage() {
     !isDemoMode && session?.user
       ? ((await prisma.user.findUnique({ where: { id: (session.user as { id?: string }).id ?? "" }, select: { phone: true } }))?.phone ?? "")
       : "";
+
+  // The person's saved delivery addresses, default first. Scoped by the session's user id.
+  const savedAddresses =
+    !isDemoMode && session?.user
+      ? await prisma.address.findMany({
+          where: { userId: (session.user as { id?: string }).id ?? "" },
+          orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+          select: { id: true, label: true, name: true, phone: true, address: true, isDefault: true },
+        })
+      : [];
 
   const cart = await getCart();
   const totals = summariseCart(cart, { freeOverMinor: await loadFreeDeliveryOverMinor() });
@@ -57,6 +68,8 @@ export default async function CheckoutPage() {
           <CheckoutForm
             defaultName={session?.user?.name ?? ""}
             defaultPhone={savedPhone}
+            savedAddresses={savedAddresses}
+            maxAddresses={MAX_ADDRESSES}
             totalLabel={formatTaka(totals.totalMinor)}
             previewNotice={isDemoMode ? DEMO_NOTICE : undefined}
           />
