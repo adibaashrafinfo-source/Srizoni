@@ -43,6 +43,8 @@ jobs:
           # Next's file tracing kept it.
           mkdir -p deploy/node_modules/.prisma/client
           cp node_modules/.prisma/client/libquery_engine-*.so.node deploy/node_modules/.prisma/client/
+          # Prisma schema and migrations, so SQL can be applied on the server.
+          cp -r prisma deploy/prisma
 
       - name: Upload to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
