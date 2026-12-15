@@ -26,6 +26,12 @@ enum DiscountType {
   fixed
 }
 
+enum PayoutStatus {
+  unpaid
+  processing
+  paid
+}
+
 enum PaymentMethod {
   bkash
   nagad
@@ -58,6 +64,8 @@ model User {
   passwordHash String?  @map("password_hash") @db.VarChar(255) // null for Google/Facebook sign-ups
   role         UserRole @default(customer)
   avatarUrl    String?  @map("avatar_url") @db.VarChar(500)
+  // Bumped on password reset / account deletion: every sign-in made before that stops working.
+  sessionVersion Int     @default(0) @map("session_version")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -65,6 +73,7 @@ model User {
   reviews   Review[]
   orders    Order[]
   cartItems CartItem[]
+  passwordResets PasswordResetToken[]
 
   @@map("users")
 }
@@ -87,6 +96,7 @@ model Seller {
 
   products   Product[]
   orderItems OrderItem[]
+  payouts    Payout[]
 
   @@map("sellers")
 }
@@ -213,6 +223,9 @@ model Order {
   paymentMethod   PaymentMethod @map("payment_method")
   paymentStatus   PaymentStatus @default(pending) @map("payment_status")
   shippingAddress Json          @map("shipping_address")
+  // bKash / Nagad: the number the customer paid from and the transaction id, so staff can match the payment
+  paymentSender    String?       @map("payment_sender") @db.VarChar(20)
+  paymentReference String?       @map("payment_reference") @db.VarChar(40)
   status          OrderStatus   @default(pending)
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
@@ -220,6 +233,7 @@ model Order {
   items OrderItem[]
 
   @@index([userId, createdAt])
+  @@index([paymentReference])
   @@map("orders")
 }
 
@@ -238,9 +252,12 @@ model OrderItem {
   totalPrice Decimal         @map("total_price") @db.Decimal(10, 2)
   // Seller commission % frozen at order time, so later rate changes never rewrite history
   commissionRate Decimal     @default(0) @map("commission_rate") @db.Decimal(5, 2)
+  payout     Payout?         @relation(fields: [payoutId], references: [id])
+  payoutId   Int?            @map("payout_id")
 
   @@index([orderId])
   @@index([sellerId])
+  @@index([payoutId])
   @@map("order_items")
 }
 
@@ -289,4 +306,48 @@ model PromoCode {
   isActive       Boolean      @default(true) @map("is_active")
 
   @@map("promo_codes")
+}
+
+model Payout {
+  id        Int          @id @default(autoincrement())
+  seller    Seller       @relation(fields: [sellerId], references: [id])
+  sellerId  Int          @map("seller_id")
+  amount    Decimal      @db.Decimal(12, 2)
+  status    PayoutStatus @default(unpaid)
+  method    String?      @db.VarChar(30) // bKash | Nagad | Bank transfer
+  reference String?      @db.VarChar(191) // transaction id the admin enters once the money is sent: the audit trail
+  createdAt DateTime     @default(now()) @map("created_at")
+  paidAt    DateTime?    @map("paid_at")
+  items     OrderItem[]
+
+  @@index([sellerId])
+  @@map("payouts")
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash") @db.Char(64) // only the SHA-256 of the emailed token is stored
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model ContactMessage {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(80)
+  email     String    @db.VarChar(191)
+  phone     String?   @db.VarChar(20)
+  message   String    @db.Text
+  createdAt DateTime  @default(now()) @map("created_at")
+  handledAt DateTime? @map("handled_at")
+
+  @@index([handledAt, createdAt])
+  @@index([email])
+  @@map("contact_messages")
 }

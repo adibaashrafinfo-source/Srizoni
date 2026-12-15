@@ -9,7 +9,7 @@
  *  - The two URLs must point at different databases; the script refuses to run otherwise.
  *  - The target must be empty. --reset empties the v2 data tables first (refused when NODE_ENV=production
  *    unless CONFIRM_RESET=yes). Everything is written in one transaction: either all of it lands or none.
- *  - Data v2 has no table for (payouts, courier bookings, contact messages, saved addresses, site content, …)
+ *  - Data v2 has no table for (courier bookings, saved addresses, site content, …)
  *    is written to --export-dir as JSON so nothing is lost silently, and listed in the report.
  *  - Passwords are bcrypt hashes in both systems and are copied as-is: customers keep their passwords.
  */
@@ -61,10 +61,10 @@ async function main() {
     q("SELECT * FROM ProductVariant ORDER BY productId, sortOrder"), q("SELECT * FROM `Order` ORDER BY createdAt, id"), q("SELECT * FROM OrderItem ORDER BY id"),
     q("SELECT * FROM Review ORDER BY createdAt, id"), q("SELECT * FROM Coupon ORDER BY createdAt, id"),
   ]);
+  const payouts = await q("SELECT * FROM Payout ORDER BY createdAt, id");
+  const contactMessages = await q("SELECT * FROM ContactMessage ORDER BY createdAt, id");
   const unported = {
-    payouts: await q("SELECT * FROM Payout"),
     courierBookings: await q("SELECT * FROM CourierBooking"),
-    contactMessages: await q("SELECT * FROM ContactMessage"),
     addresses: await q("SELECT * FROM Address"),
     siteSettings: await q("SELECT * FROM SiteSetting"),
     siteLinks: await q("SELECT * FROM SiteLink"),
@@ -102,7 +102,7 @@ async function main() {
     let role = ROLE[u.role] ?? "customer";
     // v2 rule: the seller role exists only for an approved shop.
     if (role === "seller" && !approvedVendorUsers.has(u.id)) role = "customer";
-    return { id: userId.get(u.id)!, name: clip(u.name, 100) || u.email, email: String(u.email).toLowerCase(), phone: u.phone ? clip(u.phone, 20) : null, passwordHash: u.passwordHash, role: role as any, createdAt: u.createdAt };
+    return { id: userId.get(u.id)!, name: clip(u.name, 100) || u.email, email: String(u.email).toLowerCase(), phone: u.phone ? clip(u.phone, 20) : null, passwordHash: u.passwordHash, role: role as any, sessionVersion: Number(u.sessionVersion ?? 0), createdAt: u.createdAt };
   });
   const emails = new Set<string>();
   for (const u of userRows) { if (emails.has(u.email)) throw new Error(`Duplicate email after lower-casing: ${u.email}`); emails.add(u.email); }
@@ -152,11 +152,15 @@ async function main() {
   const orderRows = orders.map((o) => ({
     id: orderId.get(o.id)!, orderNumber: orderNo.get(o.id)!, userId: userId.get(o.customerId)!, subtotal: num(o.subtotal), shippingFee: num(o.deliveryFee), taxAmount: 0, discountAmount: num(o.discount), totalAmount: num(o.total),
     paymentMethod: PAY_METHOD[o.paymentMethod] as any, paymentStatus: PAY_STATUS[o.paymentStatus] as any, status: ORDER_STATUS[o.status] as any, createdAt: o.createdAt,
-    // v2 has no payment reference/sender/coupon columns: they ride along inside the address JSON so staff can still verify old payments.
+    // The wallet transaction id / sender now have their own columns; the coupon code and v1 id ride along in the address JSON.
+    paymentReference: o.paymentReference ? clip(String(o.paymentReference).toUpperCase(), 40) : null, paymentSender: o.paymentSender ? clip(o.paymentSender, 20) : null,
     shippingAddress: { fullName: o.shippingName, phone: o.shippingPhone, division: "—", district: "—", address: o.shippingAddress, legacy: { paymentReference: o.paymentReference ?? null, paymentSender: o.paymentSender ?? null, couponCode: o.couponCode ?? null, v1OrderId: o.id } },
   }));
+  const payoutId = new Map<string, number>(payouts.map((p, n) => [p.id, n + 1]));
+  const payoutRows = payouts.map((p) => ({ id: payoutId.get(p.id)!, sellerId: vendorId.get(p.vendorId)!, amount: num(p.amount), status: (p.status === "PAID" ? "paid" : p.status === "PROCESSING" ? "processing" : "unpaid") as any, method: p.method ? clip(p.method, 30) : null, reference: p.reference ? clip(p.reference, 191) : null, createdAt: p.createdAt, paidAt: p.paidAt }));
+  const messageRows = contactMessages.map((m, n) => ({ id: n + 1, name: clip(m.name, 80), email: clip(m.email, 191), phone: m.phone ? clip(m.phone, 20) : null, message: m.message, createdAt: m.createdAt, handledAt: m.handledAt }));
   const itemRows = items.map((it, n) => ({
-    id: n + 1, orderId: orderId.get(it.orderId)!, productId: productId.get(it.productId)!, sellerId: vendorId.get(it.vendorId)!, variantId: it.variantId ? variantId.get(it.variantId) ?? null : null,
+    id: n + 1, payoutId: it.payoutId ? payoutId.get(it.payoutId) ?? null : null, orderId: orderId.get(it.orderId)!, productId: productId.get(it.productId)!, sellerId: vendorId.get(it.vendorId)!, variantId: it.variantId ? variantId.get(it.variantId) ?? null : null,
     quantity: it.quantity, unitPrice: num(it.unitPrice), totalPrice: num(it.lineTotal), commissionRate: num(it.commissionPct),
   }));
   const reviewRows = liveReviews.map((r, n) => ({ id: n + 1, productId: productId.get(r.productId)!, userId: userId.get(r.customerId)!, rating: r.rating, comment: r.comment, helpfulCount: 0, createdAt: r.createdAt }));
@@ -171,13 +175,18 @@ async function main() {
   const report = [
     ["users", users.length, userRows.length], ["vendors → sellers", vendors.length, sellerRows.length], ["categories", cats.length, categoryRows.length], ["products", products.length, productRows.length],
     ["product images", images.length, imageRows.length], ["variants", variants.length, variantRows.length], ["orders", orders.length, orderRows.length], ["order items", items.length, itemRows.length],
-    ["reviews", reviews.length, reviewRows.length], ["coupons → promo codes", coupons.length, promoRows.length],
+    ["reviews", reviews.length, reviewRows.length], ["coupons → promo codes", coupons.length, promoRows.length], ["payouts", payouts.length, payoutRows.length], ["contact messages", contactMessages.length, messageRows.length],
   ];
   console.table(report.map(([name, from, to]) => ({ table: name, v1: from, v2: to })));
   console.log(`Money check — order totals v1 ${sum(orders, "total")} / v2 ${sum(orderRows, "totalAmount")};  item totals v1 ${sum(items, "lineTotal")} / v2 ${sum(itemRows, "totalPrice")}`);
   console.log("Not migrated (exported as JSON if --export-dir is given): " + Object.entries(unported).map(([k, v]) => `${k}=${v.length}`).join(", ") + ", carts (anonymous cookie carts), password-reset tokens");
-  const unpaid = unported.payouts.filter((p) => p.status !== "PAID").length;
-  if (unpaid) warn(`${unpaid} payout(s) are not PAID yet: v2 has no payout feature, so settle them from v1 data (export) before cut-over.`);
+  const unpaid = payouts.filter((p) => p.status !== "PAID").length;
+  if (unpaid) warn(`${unpaid} payout(s) are not PAID yet; they were imported as unpaid/processing. Settle or finish them in v1 before cut-over so nothing is paid twice.`);
+  const badRef = orders.filter((o) => o.paymentReference && !/^[A-Za-z0-9]{6,40}$/.test(String(o.paymentReference))).length;
+  if (badRef) warn(`${badRef} order(s) have a v1 payment reference that does not look like a bKash/Nagad TrxID (imported as typed, upper-cased).`);
+  const dupRef = new Set<string>(); let dups = 0;
+  for (const o of orders) { if (!o.paymentReference || o.status === "CANCELLED") continue; const k = String(o.paymentReference).toUpperCase(); if (dupRef.has(k)) dups++; dupRef.add(k); }
+  if (dups) warn(`${dups} non-cancelled order(s) share a payment reference with another order (v1 allowed it); check them by hand.`);
   const openBookings = unported.courierBookings.filter((c) => ["pending", "booked"].includes(c.status)).length;
   if (openBookings) warn(`${openBookings} courier booking(s) are still open; v2 has no courier feature.`);
   if (warnings.length) console.log("\nWarnings:\n" + warnings.map((w) => " - " + w).join("\n"));
@@ -196,9 +205,9 @@ async function main() {
   // ---------- write v2 ----------
   if (RESET) {
     if (process.env.NODE_ENV === "production" && process.env.CONFIRM_RESET !== "yes") throw new Error("--reset in production needs CONFIRM_RESET=yes");
-    await prisma.$transaction([prisma.review.deleteMany(), prisma.orderItem.deleteMany(), prisma.order.deleteMany(), prisma.cartItem.deleteMany(), prisma.flashDeal.deleteMany(), prisma.promoCode.deleteMany(), prisma.productSpec.deleteMany(), prisma.productVariant.deleteMany(), prisma.productImage.deleteMany(), prisma.product.deleteMany(), prisma.category.deleteMany(), prisma.seller.deleteMany(), prisma.user.deleteMany()]);
+    await prisma.$transaction([prisma.contactMessage.deleteMany(), prisma.passwordResetToken.deleteMany(), prisma.review.deleteMany(), prisma.orderItem.deleteMany(), prisma.payout.deleteMany(), prisma.order.deleteMany(), prisma.cartItem.deleteMany(), prisma.flashDeal.deleteMany(), prisma.promoCode.deleteMany(), prisma.productSpec.deleteMany(), prisma.productVariant.deleteMany(), prisma.productImage.deleteMany(), prisma.product.deleteMany(), prisma.category.deleteMany(), prisma.seller.deleteMany(), prisma.user.deleteMany()]);
   }
-  const existing = (await prisma.user.count()) + (await prisma.product.count()) + (await prisma.order.count());
+  const existing = (await prisma.user.count()) + (await prisma.product.count()) + (await prisma.order.count()) + (await prisma.payout.count());
   if (existing > 0) throw new Error("The v2 database is not empty. Use a fresh database, or --reset on a rehearsal copy.");
 
   await prisma.$transaction(
@@ -212,17 +221,19 @@ async function main() {
       await tx.productVariant.createMany({ data: variantRows });
       await tx.productSpec.createMany({ data: specRows });
       await tx.order.createMany({ data: orderRows });
+      await tx.payout.createMany({ data: payoutRows });
       await tx.orderItem.createMany({ data: itemRows });
       await tx.review.createMany({ data: reviewRows });
       await tx.promoCode.createMany({ data: promoRows });
+      await tx.contactMessage.createMany({ data: messageRows });
     },
     { timeout: 10 * 60 * 1000, maxWait: 30 * 1000 },
   );
 
   // ---------- verify what actually landed ----------
-  const got = { users: await prisma.user.count(), sellers: await prisma.seller.count(), products: await prisma.product.count(), orders: await prisma.order.count(), items: await prisma.orderItem.count(), reviews: await prisma.review.count(), promos: await prisma.promoCode.count() };
+  const got = { users: await prisma.user.count(), sellers: await prisma.seller.count(), products: await prisma.product.count(), orders: await prisma.order.count(), items: await prisma.orderItem.count(), reviews: await prisma.review.count(), promos: await prisma.promoCode.count(), payouts: await prisma.payout.count(), messages: await prisma.contactMessage.count() };
   const agg = await prisma.order.aggregate({ _sum: { totalAmount: true } });
-  const ok = got.users === userRows.length && got.sellers === sellerRows.length && got.products === productRows.length && got.orders === orderRows.length && got.items === itemRows.length && got.reviews === reviewRows.length && got.promos === promoRows.length && Math.round(Number(agg._sum.totalAmount ?? 0) * 100) / 100 === sum(orders, "total");
+  const ok = got.users === userRows.length && got.sellers === sellerRows.length && got.products === productRows.length && got.orders === orderRows.length && got.items === itemRows.length && got.reviews === reviewRows.length && got.promos === promoRows.length && got.payouts === payoutRows.length && got.messages === messageRows.length && Math.round(Number(agg._sum.totalAmount ?? 0) * 100) / 100 === sum(orders, "total");
   console.log("\nWritten to v2:", got, "order total sum:", Number(agg._sum.totalAmount ?? 0));
   console.log(ok ? "VERIFIED: counts and money totals match v1." : "MISMATCH after write — do NOT cut over.");
   await prisma.$disconnect();

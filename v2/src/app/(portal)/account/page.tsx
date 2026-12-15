@@ -25,6 +25,7 @@ export default async function AccountPage() {
           ) : <Link href="/sell" className="mt-1 inline-block text-[14px] font-semibold">Open your shop</Link>}
         </div>
       </section>
+      <p className="text-center text-[13px] text-srizoni-muted"><Link href="/privacy" className="font-semibold">Privacy policy</Link> · <Link href="/account/delete" className="font-semibold text-srizoni-pink">Delete my account</Link></p>
     </div>
   );
 }

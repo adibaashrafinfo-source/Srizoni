@@ -5,6 +5,8 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { passwordRule } from "@/lib/validation";
+import { limit } from "@/lib/rate-limit";
 import { slugify } from "@/lib/slug";
 
 const bodySchema = z.object({
@@ -16,10 +18,12 @@ const bodySchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   email: z.string().trim().toLowerCase().email().max(255).optional(),
   phone: z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladesh mobile number").optional(),
-  password: z.string().min(8).max(100).optional(),
+  password: passwordRule.optional(),
 });
 
 export async function POST(req: Request) {
+  const limited = limit(req, "vendorApply");
+  if (limited) return limited;
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
   const b = parsed.data;

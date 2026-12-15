@@ -6,12 +6,17 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { applyPromo, shippingFor } from "@/lib/pricing";
+import { isWallet, referenceRule, senderRule } from "@/lib/payment";
+import { limit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   items: z.array(z.object({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(99), variantIds: z.array(z.number().int().positive()).max(5).optional() })).min(1).max(50),
   paymentMethod: z.enum(["bkash", "nagad", "card", "cod"]),
   promoCode: z.string().trim().max(50).optional(),
   expectedSubtotal: z.number().min(0).max(100_000_000).optional(),
+  // Required for bKash / Nagad (checked below), ignored for cash on delivery
+  paymentSender: senderRule.optional(),
+  paymentReference: referenceRule.optional(),
   address: z.object({
     fullName: z.string().trim().min(2).max(100),
     phone: z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladesh mobile number"),
@@ -35,9 +40,18 @@ class PriceChanged extends Error {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to place your order" }, { status: 401 });
+  const limited = limit(req, "checkout", String(session.user.id));
+  if (limited) return limited;
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid order" }, { status: 400 });
   const { items, paymentMethod, promoCode, address, expectedSubtotal } = parsed.data;
+  const wallet = isWallet(paymentMethod);
+  if (wallet && (!parsed.data.paymentReference || !parsed.data.paymentSender)) return NextResponse.json({ error: "Enter the number you paid from and the transaction ID." }, { status: 400 });
+  const paymentSender = wallet ? parsed.data.paymentSender : undefined;
+  const paymentReference = wallet ? parsed.data.paymentReference : undefined;
+  if (paymentReference && (await db.order.findFirst({ where: { paymentReference, status: { not: "cancelled" } }, select: { id: true } }))) {
+    return NextResponse.json({ error: "That transaction ID is already used on another order. Check the ID in your payment message." }, { status: 409 });
+  }
   const userId = session.user.id;
 
   try {
@@ -96,6 +110,8 @@ export async function POST(req: Request) {
           discountAmount: discount,
           totalAmount: total,
           paymentMethod,
+          paymentSender: paymentSender ?? null,
+          paymentReference: paymentReference ?? null,
           paymentStatus: "pending", // bKash/Nagad are verified manually by an admin; COD is paid on delivery
           shippingAddress: address,
           items: {

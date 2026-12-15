@@ -5,6 +5,7 @@ import FacebookProvider from "next-auth/providers/facebook";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { RULES, clientIp, consume, reset } from "@/lib/rate-limit";
 
 const credentialsSchema = z.object({ identifier: z.string().min(3).max(190), password: z.string().min(1).max(200) });
 
@@ -13,14 +14,20 @@ const providers: NextAuthOptions["providers"] = [
   CredentialsProvider({
     name: "Email or phone",
     credentials: { identifier: { label: "Email or phone", type: "text" }, password: { label: "Password", type: "password" } },
-    async authorize(raw) {
+    async authorize(raw, req) {
       const parsed = credentialsSchema.safeParse(raw);
       if (!parsed.success) return null;
       const id = parsed.data.identifier.trim().toLowerCase();
+      // Password-guessing limits: one address vs one account, one address vs many accounts, many addresses vs one account.
+      // Every attempt counts up front (parallel guesses cannot slip through); a good login gives its attempt back.
+      const ip = clientIp((req?.headers ?? {}) as Record<string, string | string[] | undefined>);
+      const gates = [consume("loginPair", `${ip}|${id}`, RULES.loginPair), consume("loginIp", ip, RULES.loginIp), consume("loginEmail", id, RULES.loginEmail)];
+      if (gates.some((g) => !g.ok)) return null;
       const user = await db.user.findFirst({ where: { OR: [{ email: id }, { phone: parsed.data.identifier.trim() }] } });
       if (!user || !user.passwordHash) return null;
       const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
       if (!ok) return null;
+      reset("loginPair", `${ip}|${id}`);
       return { id: String(user.id), name: user.name, email: user.email, role: user.role };
     },
   }),
@@ -61,17 +68,29 @@ export const authOptions: NextAuthOptions = {
       const email = user?.email?.toLowerCase();
       if (email) {
         const row = await db.user.findUnique({ where: { email } });
-        if (row) token.uid = row.id;
+        if (row) {
+          token.uid = row.id;
+          token.sv = row.sessionVersion;
+        }
       }
       // Re-read the role on every token refresh so an approval/demotion takes effect without signing out and in again.
       if (token.uid) {
-        const row = await db.user.findUnique({ where: { id: token.uid }, select: { role: true } });
-        if (row) token.role = row.role;
-        else delete token.uid;
+        const row = await db.user.findUnique({ where: { id: token.uid }, select: { role: true, sessionVersion: true } });
+        // A password reset or account deletion bumps sessionVersion: older sign-ins stop working at once.
+        if (row && row.sessionVersion === token.sv) token.role = row.role;
+        else {
+          delete token.uid;
+          delete token.role;
+        }
       }
       return token;
     },
     async session({ session, token }) {
+      // A token that lost its id (password reset / account deletion elsewhere) is no longer a sign-in at all.
+      if (!token.uid) {
+        delete (session as { user?: unknown }).user;
+        return session;
+      }
       if (session.user) {
         session.user.id = token.uid as number | undefined;
         session.user.role = token.role as string | undefined;

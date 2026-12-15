@@ -27,11 +27,16 @@ function CheckoutInner() {
   const [busy, setBusy] = useState(false);
   const [discount, setDiscount] = useState(0);
   const [method, setMethod] = useState<(typeof METHODS)[number]["id"]>("cod");
+  const [pay, setPay] = useState({ sender: "", reference: "" });
+  const [numbers, setNumbers] = useState<{ bkash: string | null; nagad: string | null }>({ bkash: null, nagad: null });
   const [form, setForm] = useState({ fullName: "", phone: "", division: "Dhaka", district: "", address: "" });
   const promoCode = params.get("promo") ?? undefined;
   const subtotal = cartSubtotal(lines);
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    fetch("/api/payment-info").then((r) => (r.ok ? r.json() : null)).then((d) => d && setNumbers(d)).catch(() => {});
+  }, []);
   useEffect(() => {
     if (session?.user?.name && !form.fullName) setForm((f) => ({ ...f, fullName: session.user.name ?? "" }));
   }, [session, form.fullName]);
@@ -51,7 +56,7 @@ function CheckoutInner() {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: discount > 0 ? promoCode : undefined, expectedSubtotal: subtotal, address: form }),
+      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: discount > 0 ? promoCode : undefined, expectedSubtotal: subtotal, address: form, ...(method !== "cod" ? { paymentSender: pay.sender, paymentReference: pay.reference } : {}) }),
     });
     setBusy(false);
     const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string; code?: string; lines?: { productId: number; variantIds?: number[]; unit: number }[] };
@@ -74,7 +79,9 @@ function CheckoutInner() {
   }
 
   const field = "w-full rounded-lg border border-[#ddd] bg-white px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy";
-  const valid = form.fullName.trim().length >= 2 && /^(?:\+?88)?01[3-9]\d{8}$/.test(form.phone.trim()) && form.district.trim().length >= 2 && form.address.trim().length >= 5;
+  const wallet = method !== "cod";
+  const walletValid = !wallet || (/^(\+?88)?01[3-9]\d{8}$/.test(pay.sender.trim()) && /^[A-Za-z0-9]{6,40}$/.test(pay.reference.trim()));
+  const valid = walletValid && form.fullName.trim().length >= 2 && /^(?:\+?88)?01[3-9]\d{8}$/.test(form.phone.trim()) && form.district.trim().length >= 2 && form.address.trim().length >= 5;
 
   return (
     <div>
@@ -99,6 +106,18 @@ function CheckoutInner() {
                 <span><span className="block text-sm font-bold">{m.label}</span><span className="text-[12px] text-srizoni-muted">{m.hint}</span></span>
               </label>
             ))}
+            {wallet ? (
+              <div className="mt-2 space-y-3 rounded-lg bg-srizoni-bg p-4">
+                <p className="text-[13px] leading-6">
+                  1. Send <b>{formatPrice(subtotal - discount + (subtotal >= 1500 || subtotal === 0 ? 0 : 60))}</b> by {method === "bkash" ? "bKash" : "Nagad"} (Send Money){numbers[method as "bkash" | "nagad"] ? <> to <b>{numbers[method as "bkash" | "nagad"]}</b></> : null}.<br />
+                  2. Enter the number you paid from and the transaction ID from the payment message. We check it before confirming your order.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Number you paid from</span><input className={field} value={pay.sender} onChange={(e) => setPay({ ...pay, sender: e.target.value })} inputMode="tel" placeholder="01XXXXXXXXX" /></label>
+                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Transaction ID (TrxID)</span><input className={`${field} uppercase`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} placeholder="e.g. 9H7A5K2L1M" maxLength={40} /></label>
+                </div>
+              </div>
+            ) : null}
           </section>
           <section className="rounded-xl border border-[#eee] bg-white p-5">
             <h2 className="mb-2 font-bold">Items ({lines.length})</h2>

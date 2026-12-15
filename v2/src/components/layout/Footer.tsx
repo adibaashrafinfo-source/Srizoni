@@ -5,7 +5,7 @@ import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]] },
   { title: "Customer service", links: [["Return & refund policy", "/returns"], ["Shipping info", "/shipping"], ["Price adjustment", "/price-adjustment"], ["Report a problem", "/support"]] },
-  { title: "Help", links: [["Support center", "/support"], ["Track your order", "/account/orders"], ["Payment methods", "/payments"], ["Contact us", "/support"]] },
+  { title: "Help", links: [["Support center", "/support"], ["Track your order", "/account/orders"], ["Payment methods", "/payments"], ["Contact us", "/contact"]] },
 ];
 
 const PAY = ["VISA", "bKash", "Nagad", "COD"];

@@ -10,13 +10,13 @@ v2 ekhon notun storefront + product/cart/checkout + seller/admin basic. Live-e v
 
 | Feature | v1 (live) | v2 (branch) | Cutover-er agei lagbe? |
 |---|---|---|---|
-| bKash/Nagad **sender number + TrxID** checkout-e newa, admin verify | ✅ | ❌ (admin shudhu "Mark paid" dey) | **Hya — BLOCKER** (manual payment verify korte TrxID lage) |
-| Vendor payout batch + reference number | ✅ | ❌ | **Hya — BLOCKER** (32 unpaid payout live-er mto; commission audit trail) |
+| bKash/Nagad **sender number + TrxID** checkout-e newa, admin verify | ✅ | ✅ (V2-3: checkout-e sender + TrxID, duplicate refuse, customer ekbar fix korte pare, admin orders-e dekhay) | Done |
+| Vendor payout batch + reference number | ✅ | ✅ (V2-3: admin batch + mark paid with method + reference, seller payouts page, migrate-e import) | Done |
 | Courier booking (Steadfast/Pathao) | ✅ | ❌ | Jodi courier use koren: Hya |
-| Forgot / reset password (email) | ✅ | ❌ ("contact support" page) | **Hya** (customer lock-out hobe) |
-| Contact form + admin inbox | ✅ | ❌ | Hya (support channel) |
+| Forgot / reset password (email) | ✅ | ✅ (V2-3: email link, 60 min, ekbar, purono login bondho; SMTP lagbe — SMTP_* env) | Done (real SMTP-te owner-ke test korte hobe) |
+| Contact form + admin inbox | ✅ | ✅ (V2-3: /contact + admin Messages inbox, honeypot, rate limit) | Done |
 | Saved addresses | ✅ | ❌ | Na (pore) |
-| Account deletion / privacy pages (Play Store lagbe) | ✅ | ❌ (placeholder text) | **Hya jodi Android app/Play Store e thake** |
+| Account deletion / privacy pages (Play Store lagbe) | ✅ | ✅ (V2-3: /account/delete, /delete-account, real /privacy + /terms draft) | Done (legal review owner/lawyer-er) |
 | Admin-editable site content (hero slides, links, footer text, settings) | ✅ | ❌ (code-e fixed) | Na (pore) |
 | Review edit / admin hide | ✅ | ❌ | Na |
 | Per-product shipping fee, delivery days, return days, warranty | ✅ | ❌ (flat: ৳1,500-er upore free, nahole ৳60; baki info spec row hishebe jay) | Na |
@@ -24,7 +24,7 @@ v2 ekhon notun storefront + product/cart/checkout + seller/admin basic. Live-e v
 | Android app (v1 API-r upor) | ✅ | ❌ (v2 API alada) | **Hya jodi app live thake** — app v1 endpoints-e chole, v2 e switch korle bhenge jabe |
 | Rejected vendor state | ✅ | suspended hishebe jay | — |
 
-**Recommendation:** cutover-er agey minimum 5-ta port koro: (1) bKash/Nagad TrxID, (2) payouts, (3) password reset, (4) contact form, (5) account deletion/privacy. Courier + Android decision owner-er. Eta pore-er phase-gulo (V2-3, V2-4).
+**Status (V2-3 done):** niche-r 5-ta blocker port hoye geche. Courier + Android ekhono baki. Original recommendation chilo: (1) bKash/Nagad TrxID, (2) payouts, (3) password reset, (4) contact form, (5) account deletion/privacy. Courier + Android decision owner-er. Eta pore-er phase-gulo (V2-3, V2-4).
 
 Jodi shob feature na-o laage, **alternative**: v1 live-e thak, v2-r shudhu UI/design v1-e port kora (ki ki design change chai bolun). Cutover-er cheye kom risk.
 
@@ -51,7 +51,7 @@ Migration ja kore:
 - users (bcrypt hash as-is → customer-ra **same password** diye login korbe), vendors→sellers (rate explicit, non-approved vendor-er role `customer`), categories (+ "Uncategorized" jodi lage), products/images/variants/specs, orders + items (**commission snapshot, unit price, total** hubohu), reviews (hidden bad), coupons→promo codes.
 - Product-er v1-only fact (condition, warranty, returns, delivery days) → **Specifications row** hishebe thake.
 - Order-er paymentReference/paymentSender/couponCode → order-er address JSON-er `legacy` field-e (delete hoy na).
-- Ja migrate hoy na (payouts, courier, contact messages, saved addresses, site settings/links/hero) → `--export-dir` e **JSON export** hoy, report-e list + warning.
+- Ja migrate hoy na (courier, saved addresses, site settings/links/hero; payouts, contact messages, TrxID ekhon migrate hoy) → `--export-dir` e **JSON export** hoy, report-e list + warning.
 - Order number notun format: `SRZ-YYMMDD-0001…`; v1 order id `legacy.v1OrderId` + `id-map-orders.json` e.
 
 ---
@@ -81,7 +81,7 @@ V2-3: bKash/Nagad TrxID + payouts + password reset (SMTP lagbe) + contact + acco
 2. **Freeze v1**: Webuzo-te v1 app **Stop** (ba maintenance page). Eta shesh order-er por final snapshot nishchit kore.
 3. **Final migration** (notun/empty v2 DB-te, ba rehearsal DB e `--reset`). `CONFIRM_RESET=yes` lagbe jodi production env-e.
 4. "VERIFIED" na ashle **abort** → v1 Start, kichhu hoy ni.
-5. Unpaid v1 payout-gulo `payouts.json` export theke settle kore nao (ba v2 payout feature-e import).
+5. Unpaid v1 payout-gulo v2-te import hoy (`unpaid`/`processing`) — cutover-er agey v1-e settle kore nao jeno double payment na hoy.
 6. v2 app-er `NEXTAUTH_URL` live domain-e; domain `srizoni.com` v1 app theke **v2 app-e mapping** (Webuzo/cPanel domain/proxy setting). DNS change lagbe na jodi same server.
 7. v2 **Start**. Smoke test (niche checklist).
 8. Owner announce: "ready".

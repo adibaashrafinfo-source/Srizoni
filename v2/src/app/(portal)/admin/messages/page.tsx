@@ -1,0 +1,26 @@
+import { db } from "@/lib/db";
+import MessageActions from "@/components/portal/MessageActions";
+
+export const metadata = { title: "Messages" };
+export const dynamic = "force-dynamic";
+
+export default async function AdminMessages() {
+  const rows = await db.contactMessage.findMany({ orderBy: [{ handledAt: "asc" }, { id: "desc" }], take: 100 });
+  return (
+    <div>
+      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Messages</h1>
+      <div className="space-y-3">
+        {rows.map((m) => (
+          <article key={m.id} className={`rounded-2xl bg-white p-5 ${m.handledAt ? "opacity-70" : ""}`}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="text-[13px]"><b>{m.name}</b> · <a href={`mailto:${m.email}`}>{m.email}</a>{m.phone ? <> · {m.phone}</> : null}<div className="text-srizoni-muted">{m.createdAt.toLocaleString("en-GB")}</div></div>
+              <MessageActions id={m.id} handled={!!m.handledAt} />
+            </div>
+            <p className="mt-3 whitespace-pre-wrap text-[14px] leading-6">{m.message}</p>
+          </article>
+        ))}
+        {rows.length === 0 ? <p className="rounded-2xl bg-white p-10 text-center text-srizoni-muted">No messages yet.</p> : null}
+      </div>
+    </div>
+  );
+}

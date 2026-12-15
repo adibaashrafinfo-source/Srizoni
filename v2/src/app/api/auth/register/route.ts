@@ -2,15 +2,19 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { passwordRule } from "@/lib/validation";
+import { limit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().toLowerCase().email().max(255),
   phone: z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladesh mobile number").optional().or(z.literal("")),
-  password: z.string().min(8, "Password must be at least 8 characters").max(100),
+  password: passwordRule,
 });
 
 export async function POST(req: Request) {
+  const limited = limit(req, "register");
+  if (limited) return limited;
   const json = await req.json().catch(() => null);
   const parsed = bodySchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });

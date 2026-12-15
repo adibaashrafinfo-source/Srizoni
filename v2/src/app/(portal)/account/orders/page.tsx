@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
+import PaymentForm from "@/components/portal/PaymentForm";
 
 export const metadata = { title: "My orders" };
 
@@ -21,6 +22,8 @@ export default async function OrdersPage() {
                 <div><div className="font-bold">{o.orderNumber}</div><div className="text-[12px] text-srizoni-muted">{o.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {o.paymentMethod.toUpperCase()} · payment {o.paymentStatus}</div></div>
                 <span className={`rounded-full px-3 py-1 text-[12px] font-bold capitalize ${STATUS_TONE[o.status]}`}>{o.status}</span>
               </div>
+              {o.paymentReference ? <div className="mt-2 text-[12px] text-srizoni-muted">TrxID <b className="text-srizoni-ink">{o.paymentReference}</b> from {o.paymentSender}</div> : null}
+              {o.paymentMethod !== "cod" && o.status !== "cancelled" && (o.paymentStatus === "pending" || o.paymentStatus === "failed") ? <PaymentForm id={o.id} sender={o.paymentSender} reference={o.paymentReference} /> : null}
               <ul className="mt-3 space-y-1 text-[13px]">{o.items.map((i) => <li key={i.id} className="flex justify-between gap-3"><Link href={`/product/${i.product.slug}`} className="truncate">{i.product.title} × {i.quantity}</Link><span>{formatPrice(Number(i.totalPrice))}</span></li>)}</ul>
               <div className="mt-3 flex justify-between border-t border-[#eee] pt-3 text-[14px]"><span className="text-srizoni-muted">Total</span><b className="text-srizoni-orange">{formatPrice(Number(o.totalAmount))}</b></div>
             </li>
