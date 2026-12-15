@@ -22,7 +22,7 @@ function CheckoutInner() {
   const { data: session, status } = useSession();
   const openSignIn = useUi((s) => s.openSignIn);
   const show = useToast((s) => s.show);
-  const { lines, clear } = useCart();
+  const { lines, clear, reprice } = useCart();
   const [mounted, setMounted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [discount, setDiscount] = useState(0);
@@ -51,10 +51,11 @@ function CheckoutInner() {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: discount > 0 ? promoCode : undefined, address: form }),
+      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: discount > 0 ? promoCode : undefined, expectedSubtotal: subtotal, address: form }),
     });
     setBusy(false);
-    const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string };
+    const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string; code?: string; lines?: { productId: number; variantIds?: number[]; unit: number }[] };
+    if (data.code === "PRICE_CHANGED" && data.lines) reprice(data.lines);
     if (!res.ok || !data.orderNumber) return show(data.error ?? "Could not place the order", "error");
     clear();
     router.push(`/order-success?order=${encodeURIComponent(data.orderNumber)}&method=${method}`);

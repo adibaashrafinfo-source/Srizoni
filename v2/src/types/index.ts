@@ -53,4 +53,5 @@ export interface ProductDetail extends ProductCardData {
   category: { name: string; slug: string; parent?: { name: string; slug: string } | null };
   seller: { id: number; shopName: string; rating: number | null; totalSales: number };
   ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>;
+  deal: { dealPrice: number; endTime: string; remaining: number } | null;
 }

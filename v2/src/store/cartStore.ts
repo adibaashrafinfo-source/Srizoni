@@ -20,6 +20,7 @@ interface CartState {
   add: (line: Omit<CartLine, "key" | "quantity">, quantity?: number) => void;
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
+  reprice: (updates: { productId: number; variantIds?: number[]; unit: number }[]) => void;
   clear: () => void;
 }
 
@@ -39,6 +40,13 @@ export const useCart = create<CartState>()(
           return { lines: [...s.lines, { ...line, key, quantity: Math.min(quantity, 99) }] };
         }),
       setQuantity: (key, quantity) => set((s) => ({ lines: s.lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(quantity, 99)) } : l)) })),
+      reprice: (updates) =>
+        set((s) => ({
+          lines: s.lines.map((l) => {
+            const u = updates.find((x) => x.productId === l.productId && (x.variantIds ?? []).join(",") === (l.variantIds ?? []).join(","));
+            return u ? { ...l, price: u.unit } : l;
+          }),
+        })),
       remove: (key) => set((s) => ({ lines: s.lines.filter((l) => l.key !== key) })),
       clear: () => set({ lines: [] }),
     }),

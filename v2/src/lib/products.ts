@@ -121,6 +121,13 @@ export async function listDeals(take = 6): Promise<DealData[]> {
 
 export const productCardSelect = cardSelect;
 
+/** The deal currently live for a product (active, inside its window, stock left), or null. */
+export async function liveDealFor(productId: number) {
+  const now = new Date();
+  const deal = await db.flashDeal.findFirst({ where: { productId, isActive: true, startTime: { lte: now }, endTime: { gt: now } }, orderBy: { dealPrice: "asc" } });
+  return deal && deal.soldStock < deal.totalStock ? deal : null;
+}
+
 export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
   const p = await db.product.findFirst({
     where: { slug, isActive: true, seller: { status: "approved" } },
@@ -136,8 +143,10 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
   const grouped = await db.review.groupBy({ by: ["rating"], where: { productId: p.id }, _count: { _all: true } });
   const breakdown: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const g of grouped) if (g.rating >= 1 && g.rating <= 5) breakdown[g.rating as 1 | 2 | 3 | 4 | 5] = g._count._all;
-  const price = Number(p.price);
+  const liveDeal = await liveDealFor(p.id);
+  const regular = Number(p.price);
   const originalPrice = Number(p.originalPrice);
+  const price = liveDeal ? Number(liveDeal.dealPrice) : regular;
   return {
     id: p.id,
     title: p.title,
@@ -145,7 +154,8 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     image: p.images[0]?.imageUrl ?? "/images/products/placeholder.svg",
     price,
     originalPrice,
-    discount: p.discountPercent || discountPercent(price, originalPrice),
+    discount: liveDeal ? discountPercent(price, originalPrice) : p.discountPercent || discountPercent(price, originalPrice),
+    deal: liveDeal ? { dealPrice: price, endTime: liveDeal.endTime.toISOString(), remaining: liveDeal.totalStock - liveDeal.soldStock } : null,
     rating: Number(p.rating),
     reviewCount: p.reviewCount,
     badge: p.badge,

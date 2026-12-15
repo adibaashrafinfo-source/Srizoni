@@ -8,20 +8,37 @@ type Row = { a: string; b: string; c: string; d: string };
 export default function NewProductForm({ categories }: { categories: { id: number; label: string }[] }) {
   const router = useRouter();
   const show = useToast((s) => s.show);
-  const [f, setF] = useState({ title: "", categoryId: String(categories[0]?.id ?? ""), description: "", price: "", originalPrice: "", stockQuantity: "10", badge: "", images: "" });
+  const [f, setF] = useState({ title: "", categoryId: String(categories[0]?.id ?? ""), description: "", price: "", originalPrice: "", stockQuantity: "10", badge: "" });
   const [variants, setVariants] = useState<Row[]>([]);
   const [specs, setSpecs] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
+  const [images, setImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const field = "w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy";
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const upd = (list: Row[], setList: (r: Row[]) => void, i: number, k: keyof Row, v: string) => setList(list.map((r, idx) => (idx === i ? { ...r, [k]: v } : r)));
 
+  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/uploads", { method: "POST", body: fd });
+    setUploading(false);
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !data.url) return show(data.error ?? "Upload failed", "error");
+    setImages((p) => [...p, data.url as string]);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (images.length === 0) return show("Add at least one image", "error");
     setBusy(true);
     const body = {
       title: f.title, categoryId: Number(f.categoryId), description: f.description || undefined, price: Number(f.price), originalPrice: Number(f.originalPrice || f.price), stockQuantity: Number(f.stockQuantity), badge: f.badge || undefined,
-      imageUrls: f.images.split("\n").map((s) => s.trim()).filter(Boolean),
+      imageUrls: images,
       variants: variants.filter((v) => v.a && v.b).map((v) => ({ type: v.a, value: v.b, priceAdjustment: Number(v.c || 0), stockQuantity: Number(v.d || 0) })),
       specs: specs.filter((s) => s.a && s.b).map((s) => ({ key: s.a, value: s.b })),
     };
@@ -45,7 +62,24 @@ export default function NewProductForm({ categories }: { categories: { id: numbe
         <label><span className={lab}>Stock</span><input className={field} type="number" min="0" value={f.stockQuantity} onChange={set("stockQuantity")} required /></label>
       </div>
       <label className="block"><span className={lab}>Badge (optional, e.g. Hot, New)</span><input className={field} value={f.badge} onChange={set("badge")} maxLength={50} /></label>
-      <label className="block"><span className={lab}>Image links (one per line, https://…, up to 8)</span><textarea className={field} rows={3} value={f.images} onChange={set("images")} required /></label>
+      <div>
+        <span className={lab}>Images (first one is the cover, up to 8, JPEG/PNG/WebP, 2 MB each)</span>
+        <div className="flex flex-wrap gap-2">
+          {images.map((u) => (
+            <div key={u} className="relative h-20 w-20 overflow-hidden rounded-lg border border-[#ddd]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt="" className="h-full w-full object-cover" />
+              <button type="button" aria-label="Remove image" onClick={() => setImages(images.filter((x) => x !== u))} className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-[11px] text-white">×</button>
+            </div>
+          ))}
+          {images.length < 8 ? (
+            <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-[#ccc] text-center text-[11px] font-semibold text-srizoni-muted hover:border-srizoni-navy">
+              {uploading ? "…" : "+ Upload"}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={upload} />
+            </label>
+          ) : null}
+        </div>
+      </div>
       <label className="block"><span className={lab}>Description</span><textarea className={field} rows={4} value={f.description} onChange={set("description")} maxLength={5000} /></label>
 
       <fieldset className="space-y-2"><legend className={lab}>Variants (type, value, price change, stock)</legend>

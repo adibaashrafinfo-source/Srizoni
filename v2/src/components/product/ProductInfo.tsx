@@ -7,6 +7,7 @@ import RatingStars from "@/components/ui/RatingStars";
 import PriceDisplay from "@/components/ui/PriceDisplay";
 import VariantSelector from "@/components/product/VariantSelector";
 import QuantitySelector from "@/components/product/QuantitySelector";
+import CountdownTimer from "@/components/deals/CountdownTimer";
 import { formatSold } from "@/lib/utils";
 import { useCart } from "@/store/cartStore";
 import { useToast } from "@/store/toastStore";
@@ -56,6 +57,13 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
       </div>
       <div className="rounded-xl bg-srizoni-bg p-4">
         <PriceDisplay price={unit} originalPrice={unitOriginal} discount={product.discount} size="lg" />
+        {product.deal ? (
+          <div className="mt-2 flex items-center gap-2 text-[12px] font-semibold text-srizoni-orange">
+            <span>⚡ Lightning deal ends in</span>
+            <CountdownTimer endTime={product.deal.endTime} />
+            <span className="text-srizoni-muted">· {product.deal.remaining} left at this price</span>
+          </div>
+        ) : null}
       </div>
       {product.variants.length ? <VariantSelector variants={product.variants} selected={selected} onSelect={(t, id) => setSelected((s) => ({ ...s, [t]: id }))} /> : null}
       <div className="flex items-center gap-4">

@@ -11,6 +11,7 @@ const bodySchema = z.object({
   items: z.array(z.object({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(99), variantIds: z.array(z.number().int().positive()).max(5).optional() })).min(1).max(50),
   paymentMethod: z.enum(["bkash", "nagad", "card", "cod"]),
   promoCode: z.string().trim().max(50).optional(),
+  expectedSubtotal: z.number().min(0).max(100_000_000).optional(),
   address: z.object({
     fullName: z.string().trim().min(2).max(100),
     phone: z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladesh mobile number"),
@@ -25,13 +26,18 @@ function orderNumber() {
 }
 
 class CheckoutError extends Error {}
+class PriceChanged extends Error {
+  constructor(public lines: { productId: number; variantIds: number[]; unit: number }[]) {
+    super("Prices changed");
+  }
+}
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to place your order" }, { status: 401 });
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid order" }, { status: 400 });
-  const { items, paymentMethod, promoCode, address } = parsed.data;
+  const { items, paymentMethod, promoCode, address, expectedSubtotal } = parsed.data;
   const userId = session.user.id;
 
   try {
@@ -41,6 +47,10 @@ export async function POST(req: Request) {
         include: { variants: true, seller: { select: { commissionRate: true } } },
       });
       const byId = new Map(products.map((p) => [p.id, p]));
+      const now = new Date();
+      const deals = await tx.flashDeal.findMany({ where: { productId: { in: products.map((p) => p.id) }, isActive: true, startTime: { lte: now }, endTime: { gt: now } }, orderBy: { dealPrice: "asc" } });
+      const dealByProduct = new Map<number, (typeof deals)[number]>();
+      for (const d of deals) if (!dealByProduct.has(d.productId) && d.soldStock < d.totalStock) dealByProduct.set(d.productId, d);
 
       // Prices always come from the database — the cart in the browser is only a request.
       const lines = items.map((i) => {
@@ -53,11 +63,18 @@ export async function POST(req: Request) {
         });
         const stock = chosen.length ? Math.min(p.stockQuantity, ...chosen.map((v) => v.stockQuantity)) : p.stockQuantity;
         if (stock < i.quantity) throw new CheckoutError(`Only ${Math.max(stock, 0)} left of "${p.title}"`);
-        const unit = Number(p.price) + chosen.reduce((n, v) => n + Number(v.priceAdjustment), 0);
-        return { p, chosen, quantity: i.quantity, unit };
+        // A live flash deal replaces the base price, but only while it has enough units left.
+        const deal = dealByProduct.get(p.id);
+        if (deal && deal.totalStock - deal.soldStock < i.quantity) throw new CheckoutError(`Only ${deal.totalStock - deal.soldStock} left at the deal price for "${p.title}"`);
+        const base = deal ? Number(deal.dealPrice) : Number(p.price);
+        const unit = base + chosen.reduce((n, v) => n + Number(v.priceAdjustment), 0);
+        return { p, chosen, quantity: i.quantity, unit, deal };
       });
 
       const subtotal = Math.round(lines.reduce((n, l) => n + l.unit * l.quantity, 0) * 100) / 100;
+      if (expectedSubtotal !== undefined && Math.abs(expectedSubtotal - subtotal) > 0.01) {
+        throw new PriceChanged(lines.map((l) => ({ productId: l.p.id, variantIds: l.chosen.map((v) => v.id), unit: l.unit })));
+      }
       let discount = 0;
       let promoId: number | null = null;
       if (promoCode) {
@@ -99,6 +116,10 @@ export async function POST(req: Request) {
         // Conditional decrement: if another buyer took the stock meanwhile, 0 rows update and we roll back.
         const res = await tx.product.updateMany({ where: { id: l.p.id, stockQuantity: { gte: l.quantity } }, data: { stockQuantity: { decrement: l.quantity }, soldCount: { increment: l.quantity } } });
         if (res.count === 0) throw new CheckoutError(`"${l.p.title}" just sold out`);
+        if (l.deal) {
+          const d = await tx.flashDeal.updateMany({ where: { id: l.deal.id, soldStock: { lte: l.deal.totalStock - l.quantity } }, data: { soldStock: { increment: l.quantity } } });
+          if (d.count === 0) throw new CheckoutError(`The deal on "${l.p.title}" just sold out`);
+        }
         for (const v of l.chosen) {
           await tx.productVariant.updateMany({ where: { id: v.id, stockQuantity: { gte: l.quantity } }, data: { stockQuantity: { decrement: l.quantity } } });
         }
@@ -108,6 +129,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ orderNumber: order.orderNumber, total: Number(order.totalAmount) }, { status: 201 });
   } catch (e) {
+    if (e instanceof PriceChanged) return NextResponse.json({ error: "Some prices changed. Your cart was updated — please review the total.", code: "PRICE_CHANGED", lines: e.lines }, { status: 409 });
     if (e instanceof CheckoutError) return NextResponse.json({ error: e.message }, { status: 409 });
     console.error("order failed", e);
     return NextResponse.json({ error: "Could not place the order. Please try again." }, { status: 500 });
