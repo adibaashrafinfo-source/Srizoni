@@ -30,6 +30,13 @@ export const SITE_SETTING_KEYS = [
   "social.tiktok",
   "app.android",
   "app.ios",
+  "about.body",
+  "contact.intro",
+  "contact.email",
+  "contact.phone",
+  "contact.whatsapp",
+  "contact.address",
+  "contact.hours",
 ] as const;
 export type SiteSettingKey = (typeof SITE_SETTING_KEYS)[number];
 
@@ -49,7 +56,7 @@ export const CONTENT_SETTING_KEYS = SITE_SETTING_KEYS.filter(
 
 export const SITE_SETTING_META: Record<
   SiteSettingKey,
-  { label: string; kind: "text" | "long" | "url" | "link" | "money"; max: number; group: string }
+  { label: string; kind: "text" | "long" | "url" | "link" | "money" | "email" | "phone"; max: number; group: string }
 > = {
   "brand.tagline": { label: "Tagline (shown in footer)", kind: "text", max: 120, group: "Brand" },
   "home.flash.title": { label: "Flash deals heading (empty = hide the section)", kind: "text", max: 60, group: "Homepage" },
@@ -74,6 +81,13 @@ export const SITE_SETTING_META: Record<
   "social.tiktok": { label: "TikTok URL (empty = hidden)", kind: "url", max: 191, group: "Social" },
   "app.android": { label: "Android app link (empty = hidden)", kind: "url", max: 191, group: "App" },
   "app.ios": { label: "iOS app link (empty = hidden)", kind: "url", max: 191, group: "App" },
+  "about.body": { label: "About us page text (a blank line starts a new paragraph)", kind: "long", max: 4000, group: "About page" },
+  "contact.intro": { label: "Contact page intro (empty = hide)", kind: "long", max: 500, group: "Contact page" },
+  "contact.email": { label: "Support email (empty = hide)", kind: "email", max: 191, group: "Contact page" },
+  "contact.phone": { label: "Support phone number (empty = hide)", kind: "phone", max: 30, group: "Contact page" },
+  "contact.whatsapp": { label: "WhatsApp number (empty = hide)", kind: "phone", max: 30, group: "Contact page" },
+  "contact.address": { label: "Office address (empty = hide)", kind: "long", max: 300, group: "Contact page" },
+  "contact.hours": { label: "Support hours, for example Sat-Thu 10am-6pm (empty = hide)", kind: "text", max: 120, group: "Contact page" },
 };
 
 // ---------------------------------------------------------------------------
@@ -153,6 +167,16 @@ export const DEFAULT_SETTINGS: Record<SiteSettingKey, string> = {
   "social.tiktok": "",
   "app.android": "",
   "app.ios": "",
+  // Only says what the shop already tells shoppers elsewhere (footer trust row, checkout). The owner replaces it in /admin/content.
+  "about.body":
+    "Srizoni.com is an online marketplace where many independent stores sell in one place. You fill one cart with products from different stores and check out once.\n\nEvery store is reviewed and approved before it can sell. You can pay with bKash, Nagad or cash on delivery, and your order is delivered by tracked courier.\n\nWant to sell with us? Apply to open your store from the Become a seller link.",
+  // Contact details are left empty on purpose: the owner must enter the real ones.
+  "contact.intro": "",
+  "contact.email": "",
+  "contact.phone": "",
+  "contact.whatsapp": "",
+  "contact.address": "",
+  "contact.hours": "",
 };
 
 export const DEFAULT_LINKS: SiteLinkItem[] = [
@@ -198,6 +222,21 @@ const linkOrEmpty = z
     message: "Use a path starting with / (for example /about) or a full https:// link, or leave empty to hide it.",
   });
 
+const emailOrEmpty = z
+  .string()
+  .trim()
+  .max(191)
+  .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), { message: "Enter a valid email, or leave empty to hide it." });
+
+// Digits with optional + (country code), spaces and dashes: 01712345678, +880 1712-345678, 02-55012345.
+const phoneOrEmpty = z
+  .string()
+  .trim()
+  .max(30)
+  .refine((v) => v === "" || (/^\+?[\d\s-]+$/.test(v) && v.replace(/\D/g, "").length >= 6 && v.replace(/\D/g, "").length <= 15), {
+    message: "Enter a phone number like 01712345678, or leave empty to hide it.",
+  });
+
 // A Taka amount like 1500 or 1500.50, or empty.
 export const moneyOrEmpty = z
   .string()
@@ -215,7 +254,11 @@ const settingsShape = Object.fromEntries(
           ? linkOrEmpty
           : meta.kind === "money"
             ? moneyOrEmpty
-            : z.string().trim().max(meta.max);
+            : meta.kind === "email"
+              ? emailOrEmpty
+              : meta.kind === "phone"
+                ? phoneOrEmpty
+                : z.string().trim().max(meta.max);
     return [key, field];
   }),
 ) as unknown as Record<(typeof CONTENT_SETTING_KEYS)[number], z.ZodTypeAny>;

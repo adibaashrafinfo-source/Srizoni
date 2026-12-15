@@ -1,5 +1,6 @@
 import Link from "next/link";
 import StaticPage from "@/components/static/StaticPage";
+import ContactLine from "@/components/static/ContactLine";
 
 // TODO(legal): this describes what the code does today. The owner (or a lawyer) must review it,
 // add the support contact and any legal wording Bangladesh law requires before launch.
@@ -55,7 +56,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions about your data: see <Link href="/contact">Contact us</Link>.
+        Questions about your data: <ContactLine />.
       </p>
     </StaticPage>
   );

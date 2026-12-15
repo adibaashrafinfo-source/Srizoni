@@ -149,7 +149,7 @@ export default function SiteContentEditor({
         const detail =
           typeof data.error === "string"
             ? data.error
-            : "Some fields are invalid. Check the highlighted values and try again.";
+            : `Some fields are invalid${(data.error?.fieldErrors?.settings?.[0] as string | undefined) ? `: ${data.error.fieldErrors.settings[0]}` : ". Check the values and try again."}`;
         setMessage({ tone: "error", text: detail });
       } else {
         setMessage({ tone: "ok", text: "Saved. The storefront shows the new content now." });
@@ -322,7 +322,7 @@ export default function SiteContentEditor({
                   <textarea
                     id={id}
                     className="portal-form__input"
-                    rows={3}
+                    rows={meta.max > 600 ? 10 : 3}
                     maxLength={meta.max}
                     value={settings[key]}
                     onChange={(e) => setSetting(key, e.target.value)}
@@ -332,7 +332,7 @@ export default function SiteContentEditor({
                   <input
                     id={id}
                     className="portal-form__input"
-                    type={meta.kind === "url" ? "url" : "text"}
+                    type={meta.kind === "url" ? "url" : meta.kind === "email" ? "email" : meta.kind === "phone" ? "tel" : "text"}
                     maxLength={meta.max}
                     value={settings[key]}
                     onChange={(e) => setSetting(key, e.target.value)}

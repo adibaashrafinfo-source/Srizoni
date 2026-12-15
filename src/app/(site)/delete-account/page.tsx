@@ -1,5 +1,6 @@
 import Link from "next/link";
 import StaticPage from "@/components/static/StaticPage";
+import ContactLine from "@/components/static/ContactLine";
 
 // This URL is what app stores ask for as the "how do I delete my account" page.
 export const metadata = { title: "Delete your account" };
@@ -44,10 +45,9 @@ export default function DeleteAccountPage({ searchParams }: { searchParams: { do
       <ul>
         <li>It cannot be undone.</li>
         <li>If an order is still on its way, wait until it is delivered or cancelled first.</li>
-        <li>Store owners and admins: your account is closed by the shop team, because payouts depend on it. See <Link href="/contact">Contact us</Link>.</li>
+        <li>Store owners and admins: your account is closed by the shop team, because payouts depend on it. Contact <ContactLine />.</li>
         <li>
-          Cannot sign in? Use <Link href="/forgot-password">Forgot password</Link> first, then delete the account. Or see{" "}
-          <Link href="/contact">Contact us</Link>.
+          Cannot sign in? Use <Link href="/forgot-password">Forgot password</Link> first, then delete the account. Or contact <ContactLine />.
         </li>
       </ul>
       <p>
