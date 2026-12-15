@@ -18,10 +18,16 @@
 ## নতুন সংস্করণ দিলে
 1. নতুন migration থাকলে (`srizoni-db-migrations.zip`-এর নতুন ফোল্ডার) শুধু সেগুলো import করুন।
 2. App **Stop** করে নতুন zip upload ও Extract (পুরনো ফাইল overwrite হবে)।
-3. **`public/uploads` ফোল্ডার মুছবেন না।** Vendor-দের আপলোড করা ছবি ওখানে থাকে। Zip-এর ফাইল শুধু একই নামের ফাইল বদলায়, বাকিগুলো থাকে।
+3. **`uploads-data` এবং `public/uploads` ফোল্ডার মুছবেন না।** Vendor ও admin-এর upload করা product ছবি `uploads-data`-তে (app root-এ, `server.js`-এর পাশে) জমা হয়। Zip-এ এই ফোল্ডার নেই, তাই extract করলে ছবি মোছে না। Zip-এর ফাইল শুধু একই নামের ফাইল বদলায়, বাকিগুলো থাকে।
 4. App **Restart**।
 
 ## সমস্যা হলে
 - Upload সীমায় আটকালে zip FTP দিয়ে দিন, বা File Manager-এর সীমা বাড়াতে hosting support-কে বলুন।
 - App চালু না হলে Application Manager-এর log দেখুন। `PrismaClientInitializationError` এলে log-এর লাইনটা (password বাদে) আমাকে দিন।
 - আপনার server Debian/OpenSSL 3.0 ধরনের (schema-তে `debian-openssl-3.0.x` target ঠিক এই কারণে যোগ হয়েছে), তাই zip-এ সেই Prisma engine আছে। Server বদলালে `prisma/schema.prisma`-র `binaryTargets` মিলিয়ে নিয়ে zip আবার বানাতে হবে।
+
+## Product ছবি upload
+- Vendor ও admin এখন product form থেকে সরাসরি ছবি upload করতে পারেন (JPEG, PNG বা WebP, প্রতিটি ৫ MB পর্যন্ত, সর্বোচ্চ ৮টি)। প্রথম ছবি প্রধান ছবি।
+- ছবি জমা হয় app root-এর `uploads-data` ফোল্ডারে। অন্য জায়গা চাইলে Application Manager-এ `UPLOAD_DIR` environment variable দিন (পুরো path, যেমন `/home/আপনার-user/srizoni-uploads`)। ফোল্ডারে app-এর লেখার অনুমতি থাকতে হবে। এটা secret নয়।
+- **এই ফোল্ডারের backup রাখুন** (cPanel Backup বা নিজে zip করে নামিয়ে)। মুছে গেলে সব ছবি হারাবে।
+- Vendor ছবি সরিয়ে দিলে বা product মুছলে ফাইল ফোল্ডারে থেকে যায়। এটা এখন নিজে পরিষ্কার হয় না।

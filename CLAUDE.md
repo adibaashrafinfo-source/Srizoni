@@ -85,3 +85,10 @@ Steps for the owner are in `docs/DEPLOY_ZIP_BN.md`. Never put `.env`, passwords 
 DATABASE_URL in the zip; they are set as environment variables in the hosting panel. After
 building, verify by unzipping elsewhere and running `node server.js` against a test DB.
 Whenever a new migration is added, remind the owner to import it in phpMyAdmin.
+
+## Product photo uploads
+
+POST /api/uploads (approved vendors and admins) writes to `UPLOAD_DIR`, default `./uploads-data`
+beside `server.js`, outside what a deploy zip replaces; GET /uploads/files/[name] serves them.
+They are not under `public/` because the production server does not serve files added there after
+it started. Only JPEG/PNG/WebP, decided from the bytes; never SVG. Do not move uploads into the zip.
