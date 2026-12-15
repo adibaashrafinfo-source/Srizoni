@@ -3165,3 +3165,51 @@ a { color: inherit; text-decoration: none; }
 .app .metric-card > .metric-card__hint, .acct .metric-card > .metric-card__hint { grid-column: 1 / -1; }
 .app .metric-card__value, .acct .metric-card__value { white-space: nowrap; font-size: clamp(var(--font-size-lg), 1.9vw, var(--font-size-xxl)); }
 .order-ref { white-space: nowrap; }
+
+/* ---- Product photo uploader (vendor and admin product form) ---- */
+.image-uploader__list {
+  list-style: none;
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-md);
+}
+.image-uploader__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-bg);
+}
+.image-uploader__thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-bg-alt);
+}
+.image-uploader__main {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-primary);
+  color: var(--color-surface-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+.image-uploader__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.image-uploader__add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
+/* Visually hidden but still keyboard-focusable; the label next to it is the visible button. */
+.image-uploader__file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.image-uploader__file:focus-visible + .btn { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+.btn.is-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.image-uploader__link { margin-top: var(--space-sm); font-size: var(--font-size-sm); }
+.image-uploader__link summary { cursor: pointer; color: var(--color-brand-primary); }
+.image-uploader__linkrow { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
+.image-uploader__problems { margin: var(--space-sm) 0 0; padding-left: var(--space-lg); }

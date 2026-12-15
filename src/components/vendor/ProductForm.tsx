@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import ImageUploader from "@/components/vendor/ImageUploader";
 import { useState } from "react";
 import {
   PRODUCT_BADGES,
@@ -18,10 +19,8 @@ import {
  * Admin mode (`vendors` given): shows a vendor picker and POSTs to
  * /api/admin/products with the chosen vendorId.
  *
- * Images are entered as URLs: either a path already served by this site
- * (/uploads/...) or an absolute https URL. There is no upload endpoint yet
- * (TODO: POST /api/uploads writing into /public/uploads, then swap the
- * textarea for a file input).
+ * Photos are uploaded to POST /api/uploads (see ImageUploader); a link to a photo hosted
+ * elsewhere can still be added. The list is kept here and sent as `images`.
  *
  * Variants (size/colour with SKU and stock) are not in this form yet: a sold
  * variant needs cart and checkout support first, so it is a later phase.
@@ -82,6 +81,7 @@ export default function ProductForm({
   const [optionName, setOptionName] = useState(initial?.variantOptionName ?? "");
   const [variants, setVariants] = useState<VariantRow[]>(initial?.variants ?? []);
   const [badges, setBadges] = useState<ProductBadge[]>(initial?.badges ?? []);
+  const [images, setImages] = useState<string[]>(initial?.images ?? []);
 
   function toggleBadge(b: ProductBadge) {
     setBadges((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
@@ -118,10 +118,7 @@ export default function ProductForm({
       ...(compareAt ? { compareAtPrice: Number(compareAt) } : {}),
       stock: Number(text("stock") || "0"),
       ...(categoryId ? { categoryId } : {}),
-      images: text("images")
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean),
+      images,
       condition: text("condition") || "NEW",
       badges,
       shippingFee: Number(text("shippingFee") || "0"),
@@ -466,25 +463,7 @@ export default function ProductForm({
         </button>
       </fieldset>
 
-      <div className="portal-form__field">
-        <label className="portal-form__label" htmlFor="images">
-          Image URLs
-        </label>
-        <textarea
-          className="portal-form__input"
-          id="images"
-          name="images"
-          rows={4}
-          required
-          defaultValue={initial?.images.join("\n")}
-          placeholder={"/uploads/photos/my-product-1.webp\nhttps://example.com/my-product-2.jpg"}
-        />
-        <p className="portal-form__hint">
-          One per line, first is the main image. File upload is not built yet, so paste a path already on this site or a full
-          https URL.
-        </p>
-        {fieldError("images") ? <p className="portal-form__hint is-error">{fieldError("images")}</p> : null}
-      </div>
+      <ImageUploader images={images} onChange={setImages} error={fieldError("images")} />
 
       <div className="portal-form__actions">
         <button className="btn btn--primary" type="submit" disabled={busy}>
