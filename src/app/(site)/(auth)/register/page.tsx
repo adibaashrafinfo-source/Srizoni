@@ -121,6 +121,9 @@ function RegisterForm() {
             {busy ? "Creating account…" : "Create account"}
           </button>
         </div>
+        <p className="portal-form__hint">
+          By creating an account you agree to our <Link href="/terms">terms</Link> and accept our <Link href="/privacy">privacy policy</Link>.
+        </p>
       </form>
 
       <p className="auth__alt">

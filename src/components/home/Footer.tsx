@@ -163,6 +163,12 @@ export default async function Footer() {
         <p className="footer__legal">
           © {new Date().getFullYear()} {settings["footer.copyright"]}
         </p>
+        {/* Fixed links (not admin-editable): the app stores need these to always exist. */}
+        <ul className="footer__legal-links" aria-label="Legal">
+          <li><Link href="/privacy">Privacy policy</Link></li>
+          <li><Link href="/terms">Terms and conditions</Link></li>
+          <li><Link href="/delete-account">Delete your account</Link></li>
+        </ul>
       </div>
     </footer>
   );

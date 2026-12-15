@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ProfileForm from "@/components/account/ProfileForm";
 import PasswordForm from "@/components/account/PasswordForm";
+import DeleteAccountForm from "@/components/account/DeleteAccountForm";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
 import { demoCustomer } from "@/lib/demo-account";
@@ -41,7 +42,7 @@ export default async function AccountSettingsPage() {
 
   const userId = await getSessionUserId();
   if (!userId) redirect("/login?callbackUrl=/account/settings");
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true, phone: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true, phone: true, role: true } });
   if (!user) redirect("/login?callbackUrl=/account/settings");
 
   return (
@@ -69,6 +70,27 @@ export default async function AccountSettingsPage() {
             </h2>
           </div>
           <PasswordForm />
+        </section>
+
+        <section className="portal-panel" aria-labelledby="delete-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="delete-heading">
+              Delete account
+            </h2>
+          </div>
+          {user.role === "CUSTOMER" ? (
+            <>
+              <p className="portal-form__hint">
+                This removes your name, email, mobile number, delivery details and reviews, and cannot be undone. Orders stay on record without your
+                details. You cannot delete the account while an order is still on its way. <Link href="/privacy">Privacy policy</Link>
+              </p>
+              <DeleteAccountForm />
+            </>
+          ) : (
+            <p className="portal-form__hint">
+              Store and admin accounts are closed by the shop team, because payouts depend on them. <Link href="/contact">Contact support</Link>.
+            </p>
+          )}
         </section>
     </>
   );
