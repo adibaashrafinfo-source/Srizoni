@@ -66,7 +66,7 @@ V2-3: bKash/Nagad TrxID + payouts + password reset (SMTP lagbe) + contact + acco
 2. phpMyAdmin-e **notun database + notun user** (nam e.g. `…_srizoni_v2`). Import: `srizoni-v2-schema.sql`.
 3. v1-er DB-te ekta **read-only MySQL user** banan (cPanel → MySQL Databases → shudhu SELECT privilege). Password amake dite hobe na; migration ami **tomar jonno command ready kore dibo**, tumi cPanel Terminal/SSH-e chalabe jekhane password tomar hate thake.
 4. Node app-e environment variables (panel-e): `DATABASE_URL` (v2 DB), `NEXTAUTH_SECRET` (notun random, v1-er ta noy), `NEXTAUTH_URL=https://v2.srizoni.com`, `UPLOAD_DIR` (app folder-er **baire**, e.g. `/home/USER/srizoni-uploads`), optional `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_CLIENT_ID/SECRET`.
-5. `bash v2/scripts/make-deploy-zip.sh` → zip extract → **Stop → Start** (Restart na). Log-e `[launcher] … starting server` dekhte hobe.
+5. (Option A) GitHub Actions → **Deploy v2 (manual only)** → Run workflow (GitHub Secret `FTP_V2_SERVER_DIR` = notun v2 folder, v1-er folder theke alada; na thakle workflow nijei thambe). (Option B) `bash v2/scripts/make-deploy-zip.sh` → zip extract → **Stop → Start** (Restart na). Log-e `[launcher] … starting server` dekhte hobe.
 6. v1 `uploads-data/` folder **copy** (move na) v2 `UPLOAD_DIR`-e. (Naming/URL scheme ek-i: `/uploads/files/<32hex>.jpg|png|webp`.)
 7. **Rehearsal migration** (v2 DB-te, live-e na):
    ```bash

@@ -1,0 +1,77 @@
+name: Deploy v2 (manual only)
+
+# v2 (folder v2/) is NOT deployed by pushes to main; main still deploys the old site (deploy-web.yml).
+# Run this by hand (Actions > Deploy v2 (manual only) > Run workflow) to upload v2 to its OWN
+# cPanel folder, for staging or for the final cut-over. It never touches FTP_SERVER_DIR (the live v1 app).
+#
+# Needs, besides the existing FTP_SERVER / FTP_USERNAME / FTP_PASSWORD secrets, one new secret:
+#   FTP_V2_SERVER_DIR  the folder of the NEW v2 Node app, e.g. /srizoni-v2/  (must differ from FTP_SERVER_DIR)
+# DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL, UPLOAD_DIR, SMTP_* ... are set in the hosting panel, never here.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-v2
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy-v2:
+    runs-on: ubuntu-latest
+    env:
+      V2_DIR: ${{ secrets.FTP_V2_SERVER_DIR }}
+      V1_DIR: ${{ secrets.FTP_SERVER_DIR }}
+    steps:
+      - name: Refuse to run without a separate v2 folder
+        run: |
+          if [ -z "$V2_DIR" ]; then echo "Secret FTP_V2_SERVER_DIR is not set. Add the v2 app folder first."; exit 1; fi
+          if [ "$V2_DIR" = "$V1_DIR" ]; then echo "FTP_V2_SERVER_DIR equals the live v1 folder. Refusing."; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci --ignore-scripts
+
+      - name: Build (Prisma client + Next.js standalone)
+        working-directory: v2
+        run: |
+          npx prisma generate
+          npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Assemble deploy folder
+        working-directory: v2
+        run: |
+          rm -rf deploy
+          mkdir -p deploy/.next
+          cp -r .next/standalone/. deploy/
+          cp -r .next/static deploy/.next/static
+          cp -r public deploy/public
+          cp package.json deploy/package.json
+          mkdir -p deploy/node_modules/.prisma/client
+          cp node_modules/.prisma/client/libquery_engine-*.so.node deploy/node_modules/.prisma/client/
+          cp node_modules/.prisma/client/schema.prisma deploy/node_modules/.prisma/client/ 2>/dev/null || true
+          rm -f deploy/.env deploy/.env.*
+          mv deploy/server.js deploy/next-server.js
+          cp ../scripts/launcher.js deploy/server.js
+
+      - name: Upload to the v2 folder via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: v2/deploy/
+          server-dir: ${{ secrets.FTP_V2_SERVER_DIR }}
+          protocol: ftp
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
