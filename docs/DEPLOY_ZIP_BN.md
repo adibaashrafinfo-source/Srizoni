@@ -24,4 +24,4 @@
 ## সমস্যা হলে
 - Upload সীমায় আটকালে zip FTP দিয়ে দিন, বা File Manager-এর সীমা বাড়াতে hosting support-কে বলুন।
 - App চালু না হলে Application Manager-এর log দেখুন। `PrismaClientInitializationError` এলে log-এর লাইনটা (password বাদে) আমাকে দিন।
-- Zip-এ Linux-এর চার ধরনের Prisma engine আছে (debian 3.0, rhel 1.0, 1.1, 3.0), তাই সাধারণ cPanel/CloudLinux/AlmaLinux-এ চলবে।
+- আপনার server Debian/OpenSSL 3.0 ধরনের (schema-তে `debian-openssl-3.0.x` target ঠিক এই কারণে যোগ হয়েছে), তাই zip-এ সেই Prisma engine আছে। Server বদলালে `prisma/schema.prisma`-র `binaryTargets` মিলিয়ে নিয়ে zip আবার বানাতে হবে।
