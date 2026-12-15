@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
+import VendorPreview from "@/components/vendor/VendorPreview";
+import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import ProductForm from "@/components/vendor/ProductForm";
@@ -13,6 +15,7 @@ import ProductForm from "@/components/vendor/ProductForm";
 export const dynamic = "force-dynamic";
 
 export default async function NewProduct() {
+  if (isDemoMode) return <VendorPreview section="new-product" />;
   const { vendor, reason } = await getSessionVendor();
   if (!vendor) return <VendorAccessNotice reason={reason} />;
 

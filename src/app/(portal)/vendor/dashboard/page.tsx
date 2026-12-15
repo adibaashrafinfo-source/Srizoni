@@ -3,6 +3,8 @@ import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
 import { formatTaka, formatTakaGrouped, toMinor } from "@/lib/money";
+import VendorPreview from "@/components/vendor/VendorPreview";
+import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import MetricCard from "@/components/vendor/MetricCard";
@@ -32,6 +34,7 @@ function startOfToday() {
 }
 
 export default async function VendorOverview() {
+  if (isDemoMode) return <VendorPreview section="overview" />;
   const { vendor, reason } = await getSessionVendor();
   if (!vendor) return <VendorAccessNotice reason={reason} />;
 

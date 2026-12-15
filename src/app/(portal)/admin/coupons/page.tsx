@@ -3,7 +3,9 @@ import AdminShell from "@/components/admin/AdminShell";
 import CouponActiveToggle from "@/components/admin/CouponActiveToggle";
 import { Pager, SortHeader, readTableParams } from "@/components/vendor/table";
 import { prisma } from "@/lib/prisma";
+import StatusPill from "@/components/portal/StatusPill";
 import { isDemoMode } from "@/lib/demo";
+import { demoAdminCoupons } from "@/lib/demo-portal";
 import { formatTaka, toMinor } from "@/lib/money";
 import { COUPON_STATE_LABELS, couponState, toBdDay } from "@/lib/coupon-input";
 
@@ -26,9 +28,34 @@ export default async function AdminCouponsPage({
   if (isDemoMode) {
     return (
       <AdminShell active="coupons" title="Coupons">
-        <div className="portal-notice" role="status">
-          <p className="portal-notice__body">Preview mode: there is no database, so coupons cannot be created or shown.</p>
-        </div>
+        <section className="portal-panel">
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Code</th>
+                  <th scope="col" className="data-table__th">Discount</th>
+                  <th scope="col" className="data-table__th is-numeric">Minimum spend</th>
+                  <th scope="col" className="data-table__th">Runs</th>
+                  <th scope="col" className="data-table__th is-numeric">Used</th>
+                  <th scope="col" className="data-table__th">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoAdminCoupons.map((c) => (
+                  <tr key={c.code}>
+                    <td><code className="order-ref">{c.code}</code></td>
+                    <td>{c.discount}</td>
+                    <td className="is-numeric">{formatTaka(c.minSpendMinor)}</td>
+                    <td>{c.runs}</td>
+                    <td className="is-numeric">{c.uses} / {c.limit}</td>
+                    <td><StatusPill status={c.state === "ACTIVE" ? "APPROVED" : c.state === "SCHEDULED" ? "PENDING" : "REJECTED"} label={c.state.charAt(0) + c.state.slice(1).toLowerCase()} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </AdminShell>
     );
   }

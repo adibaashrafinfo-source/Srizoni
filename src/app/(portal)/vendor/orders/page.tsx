@@ -4,6 +4,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
 import { formatTaka, toMinor } from "@/lib/money";
+import VendorPreview from "@/components/vendor/VendorPreview";
+import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import { Pager, SortHeader, humanStatus, readTableParams } from "@/components/vendor/table";
@@ -32,6 +34,7 @@ export default async function VendorOrders({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  if (isDemoMode) return <VendorPreview section="orders" />;
   const { vendor, reason } = await getSessionVendor();
   if (!vendor) return <VendorAccessNotice reason={reason} />;
 

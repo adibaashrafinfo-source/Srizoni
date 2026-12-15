@@ -3,7 +3,9 @@ import AdminShell from "@/components/admin/AdminShell";
 import SalesChart from "@/components/admin/SalesChart";
 import MetricCard from "@/components/vendor/MetricCard";
 import { isDemoMode } from "@/lib/demo";
-import { formatTaka } from "@/lib/money";
+import { demoReport, demoSales } from "@/lib/demo-portal";
+import StatusPill from "@/components/portal/StatusPill";
+import { formatTaka, formatTakaGrouped } from "@/lib/money";
 import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/order-status";
 import { loadReport } from "@/lib/reports";
 import { REPORT_RANGES, parseRangeKey, resolveRange } from "@/lib/report-range";
@@ -25,11 +27,70 @@ export default async function AdminReportsPage({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   if (isDemoMode) {
+    const r = demoReport;
     return (
       <AdminShell active="reports" title="Reports">
-        <div className="portal-notice" role="status">
-          <p className="portal-notice__body">Preview mode: there is no database, so there are no sales to report.</p>
-        </div>
+        <section className="metric-grid" aria-label="Summary">
+          <MetricCard label="Sales" icon="chart" value={formatTakaGrouped(r.salesMinor)} hint={`${r.orders} orders in the last 30 days`} tone="brand" />
+          <MetricCard label="Average order" icon="receipt" value={formatTakaGrouped(Math.round(r.salesMinor / r.orders))} hint="Sales divided by orders" />
+          <MetricCard label="Platform commission" icon="wallet" value={formatTakaGrouped(r.commissionMinor)} hint="Earned on the items sold" />
+          <MetricCard label="Delivery collected" icon="box" value={formatTakaGrouped(r.deliveryMinor)} hint="Fees charged to shoppers" />
+          <MetricCard label="Discounts given" icon="tag" value={formatTakaGrouped(r.discountMinor)} hint="Coupons, paid by the platform" />
+        </section>
+        <section className="portal-panel" aria-labelledby="daily-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="daily-heading">Sales by day</h2>
+          </div>
+          <SalesChart points={demoSales} />
+        </section>
+        <section className="portal-panel" aria-labelledby="status-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="status-heading">Orders by status</h2>
+          </div>
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Status</th>
+                  <th scope="col" className="data-table__th is-numeric">Orders</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.byStatus.map(([status, count]) => (
+                  <tr key={status}>
+                    <td><StatusPill status={status} label={ORDER_STATUS_LABELS[status]} /></td>
+                    <td className="is-numeric">{count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section className="portal-panel" aria-labelledby="stores-heading">
+          <div className="portal-panel__head">
+            <h2 className="portal-panel__title" id="stores-heading">Top stores</h2>
+          </div>
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th">Store</th>
+                  <th scope="col" className="data-table__th is-numeric">Orders</th>
+                  <th scope="col" className="data-table__th is-numeric">Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.topStores.map((st) => (
+                  <tr key={st.name}>
+                    <td><span className="data-table__strong">{st.name}</span></td>
+                    <td className="is-numeric">{st.orders}</td>
+                    <td className="is-numeric">{formatTaka(st.salesMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </AdminShell>
     );
   }

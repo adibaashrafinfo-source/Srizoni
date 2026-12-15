@@ -3,6 +3,8 @@ import StatusPill from "@/components/portal/StatusPill";
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
 import { formatTaka, toMinor } from "@/lib/money";
+import VendorPreview from "@/components/vendor/VendorPreview";
+import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import { Pager, SortHeader, readTableParams } from "@/components/vendor/table";
@@ -24,6 +26,7 @@ export default async function VendorProducts({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  if (isDemoMode) return <VendorPreview section="products" />;
   const { vendor, reason } = await getSessionVendor();
   if (!vendor) return <VendorAccessNotice reason={reason} />;
 

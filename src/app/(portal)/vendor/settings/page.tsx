@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionVendor } from "@/lib/vendor";
+import VendorPreview from "@/components/vendor/VendorPreview";
+import { isDemoMode } from "@/lib/demo";
 import VendorShell from "@/components/vendor/VendorShell";
 import VendorAccessNotice from "@/components/vendor/VendorAccessNotice";
 import { humanStatus } from "@/components/vendor/table";
@@ -19,6 +21,7 @@ import { readDefaultCommission } from "@/lib/platform-settings";
 export const dynamic = "force-dynamic";
 
 export default async function VendorSettings() {
+  if (isDemoMode) return <VendorPreview section="settings" />;
   const { vendor, reason } = await getSessionVendor();
   if (!vendor) return <VendorAccessNotice reason={reason} />;
 

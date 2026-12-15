@@ -6,6 +6,7 @@ import ReviewHideButton from "@/components/admin/ReviewHideButton";
 import { Pager, SortHeader, readTableParams } from "@/components/vendor/table";
 import { prisma } from "@/lib/prisma";
 import { isDemoMode } from "@/lib/demo";
+import { demoAdminReviews } from "@/lib/demo-portal";
 
 /**
  * Admin reviews (UI-12): every customer review, newest first, with a Hide/Show
@@ -34,9 +35,34 @@ export default async function AdminReviewsPage({
   if (isDemoMode) {
     return (
       <AdminShell active="reviews" title="Reviews">
-        <div className="portal-notice" role="status">
-          <p className="portal-notice__body">Preview mode: there is no database, so there are no reviews to show.</p>
-        </div>
+        <section className="portal-panel">
+          <div className="data-table__scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="data-table__th is-numeric">Posted</th>
+                  <th scope="col" className="data-table__th">Product</th>
+                  <th scope="col" className="data-table__th">Customer</th>
+                  <th scope="col" className="data-table__th is-numeric">Rating</th>
+                  <th scope="col" className="data-table__th">Comment</th>
+                  <th scope="col" className="data-table__th">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoAdminReviews.map((r) => (
+                  <tr key={r.id}>
+                    <td className="is-numeric">{r.createdAt.toISOString().slice(0, 10)}</td>
+                    <td>{r.product}</td>
+                    <td>{r.customer}</td>
+                    <td className="is-numeric">{"★".repeat(r.rating)}<span className="muted-inline">{"★".repeat(5 - r.rating)}</span></td>
+                    <td>{r.comment ?? <span className="muted-inline">No comment</span>}</td>
+                    <td><StatusPill status={r.hidden ? "PENDING" : "APPROVED"} label={r.hidden ? "Hidden" : "Visible"} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </AdminShell>
     );
   }

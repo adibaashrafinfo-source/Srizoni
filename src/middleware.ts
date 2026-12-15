@@ -10,8 +10,9 @@ export default withAuth(
     const path = req.nextUrl.pathname;
 
     // Read-only design preview: with no database there are no accounts, so the
-    // admin panel opens on sample data. Never true once DATABASE_URL is set.
-    if (isDemoMode && (path.startsWith("/admin") || path.startsWith("/account"))) {
+    // admin panel, vendor portal and customer dashboard open on sample data. Never
+    // true once DATABASE_URL is set; the /api routes keep their own session checks.
+    if (isDemoMode && (path.startsWith("/admin") || path.startsWith("/vendor") || path.startsWith("/account"))) {
       return NextResponse.next();
     }
 
@@ -26,7 +27,7 @@ export default withAuth(
   {
     callbacks: {
       authorized: ({ token, req }) => {
-        if (isDemoMode && /^\/(admin|account)(\/|$)/.test(req.nextUrl.pathname)) return true;
+        if (isDemoMode && /^\/(admin|vendor|account)(\/|$)/.test(req.nextUrl.pathname)) return true;
         return !!token;
       },
     },

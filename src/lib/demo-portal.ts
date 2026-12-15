@@ -88,3 +88,93 @@ export const demoDashboard = {
   pendingPayoutMinor: 512000,
   unbatchedMinor: demoOutstanding.reduce((s, o) => s + o.amountMinor, 0),
 };
+
+// ---------------------------------------------------------------------------
+// Vendor preview: one sample store, "Dhaka Gadget House".
+// ---------------------------------------------------------------------------
+
+export const demoVendorStore = { name: "Dhaka Gadget House", slug: "dhaka-gadget-house", commissionPct: 10 };
+
+type OrderState = "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+
+const VENDOR_LINES: [string, string, number, number, OrderState, string, boolean][] = [
+  // [ref, product, qty, unit price (taka), status, payment, paid out]
+  ["SRZ-2401", "Wireless Earbuds Pro with Charging Case", 1, 2290, "PROCESSING", "bKash / Verified", false],
+  ["SRZ-2398", "Smart Watch with AMOLED Display", 1, 3950, "DELIVERED", "COD / Verified", false],
+  ["SRZ-2395", "65W GaN Fast Charger (3 Port)", 2, 1890, "SHIPPED", "Nagad / Verified", false],
+  ["SRZ-2391", "Power Bank 20000mAh", 1, 2100, "DELIVERED", "bKash / Verified", true],
+  ["SRZ-2388", "USB-C to Lightning Cable 2m", 3, 390, "PAID", "bKash / Verified", false],
+  ["SRZ-2384", "Bluetooth Party Speaker 20W", 1, 2450, "CANCELLED", "COD / Failed", false],
+  ["SRZ-2380", "Tempered Glass Screen Protector", 4, 250, "DELIVERED", "COD / Verified", true],
+];
+
+export const demoVendorItems = VENDOR_LINES.map(([ref, product, qty, unit, status, payment, paidOut], i) => {
+  const lineMinor = qty * unit * 100;
+  const commissionMinor = Math.round((lineMinor * demoVendorStore.commissionPct) / 100);
+  return {
+    ref,
+    product,
+    qty,
+    lineMinor,
+    commissionMinor,
+    payableMinor: lineMinor - commissionMinor,
+    status,
+    payment,
+    paidOut,
+    createdAt: new Date(BASE - i * 0.8 * DAY),
+  };
+});
+
+export const demoVendorPayouts = [
+  { id: "vp-1", amountMinor: 1842000, items: 14, method: "bKash", status: "PAID", reference: "BKASH-77A21C", paidAt: new Date(BASE - 4 * DAY), createdAt: new Date(BASE - 5 * DAY) },
+  { id: "vp-2", amountMinor: 1210500, items: 9, method: "Bank transfer", status: "PAID", reference: "BANK-5521-DBL", paidAt: new Date(BASE - 19 * DAY), createdAt: new Date(BASE - 20 * DAY) },
+  { id: "vp-3", amountMinor: 784000, items: 6, method: null as string | null, status: "PENDING", reference: null as string | null, paidAt: null as Date | null, createdAt: new Date(BASE - 1 * DAY) },
+];
+
+// ---------------------------------------------------------------------------
+// Admin preview: reviews, coupons and reports.
+// ---------------------------------------------------------------------------
+
+export const demoAdminReviews = [
+  { id: "r1", product: "Wireless Earbuds Pro with Charging Case", customer: "Rahim", rating: 5, comment: "Good quality for the price. Delivery was quick.", hidden: false, createdAt: new Date(BASE - 1 * DAY) },
+  { id: "r2", product: "Cotton Panjabi Slim Fit", customer: "Nusrat", rating: 4, comment: "Exactly as shown in the pictures.", hidden: false, createdAt: new Date(BASE - 2 * DAY) },
+  { id: "r3", product: "Smart Watch with AMOLED Display", customer: "Tanvir", rating: 1, comment: "Wrong colour sent and rude call from the seller.", hidden: true, createdAt: new Date(BASE - 3 * DAY) },
+  { id: "r4", product: "Yoga Mat 6mm Anti-Slip", customer: "Farzana", rating: 5, comment: null as string | null, hidden: false, createdAt: new Date(BASE - 5 * DAY) },
+  { id: "r5", product: "Electric Kettle 1.8L", customer: "Sabbir", rating: 2, comment: "Handle feels loose after a week.", hidden: false, createdAt: new Date(BASE - 6 * DAY) },
+];
+
+export const demoAdminCoupons = [
+  { code: "WELCOME10", discount: "10% off", minSpendMinor: 50000, uses: 142, limit: 500, runs: "2026-12-01 to 2026-12-31", state: "ACTIVE" },
+  { code: "EID200", discount: "৳200 off", minSpendMinor: 200000, uses: 0, limit: 200, runs: "2027-03-10 to 2027-03-20", state: "SCHEDULED" },
+  { code: "FREESHIP", discount: "Free delivery", minSpendMinor: 100000, uses: 87, limit: 100, runs: "2026-11-01 to 2026-11-30", state: "EXPIRED" },
+];
+
+const STATUS_COUNTS: [OrderState, number][] = [
+  ["DELIVERED", 212],
+  ["SHIPPED", 38],
+  ["PROCESSING", 27],
+  ["PAID", 19],
+  ["PENDING_PAYMENT", 31],
+  ["CANCELLED", 14],
+];
+
+export const demoReport = {
+  salesMinor: 1264500000 / 10,
+  orders: 327,
+  commissionMinor: 1264500000 / 100,
+  deliveryMinor: 1962000,
+  discountMinor: 845000,
+  byStatus: STATUS_COUNTS,
+  byMethod: [
+    ["bKash", 148],
+    ["Cash on delivery", 121],
+    ["Nagad", 58],
+  ] as [string, number][],
+  topStores: [
+    { name: "Dhaka Gadget House", salesMinor: 5120000, orders: 118 },
+    { name: "Rongdhonu Fashion", salesMinor: 3480000, orders: 92 },
+    { name: "Ghor Sajano Home", salesMinor: 2655000, orders: 64 },
+    { name: "Active Life Store", salesMinor: 1690000, orders: 41 },
+    { name: "Glow Care BD", salesMinor: 1135000, orders: 12 },
+  ],
+};
