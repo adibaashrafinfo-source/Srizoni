@@ -35,6 +35,7 @@ export const RULES = {
   register: { limit: 20, windowMs: HOUR }, // per address; generous because many people share one mobile-network address
   vendorApply: { limit: 10, windowMs: HOUR },
   passwordChange: { limit: 10, windowMs: 15 * MINUTE }, // per signed-in user: stops guessing "current password"
+  contact: { limit: 5, windowMs: HOUR }, // per address: the public Contact form
   accountDelete: { limit: 10, windowMs: 15 * MINUTE }, // per signed-in user: stops guessing the password
   checkout: { limit: 15, windowMs: 10 * MINUTE }, // per signed-in user
   review: { limit: 20, windowMs: HOUR }, // per signed-in user

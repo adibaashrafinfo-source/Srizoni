@@ -21,6 +21,7 @@ export default function PrivacyPage() {
         <li>For each order: the name, phone number and address you want it delivered to, the items, the amounts, and the date.</li>
         <li>For bKash or Nagad payments: the transaction ID and the number you paid from, so we can match your payment.</li>
         <li>Reviews you write.</li>
+        <li>Messages you send through the Contact form: your name, email, optional mobile number and the message.</li>
         <li>
           A few small cookies on your device: one remembers your shopping cart, the others keep you signed in. We do not use advertising or
           tracking cookies.
@@ -47,7 +48,7 @@ export default function PrivacyPage() {
       <p>
         You can delete your account yourself, any time: sign in, open Account, then Settings, then Delete account. Details are on the{" "}
         <Link href="/delete-account">Delete your account</Link> page. Deleting removes your name, email, mobile number, delivery details on past orders and
-        your reviews. The orders themselves (items, amounts, dates) stay in our records without your details, because the shop and its stores need them for their
+        your reviews and any Contact-form messages sent from your email. The orders themselves (items, amounts, dates) stay in our records without your details, because the shop and its stores need them for their
         accounts.
       </p>
 

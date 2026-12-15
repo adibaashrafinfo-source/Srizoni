@@ -53,11 +53,22 @@ Server-এ `npm install` ও `prisma` CLI চালানো আটকে যে
 2. `prisma/migrations/` ফোল্ডারের SQL ফাইলগুলো **নামের ক্রম অনুযায়ী** একটার পর একটা import করুন:
    - `20261210170928_init/migration.sql`
    - `20261210174134_add_cart_and_coupon/migration.sql`
+   - `20261214075927_site_content/migration.sql`
+   - `20261214120000_product_details/migration.sql`
+   - `20261214130000_product_variants/migration.sql`
+   - `20261214140000_home_slides/migration.sql`
+   - `20261214150000_order_payment_reference/migration.sql`
+   - `20261214160000_review_moderation/migration.sql`
+   - `20261215090000_courier_booking/migration.sql`
+   - `20261215120000_password_reset/migration.sql`
+   - `20261216090000_session_version/migration.sql`
+   - `20261217090000_contact_message/migration.sql`
+   - **পরে নতুন release-এ নতুন migration ফোল্ডার এলে** শুধু সেই নতুনগুলো (আগের import করা হয়ে থাকলে) একই নিয়মে import করুন। না করলে সংশ্লিষ্ট ফিচার (যেমন Contact form, `ContactMessage` table) কাজ করবে না।
 3. Migration শেষ হলে যাচাই করুন। phpMyAdmin-এর SQL ট্যাবে চালান:
    ```sql
    SHOW TABLES;
    ```
-   এখানে `User`, `Vendor`, `Category`, `Product`, `ProductImage`, `Order`, `OrderItem`, `Payout`, `CourierBooking`, `Review`, `Cart`, `CartItem`, `Coupon` — এই table গুলো দেখা উচিত।
+   এখানে `User`, `Vendor`, `Category`, `Product`, `ProductImage`, `Order`, `OrderItem`, `Payout`, `CourierBooking`, `Review`, `Cart`, `CartItem`, `Coupon`, `SiteSetting`, `SiteLink`, `HeroSlide`, `ProductSpec`, `ProductVariant`, `PasswordResetToken`, `ContactMessage` — এই table গুলো দেখা উচিত।
 
 4. **Admin account তৈরি (নিজের password দিয়ে):** আপনার নিজের কম্পিউটারে project folder-এ চালান:
    ```bash

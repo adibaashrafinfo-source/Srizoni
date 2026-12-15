@@ -32,6 +32,7 @@ export default function DeleteAccountPage({ searchParams }: { searchParams: { do
         <li>Your name, email address, mobile number and password.</li>
         <li>The name, phone and address on your past orders.</li>
         <li>Your product reviews.</li>
+        <li>Contact-form messages you sent from your account email.</li>
       </ul>
 
       <h2>What stays</h2>

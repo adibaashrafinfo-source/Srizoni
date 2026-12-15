@@ -77,6 +77,22 @@ model User {
   @@index([role])
 }
 
+// Messages sent from the public Contact form. No link to User: anyone can send one,
+// signed in or not. An account deletion removes the messages sent from that email.
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(80)
+  email     String    @db.VarChar(191)
+  phone     String?   @db.VarChar(20)
+  message   String    @db.Text
+  createdAt DateTime  @default(now())
+  /// Set when an admin marks the message as dealt with.
+  handledAt DateTime?
+
+  @@index([handledAt, createdAt])
+  @@index([email])
+}
+
 // "Forgot password" links. Only a SHA-256 of the token is stored, so a copy of the
 // database cannot be used to reset anyone's password. A token works once and expires.
 model PasswordResetToken {

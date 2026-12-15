@@ -178,3 +178,9 @@ export const demoReport = {
     { name: "Glow Care BD", salesMinor: 1135000, orders: 12 },
   ],
 };
+
+export const demoAdminMessages = [
+  { id: "m1", name: "Rahim Uddin", email: "rahim@example.com", phone: "01712345678", message: "My order has not arrived after 6 days. Order SRZ-2401. Can you check with the courier?", handled: false, createdAt: new Date(BASE - 0.2 * DAY) },
+  { id: "m2", name: "Nusrat Jahan", email: "nusrat@example.com", phone: null as string | null, message: "Do you deliver to Sylhet? And is cash on delivery available there?", handled: false, createdAt: new Date(BASE - 1 * DAY) },
+  { id: "m3", name: "Tanvir Ahmed", email: "tanvir@example.com", phone: "01812345678", message: "I want to open a store. How long does approval take?", handled: true, createdAt: new Date(BASE - 4 * DAY) },
+];

@@ -23,6 +23,7 @@ const GROUPS = [
       { key: "orders", label: "Orders", href: "/admin/orders", icon: "receipt" },
       { key: "vendors", label: "Vendors", href: "/admin/vendors", icon: "store" },
       { key: "payouts", label: "Payouts", href: "/admin/payouts", icon: "wallet" },
+      { key: "messages", label: "Messages", href: "/admin/messages", icon: "mail" },
     ],
   },
   {

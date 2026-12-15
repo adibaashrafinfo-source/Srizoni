@@ -41,6 +41,12 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="7.5" cy="8.5" r="1" />
     </>
   ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </>
+  ),
   star: <path d="M12 3l2.8 6 6.2.8-4.5 4.4 1.1 6.8L12 17.8 6.4 21l1.1-6.8L3 9.8 9.2 9 12 3z" />,
   wallet: (
     <>

@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   const parsed = deleteAccountSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true, role: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true, role: true, email: true } });
   if (!user) return NextResponse.json({ error: "Account not found." }, { status: 404 });
   if (user.role !== "CUSTOMER") {
     return NextResponse.json({ error: "Store and admin accounts cannot be deleted here. Contact support." }, { status: 403 });
@@ -52,6 +52,8 @@ export async function POST(req: NextRequest) {
       });
       await tx.review.deleteMany({ where: { customerId: userId } });
       await tx.passwordResetToken.deleteMany({ where: { userId } });
+      // Contact-form messages they sent from this address.
+      await tx.contactMessage.deleteMany({ where: { email: user.email } });
     });
   } catch (e) {
     if (e instanceof OpenOrders) {

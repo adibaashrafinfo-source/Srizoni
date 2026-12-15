@@ -7,8 +7,8 @@ import type { OrderStatus } from "@prisma/client";
  * The account row is not removed: orders, order items, payouts and courier bookings
  * point at it, and the shop and its stores need those records for accounts and
  * disputes. Instead the person is taken out of them: name, email, phone and password
- * are replaced, delivery details on their orders are cleared, and their reviews and
- * password-reset links are deleted. What stays on an order is the amounts, items and dates.
+ * are replaced, delivery details on their orders are cleared, and their reviews,
+ * Contact-form messages sent from their email and password-reset links are deleted. What stays on an order is the amounts, items and dates.
  */
 
 /** Orders still moving. An account with any of these cannot be deleted yet. */

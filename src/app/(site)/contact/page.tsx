@@ -1,4 +1,5 @@
 import StaticPage from "@/components/static/StaticPage";
+import ContactForm from "@/components/static/ContactForm";
 import { loadSiteContent } from "@/lib/site";
 import { contactInfo, paragraphs } from "@/lib/contact";
 
@@ -13,7 +14,7 @@ export default async function ContactPage() {
   return (
     <StaticPage title="Contact us">
       {c.isEmpty ? (
-        <p>Support contact details will be published here. Check back soon.</p>
+        <p>Send us a message below and we will reply by email.</p>
       ) : (
         <>
           {paragraphs(c.intro).map((p, i) => (
@@ -61,6 +62,7 @@ export default async function ContactPage() {
           </dl>
         </>
       )}
+      <ContactForm />
     </StaticPage>
   );
 }
