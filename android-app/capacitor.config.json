@@ -2,12 +2,25 @@
   "appId": "com.srizoni.app",
   "appName": "Srizoni",
   "webDir": "www",
+  "backgroundColor": "#032B68",
   "server": {
     "url": "https://srizoni.com",
     "cleartext": false,
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "srizoni.com",
+      "*.srizoni.com"
+    ],
+    "errorPath": "offline.html"
   },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "backgroundColor": "#032B68",
+    "appendUserAgent": "SrizoniApp"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }

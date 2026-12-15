@@ -93,21 +93,34 @@ Application Manager-এ `srizoni` app-এর জন্য:
 ### কীভাবে কাজ করে
 `android-app/` ফোল্ডারে Capacitor project আছে। App-এর `capacitor.config.json`-এ `server.url` হলো `https://srizoni.com`। তাই app-এর ভেতরে সবসময় live site দেখানো হয়। **Web পরিবর্তনে নতুন APK বা AAB লাগে না।**
 
-শুধু native পরিবর্তন (icon, package নাম, permission) হলে নতুন AAB বানাতে হবে।
+শুধু native পরিবর্তন (icon, package নাম, permission, Capacitor version) হলে নতুন AAB বানাতে হবে।
+
+### App-এ যা আছে
+- Package: `com.srizoni.app`, নাম "Srizoni", Capacitor 8 (Android compile/target SDK 36)।
+- Launcher icon (adaptive, navy `#032B68` ব্যাকগ্রাউন্ড) ও navy splash screen।
+- Status bar ও navigation bar navy; ইন্টারনেট না থাকলে `www/offline.html` ("Try again" বোতামসহ) দেখায়।
+- শুধু `srizoni.com` ও তার subdomain অ্যাপের ভেতরে খোলে; বাইরের লিংক ব্রাউজারে যায়।
+- User-Agent-এ `SrizoniApp` যোগ হয়, চাইলে সাইট থেকে app ব্যবহারকারী চেনা যাবে।
+- Permission শুধু `INTERNET`; `allowBackup` বন্ধ।
+- `android/` ফোল্ডার repo-তে commit করা হয় না। Workflow প্রতিবার `npx cap add android` চালিয়ে `android-app/scripts/configure-android.mjs` দিয়ে icon, রং, version ও signing বসায়।
+- Version code = GitHub Actions run নম্বর (প্রতি build-এ বাড়ে, Play-র জন্য দরকার)।
+- Build-এর জন্য Node 22 ও JDK 21 লাগে (workflow নিজে সেট করে)।
 
 ### Signing key (একবার)
 আপনার কম্পিউটারে চালান:
 ```bash
 keytool -genkeypair -v -keystore srizoni-release.keystore -alias srizoni -keyalg RSA -keysize 2048 -validity 10000
 ```
-- Keystore ফাইল ও password নিরাপদে রাখুন। হারালে app আপডেট করা যাবে না।
-- GitHub-এ secrets:
+- Keystore ফাইল ও password নিরাপদে রাখুন। হারালে app আপডেট করা যাবে না। কখনো chat বা repo-তে দেবেন না।
+- GitHub → Settings → Secrets and variables → Actions-এ নিজে এই secrets বসান:
   - `ANDROID_KEYSTORE_BASE64` (keystore ফাইলের base64: `base64 -w0 srizoni-release.keystore`)
   - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`srizoni`), `ANDROID_KEY_PASSWORD`
+- Secrets থাকলে workflow signed **AAB** (`srizoni-aab`, Play-র জন্য) ও signed **APK** (`srizoni-apk`, ফোনে টেস্টের জন্য) বানায়। না থাকলে শুধু debug APK (`srizoni-apk-debug`) বানায়।
+- Actions ট্যাবে "Build Android app" → Run workflow দিয়ে হাতেও চালানো যায়।
 
-> **বাকি কাজ:** Workflow এখন keystore বানায় ও `gradlew bundleRelease` চালায়। Signing config `android/app/build.gradle`-এ যোগ করা লাগবে। এটা প্রথম `cap add android`-এর পর করা হবে, আমি পরের ধাপে যোগ করব।
+### Digital Asset Links (শুধু TWA/app-link লাগলে)
+এই Capacitor WebView app-এর জন্য এটা **দরকার নেই**। পরে কখনো TWA বা app link ব্যবহার করলে লাগবে।
 
-### Digital Asset Links (URL bar ছাড়া app খোলার জন্য)
 Keystore থেকে SHA-256 fingerprint নিন:
 ```bash
 keytool -list -v -keystore srizoni-release.keystore -alias srizoni
@@ -150,5 +163,8 @@ keytool -list -v -keystore srizoni-release.keystore -alias srizoni
 
 ## সীমাবদ্ধতা (জেনে রাখুন)
 - Webuzo-তে Node app-এর Restart এখনও হাতে করতে হয়।
-- Android-এর signing config এখনো যোগ করা হয়নি।
+- Android app লোকালি build ও signing যাচাই হয়েছে, কিন্তু আসল ফোনে/emulator-এ চালিয়ে দেখা হয়নি। প্রথম APK ফোনে install করে লোড, status bar ও offline পেজ দেখে নিন।
+- Workflow-র প্রথম আসল GitHub Actions run এখনো হয়নি; fail করলে log দেখে ঠিক করতে হবে।
+- সাইটে এখনো `/privacy` পেজ ও account deletion-এর পথ নেই। Play Console-এ এ দুটো লাগবে। আইনি লেখা আপনার/আইনজীবীর দেওয়া উচিত।
+- Play-র target SDK শর্ত বদলায়; publish-এর আগে Play Console-এ বর্তমান শর্ত মিলিয়ে নিন।
 - Prisma-র binary download বাইরের network থেকে আসে, তাই GitHub Actions-এ build হবে কিন্তু sandbox-এ পুরো build যাচাই করা যায়নি। প্রথম CI run-এর log দেখে ঠিক করতে হবে।

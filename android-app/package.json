@@ -5,13 +5,17 @@
   "description": "Srizoni Android app: Capacitor shell that loads https://srizoni.com",
   "scripts": {
     "cap:sync": "cap sync android",
-    "cap:open": "cap open android"
+    "cap:open": "cap open android",
+    "android:configure": "node scripts/configure-android.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/android": "^8.4.3",
+    "@capacitor/core": "^8.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^8.4.3"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
