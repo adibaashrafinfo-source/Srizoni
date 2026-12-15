@@ -22,6 +22,8 @@ type Row = Record<string, any>;
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
 const RESET = args.includes("--reset");
+// --admin-only: keep ONLY the admin account(s) (same login + password) and the categories. No customers, sellers, products, orders.
+const ADMIN_ONLY = args.includes("--admin-only");
 const exportDir = args.includes("--export-dir") ? args[args.indexOf("--export-dir") + 1] : null;
 const DEFAULT_COMMISSION = Number(process.env.DEFAULT_COMMISSION_PERCENT ?? 3);
 
@@ -55,14 +57,14 @@ async function main() {
   console.log(`v1: ${dbName(v1Url)} (read only)   v2: ${dbName(v2Url)}`);
 
   // ---------- read v1 ----------
-  const [users, vendors, cats, products, images, specs, variants, orders, items, reviews, coupons] = await Promise.all([
+  let [users, vendors, cats, products, images, specs, variants, orders, items, reviews, coupons] = await Promise.all([
     q("SELECT * FROM User ORDER BY createdAt, id"), q("SELECT * FROM Vendor ORDER BY createdAt, id"), q("SELECT * FROM Category ORDER BY id"),
     q("SELECT * FROM Product ORDER BY createdAt, id"), q("SELECT * FROM ProductImage ORDER BY productId, sortOrder"), q("SELECT * FROM ProductSpec ORDER BY productId, sortOrder"),
     q("SELECT * FROM ProductVariant ORDER BY productId, sortOrder"), q("SELECT * FROM `Order` ORDER BY createdAt, id"), q("SELECT * FROM OrderItem ORDER BY id"),
     q("SELECT * FROM Review ORDER BY createdAt, id"), q("SELECT * FROM Coupon ORDER BY createdAt, id"),
   ]);
-  const payouts = await q("SELECT * FROM Payout ORDER BY createdAt, id");
-  const contactMessages = await q("SELECT * FROM ContactMessage ORDER BY createdAt, id");
+  let payouts = await q("SELECT * FROM Payout ORDER BY createdAt, id");
+  let contactMessages = await q("SELECT * FROM ContactMessage ORDER BY createdAt, id");
   const unported = {
     courierBookings: await q("SELECT * FROM CourierBooking"),
     addresses: await q("SELECT * FROM Address"),
@@ -70,6 +72,13 @@ async function main() {
     siteLinks: await q("SELECT * FROM SiteLink"),
     heroSlides: await q("SELECT * FROM HeroSlide"),
   };
+
+  if (ADMIN_ONLY) {
+    users = users.filter((u) => u.role === "ADMIN");
+    if (users.length === 0) throw new Error("--admin-only: no ADMIN user found in v1.");
+    vendors = []; products = []; images = []; specs = []; variants = []; orders = []; items = []; reviews = []; coupons = []; payouts = []; contactMessages = [];
+    console.log(`ADMIN-ONLY mode: importing ${users.length} admin account(s) + categories. Customers, sellers, products, orders are NOT imported.`);
+  }
 
   // ---------- id maps (cuid -> int), assigned in a stable order ----------
   const idMap = (rows: Row[]) => new Map(rows.map((r, i) => [r.id as string, i + 1]));
