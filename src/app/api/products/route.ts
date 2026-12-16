@@ -8,9 +8,11 @@ import { productInputSchema, missingCategory, createProduct } from "@/lib/produc
 // GET /api/products?category=&q=&page=  -> storefront product grid
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const category = searchParams.get("category") || undefined;
-  const q = searchParams.get("q") || undefined;
-  const page = Number(searchParams.get("page") || "1");
+  const category = searchParams.get("category")?.slice(0, 100) || undefined;
+  const q = searchParams.get("q")?.slice(0, 100) || undefined;
+  // "abc", "-5" or "1e9" would otherwise reach the database as a bad skip and answer 500.
+  const rawPage = Number(searchParams.get("page") || "1");
+  const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 10_000 ? rawPage : 1;
   const pageSize = PRODUCTS_PAGE_SIZE;
 
   if (isDemoMode) {

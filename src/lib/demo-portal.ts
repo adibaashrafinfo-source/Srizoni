@@ -13,9 +13,6 @@ const DAY = 24 * 60 * 60 * 1000;
 // Fixed reference so the preview renders the same on every request.
 const BASE = Date.UTC(2026, 11, 14);
 
-export const demoPreviewNote =
-  "Design preview: sample data only. Sign-in, saving and payouts switch on once the database is connected.";
-
 type VendorStatus = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
 
 const OWNERS = ["Rafiq Ahmed", "Sharmin Akter", "Mahfuz Hasan", "Tania Islam", "Imran Hossain"];

@@ -52,6 +52,16 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: "This payment is already confirmed." }, { status: 409 });
   }
 
+  // One real transaction pays one order: the same ID on a second live order would get it verified twice.
+  const reference = parsed.data.reference.toUpperCase();
+  const reused = await prisma.order.findFirst({
+    where: { paymentReference: reference, id: { not: order.id }, status: { not: "CANCELLED" } },
+    select: { id: true },
+  });
+  if (reused) {
+    return NextResponse.json({ error: "That transaction ID is already used on another order. Check the ID in your payment message." }, { status: 409 });
+  }
+
   // A failed payment that is sent again goes back to the verification queue.
   const updated = await prisma.order.updateMany({
     where: { id: order.id, paymentStatus: order.paymentStatus, status: { not: "CANCELLED" } },

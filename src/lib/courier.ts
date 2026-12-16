@@ -157,5 +157,3 @@ export function humanCourierStatus(raw: string | null | undefined): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Bookings in these states mean a parcel exists, or may exist, at the courier. */
-export const LIVE_BOOKING_STATUSES: BookingStatus[] = ["pending", "booked"];
