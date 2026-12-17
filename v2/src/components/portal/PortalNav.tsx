@@ -1,6 +1,11 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-export default function PortalNav({ title, links, active }: { title: string; links: [string, string][]; active: string }) {
+export default function PortalNav({ title, links }: { title: string; links: [string, string][]; active?: string }) {
+  const path = usePathname();
+  // The most specific link that matches the current path wins (so /seller/products/new does not also light up /seller/products).
+  const active = links.map(([h]) => h).filter((h) => path === h || path.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0] ?? "";
   return (
     <aside className="h-fit rounded-2xl bg-white p-4 lg:sticky lg:top-20">
       <h2 className="mb-3 px-2 text-[12px] font-bold uppercase tracking-wide text-srizoni-faint">{title}</h2>

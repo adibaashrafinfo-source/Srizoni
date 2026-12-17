@@ -1,28 +1,57 @@
 import Link from "next/link";
+import { Heart, PackageCheck, Truck, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
+import { formatPrice } from "@/lib/utils";
+import { Stat } from "@/components/portal/PortalNav";
 
 export const metadata = { title: "My account" };
 
+const ACTIVE = ["pending", "confirmed", "processing", "shipped"] as const;
+
 export default async function AccountPage() {
   const user = await requireUser();
-  const [row, orderCount, seller] = await Promise.all([db.user.findUnique({ where: { id: user.id } }), db.order.count({ where: { userId: user.id } }), db.seller.findUnique({ where: { userId: user.id } })]);
+  const [row, orders, seller] = await Promise.all([
+    db.user.findUnique({ where: { id: user.id } }),
+    db.order.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { orderNumber: true, status: true, totalAmount: true, createdAt: true, paymentMethod: true, paymentStatus: true } }),
+    db.seller.findUnique({ where: { userId: user.id } }),
+  ]);
+  const active = orders.filter((o) => (ACTIVE as readonly string[]).includes(o.status));
+  const delivered = orders.filter((o) => o.status === "delivered");
+  const spent = delivered.reduce((n, o) => n + Number(o.totalAmount), 0);
+  const toPay = orders.filter((o) => o.paymentMethod !== "cod" && o.paymentStatus === "pending" && o.status !== "cancelled").length;
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <section className="rounded-2xl bg-white p-6">
-        <h1 className="text-[22px] font-extrabold text-srizoni-navy">Hello, {row?.name}</h1>
-        <dl className="mt-3 grid gap-2 text-[14px] sm:grid-cols-2">
-          <div><dt className="text-srizoni-muted">Email</dt><dd className="font-semibold">{row?.email}</dd></div>
-          <div><dt className="text-srizoni-muted">Mobile</dt><dd className="font-semibold">{row?.phone ?? "—"}</dd></div>
-        </dl>
+    <div className="space-y-4">
+      <section className="rounded-2xl bg-gradient-to-r from-srizoni-navy to-srizoni-blue p-6 text-white">
+        <h1 className="text-[22px] font-extrabold">Hello, {row?.name}</h1>
+        <p className="mt-1 text-[13px] text-white/80">{row?.email}{row?.phone ? ` · ${row.phone}` : ""}</p>
       </section>
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Link href="/account/orders" className="rounded-2xl bg-white p-6 text-srizoni-ink hover:shadow-md"><div className="text-[13px] text-srizoni-muted">My orders</div><div className="text-3xl font-extrabold text-srizoni-orange">{orderCount}</div></Link>
-        <div className="rounded-2xl bg-white p-6">
-          <div className="text-[13px] text-srizoni-muted">Selling on Srizoni</div>
-          {seller ? (
-            <div className="mt-1 text-[14px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold">Open seller dashboard</Link> : <span className="font-semibold text-srizoni-orange">{seller.status === "pending" ? "awaiting approval" : "suspended"}</span>}</div>
-          ) : <Link href="/sell" className="mt-1 inline-block text-[14px] font-semibold">Open your shop</Link>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Total orders" value={orders.length} />
+        <Stat label="On the way" value={active.length} tone="orange" />
+        <Stat label="Delivered" value={delivered.length} tone="green" />
+        <Stat label="Spent on delivered orders" value={formatPrice(spent)} />
+      </div>
+      {toPay > 0 ? <div className="rounded-xl border border-srizoni-orange/40 bg-srizoni-orange/5 p-4 text-[13px]"><Wallet size={16} className="mr-1 inline text-srizoni-orange" /> {toPay} order{toPay > 1 ? "s are" : " is"} waiting for payment verification. <Link href="/account/orders" className="font-semibold">Check TrxID details</Link></div> : null}
+      <section className="rounded-2xl bg-white p-5">
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-extrabold text-srizoni-navy">Recent orders</h2><Link href="/account/orders" className="text-[13px] font-semibold">View all</Link></div>
+        {orders.length === 0 ? <p className="text-sm text-srizoni-muted">No orders yet. <Link href="/">Start shopping</Link></p> : (
+          <ul className="divide-y divide-[#eee]">
+            {orders.slice(0, 5).map((o) => (
+              <li key={o.orderNumber} className="flex flex-wrap items-center justify-between gap-2 py-3 text-[14px]">
+                <div><Link href={`/account/orders/${o.orderNumber}`} className="font-bold">{o.orderNumber}</Link><div className="text-[12px] text-srizoni-muted">{o.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div></div>
+                <span className="rounded-full bg-srizoni-bg px-3 py-1 text-[12px] font-bold capitalize">{o.status}</span>
+                <b className="text-srizoni-orange">{formatPrice(Number(o.totalAmount))}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="grid gap-3 sm:grid-cols-3">
+        <Link href="/account/orders" className="flex items-center gap-3 rounded-2xl bg-white p-5 text-srizoni-ink hover:shadow-md"><Truck className="text-srizoni-blue" /><span className="text-[14px] font-semibold">Track my orders</span></Link>
+        <Link href="/wishlist" className="flex items-center gap-3 rounded-2xl bg-white p-5 text-srizoni-ink hover:shadow-md"><Heart className="text-srizoni-pink" /><span className="text-[14px] font-semibold">My wishlist</span></Link>
+        <div className="flex items-center gap-3 rounded-2xl bg-white p-5"><PackageCheck className="shrink-0 text-srizoni-green" />
+          {seller ? <span className="text-[13px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold">Seller dashboard</Link> : <span className="font-semibold text-srizoni-orange">{seller.status === "pending" ? "awaiting approval" : "suspended"}</span>}</span> : <Link href="/sell" className="text-[14px] font-semibold">Open your shop</Link>}
         </div>
       </section>
       <p className="text-center text-[13px] text-srizoni-muted"><Link href="/privacy" className="font-semibold">Privacy policy</Link> · <Link href="/account/delete" className="font-semibold text-srizoni-pink">Delete my account</Link></p>

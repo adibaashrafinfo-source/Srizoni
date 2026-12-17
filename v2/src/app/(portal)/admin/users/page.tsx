@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+
+export const metadata = { title: "Users" };
+const PER = 25;
+const ROLES = ["customer", "seller", "admin"] as const;
+
+export default async function AdminUsers({ searchParams }: { searchParams: { q?: string; role?: string; page?: string } }) {
+  const q = searchParams.q?.trim().slice(0, 100) || undefined;
+  const role = (ROLES as readonly string[]).includes(searchParams.role ?? "") ? (searchParams.role as (typeof ROLES)[number]) : undefined;
+  const page = Math.min(500, Math.max(1, Math.floor(Number(searchParams.page)) || 1));
+  const where = { ...(role ? { role } : {}), ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {}) };
+  const [rows, total] = await Promise.all([
+    db.user.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true, _count: { select: { orders: true } } } }),
+    db.user.count({ where }),
+  ]);
+  const href = (o: Record<string, string | undefined>) => { const p = new URLSearchParams(); const m = { q, role, ...o }; for (const [k, v] of Object.entries(m)) if (v) p.set(k, v); const s = p.toString(); return `/admin/users${s ? `?${s}` : ""}`; };
+  const pages = Math.max(1, Math.ceil(total / PER));
+  return (
+    <div>
+      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Users <span className="text-[13px] font-medium text-srizoni-muted">({total})</span></h1>
+      <form className="mb-4 flex flex-wrap gap-2 rounded-2xl bg-white p-4">
+        <input name="q" defaultValue={q} placeholder="Name, email or mobile" className="min-w-0 flex-1 rounded-lg border border-[#ddd] px-3 py-2 text-sm" />
+        <select name="role" defaultValue={role ?? ""} className="rounded-lg border border-[#ddd] px-3 py-2 text-sm"><option value="">All roles</option>{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}</select>
+        <button className="rounded-full bg-srizoni-navy px-6 py-2 text-sm font-bold text-white hover:bg-srizoni-navy-dark">Filter</button>
+      </form>
+      <div className="overflow-x-auto rounded-2xl bg-white">
+        <table className="w-full text-left text-[13px]">
+          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((u) => (
+              <tr key={u.id} className="border-t border-[#eee]">
+                <td className="px-4 py-3 font-semibold">{u.name}</td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.phone ?? "—"}</td>
+                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${u.role === "admin" ? "bg-srizoni-pink/10 text-srizoni-pink" : u.role === "seller" ? "bg-srizoni-blue/10 text-srizoni-blue" : "bg-srizoni-bg text-srizoni-muted"}`}>{u.role}</span></td>
+                <td className="px-4 py-3">{u._count.orders}</td><td className="px-4 py-3">{u.createdAt.toLocaleDateString("en-GB")}</td>
+              </tr>
+            ))}
+            {rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-8 text-center text-srizoni-muted">No users found.</td></tr> : null}
+          </tbody>
+        </table>
+      </div>
+      {pages > 1 ? <div className="mt-4 flex items-center justify-center gap-3 text-[13px]">{page > 1 ? <Link href={href({ page: String(page - 1) })}>← Previous</Link> : null}<span>Page {page} of {pages}</span>{page < pages ? <Link href={href({ page: String(page + 1) })}>Next →</Link> : null}</div> : null}
+    </div>
+  );
+}

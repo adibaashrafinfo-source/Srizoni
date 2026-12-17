@@ -1,0 +1,31 @@
+import { db } from "@/lib/db";
+import CategoryForm from "@/components/portal/CategoryForm";
+import ToggleButton from "@/components/portal/ToggleButton";
+
+export const metadata = { title: "Categories" };
+
+export default async function AdminCategories() {
+  const all = await db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }], include: { _count: { select: { products: true } } } });
+  const tops = all.filter((c) => !c.parentId);
+  const rows = tops.flatMap((t) => [{ c: t, depth: 0 }, ...all.filter((c) => c.parentId === t.id).map((c) => ({ c, depth: 1 }))]);
+  return (
+    <div>
+      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Categories</h1>
+      <CategoryForm parents={tops.map((t) => ({ id: t.id, name: t.name }))} />
+      <div className="overflow-x-auto rounded-2xl bg-white">
+        <table className="w-full text-left text-[13px]">
+          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Name", "URL", "Order", "Products", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(({ c, depth }) => (
+              <tr key={c.id} className="border-t border-[#eee]">
+                <td className={`px-4 py-3 ${depth ? "pl-10 text-srizoni-muted" : "font-bold"}`}>{depth ? "↳ " : ""}{c.name}</td>
+                <td className="px-4 py-3 text-srizoni-muted">{c.slug}</td><td className="px-4 py-3">{c.sortOrder}</td><td className="px-4 py-3">{c._count.products}</td>
+                <td className="px-4 py-3"><ToggleButton endpoint={`/api/admin/categories/${c.id}`} field="isActive" value={c.isActive} onLabel="Visible — hide" offLabel="Hidden — show" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

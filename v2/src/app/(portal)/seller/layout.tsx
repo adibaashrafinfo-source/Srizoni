@@ -1,7 +1,7 @@
 import PortalNav from "@/components/portal/PortalNav";
 import { requireSeller } from "@/lib/guard";
 
-const LINKS: [string, string][] = [["/seller","Overview"],["/seller/products","Products"],["/seller/products/new","Add product"],["/seller/orders","Orders"],["/seller/payouts","Payouts"]];
+const LINKS: [string, string][] = [["/seller","Overview"],["/seller/analytics","Analytics"],["/seller/products","Products"],["/seller/products/new","Add product"],["/seller/orders","Orders"],["/seller/payouts","Payouts"]];
 
 export default async function SellerLayout({ children }: { children: React.ReactNode }) {
   const { seller } = await requireSeller();
