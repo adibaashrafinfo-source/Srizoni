@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { limit } from "@/lib/rate-limit";
+import { isDemo } from "@/lib/demo/mode";
+import { demoSuggestCategories } from "@/lib/demo/data";
 import { listProducts } from "@/lib/products";
 
 const schema = z.object({ q: z.string().trim().min(2).max(60) });
@@ -15,7 +17,7 @@ export async function GET(req: Request) {
   const q = parsed.data.q;
   const [{ items }, cats] = await Promise.all([
     listProducts({ q, take: 6 }),
-    db.category.findMany({ where: { isActive: true, name: { contains: q } }, take: 3, select: { name: true, slug: true } }),
+    isDemo ? Promise.resolve(demoSuggestCategories(q)) : db.category.findMany({ where: { isActive: true, name: { contains: q } }, take: 3, select: { name: true, slug: true } }),
   ]);
   return NextResponse.json({
     products: items.map((p) => ({ slug: p.slug, title: p.title, image: p.image, price: p.price })),

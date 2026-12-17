@@ -1,0 +1,107 @@
+import { BD_REVIEWERS } from "../../../prisma/data/catalog";
+import { demoCategoriesAll, demoProducts, demoSellers } from "./data";
+
+/**
+ * A stand-in for the Prisma client in design-preview mode: read methods answer from sample rows so the
+ * account, seller and admin pages render with data; anything that would write throws (and src/middleware.ts
+ * already refuses the matching API calls). `where` is honoured only for simple top-level fields.
+ */
+type Row = Record<string, unknown>;
+const DAY = 86_400_000;
+const ago = (days: number) => new Date(Date.now() - days * DAY);
+
+function matches(row: Row, where: Row | undefined): boolean {
+  if (!where) return true;
+  for (const [k, v] of Object.entries(where)) {
+    if (k === "OR") { if (!(v as Row[]).some((w) => matches(row, w))) return false; continue; }
+    if (k === "AND") { if (!(v as Row[]).every((w) => matches(row, w))) return false; continue; }
+    if (k === "NOT") continue;
+    const cell = row[k];
+    if (v === null || typeof v !== "object" || v instanceof Date) { if (cell !== v) return false; continue; }
+    const o = v as Row;
+    if (!("contains" in o || "equals" in o || "in" in o || "notIn" in o || "not" in o || "gte" in o || "lte" in o || "gt" in o || "lt" in o)) continue; // relation filter: ignored
+    if ("contains" in o && !String(cell ?? "").toLowerCase().includes(String(o.contains).toLowerCase())) return false;
+    if ("equals" in o && cell !== o.equals) return false;
+    if ("in" in o && !(o.in as unknown[]).includes(cell)) return false;
+    if ("notIn" in o && (o.notIn as unknown[]).includes(cell)) return false;
+    if ("not" in o && cell === o.not) return false;
+    if ("gte" in o && !((cell as number | Date) >= (o.gte as number | Date))) return false;
+    if ("lte" in o && !((cell as number | Date) <= (o.lte as number | Date))) return false;
+  }
+  return true;
+}
+
+const customer = { id: 1, name: "Demo Shopper", email: "shopper@preview.srizoni", phone: "01712345678", passwordHash: "x", role: "customer", createdAt: ago(60), sessionVersion: 0 };
+export const demoCustomer = { id: 1, name: customer.name, email: customer.email, role: "customer" };
+export const demoAdmin = { id: 7, name: "Preview Admin", email: "admin@preview.srizoni", role: "admin" };
+
+const addr = { fullName: "Demo Shopper", phone: "01712345678", division: "Dhaka", district: "Dhanmondi", address: "House 12, Road 5, Dhanmondi" };
+const P = demoProducts();
+const line = (id: number, pIdx: number, qty: number, sellerId = P[pIdx].sellerId) => ({ id, productId: P[pIdx].id, sellerId, quantity: qty, unitPrice: P[pIdx].price, totalPrice: P[pIdx].price * qty, commissionRate: 3, payoutId: null, product: { id: P[pIdx].id, title: P[pIdx].title, slug: P[pIdx].slug } });
+function order(id: number, num: string, days: number, status: string, method: string, pay: string, items: ReturnType<typeof line>[], ref?: string): Row {
+  const subtotal = items.reduce((n, i) => n + i.totalPrice, 0);
+  const shippingFee = subtotal >= 1500 ? 0 : 60;
+  return { id, orderNumber: num, userId: 1, subtotal, shippingFee, taxAmount: 0, discountAmount: 0, totalAmount: subtotal + shippingFee, paymentMethod: method, paymentStatus: pay, shippingAddress: addr, paymentSender: ref ? "01812345678" : null, paymentReference: ref ?? null, status, createdAt: ago(days), updatedAt: ago(Math.max(0, days - 1)), items, user: { name: customer.name, email: customer.email, phone: customer.phone } };
+}
+const orders: Row[] = [
+  order(1, "SRZ-PV1001", 9, "delivered", "cod", "paid", [line(1, 0, 1), line(2, 5, 2)]),
+  order(2, "SRZ-PV1002", 4, "shipped", "bkash", "paid", [line(3, 1, 1)], "8N7A6D5CPV"),
+  order(3, "SRZ-PV1003", 2, "processing", "nagad", "pending", [line(4, 2, 1), line(5, 7, 1)], "NGD4X9PV21"),
+  order(4, "SRZ-PV1004", 0, "pending", "cod", "pending", [line(6, 3, 1)]),
+];
+
+// Seller 1's sales over the last 30 days, for the seller dashboard and analytics.
+const sellerItems = Array.from({ length: 22 }, (_, i) => {
+  const p = P.filter((x) => x.sellerId === 1)[i % 7];
+  const day = (i * 7) % 29;
+  const status = day > 8 ? "delivered" : day > 4 ? "shipped" : i % 2 ? "processing" : "pending";
+  return { id: 100 + i, sellerId: 1, quantity: 1 + (i % 3), totalPrice: p.price * (1 + (i % 3)), commissionRate: 3, payoutId: null, product: { id: p.id, title: p.title }, order: { orderNumber: `SRZ-PV${2000 + i}`, createdAt: ago(day), status, shippingAddress: addr } };
+});
+
+const users: Row[] = [
+  customer,
+  ...demoSellers().map((s, i) => ({ id: 2 + i, name: s.ownerName, email: s.email, phone: `0171${1000000 + i * 1111}`, role: "seller", createdAt: ago(80 - i), passwordHash: "x" })),
+  { id: 7, name: demoAdmin.name, email: demoAdmin.email, phone: null, role: "admin", createdAt: ago(120), passwordHash: "x" },
+  ...BD_REVIEWERS.slice(0, 12).map((n, i) => ({ id: 8 + i, name: n, email: `${n.toLowerCase()}${i}@customer.preview`, phone: `01${3 + (i % 7)}${String(1000000 + i * 31337).slice(0, 8)}`, role: "customer", createdAt: ago(50 - i * 3), passwordHash: "x" })),
+].map((u) => ({ ...u, _count: { orders: u.id === 1 ? orders.length : (Number(u.id) * 3) % 5 } }));
+
+const sellers: Row[] = [
+  ...demoSellers().map((s, i) => ({ id: s.id, userId: 2 + i, shopName: s.shopName, shopSlug: s.slug, status: "approved", commissionRate: 3, totalSales: 12000 * (i + 1), rating: s.rating, businessCategory: "Marketplace", businessAddress: "Dhaka, Bangladesh", description: null, createdAt: ago(80 - i), user: { name: s.ownerName, email: s.email, phone: null }, _count: { products: P.filter((p) => p.sellerId === s.id).length } })),
+  { id: 6, userId: 99, shopName: "New Wave Traders", shopSlug: "new-wave-traders", status: "pending", commissionRate: 3, totalSales: 0, rating: null, businessCategory: "Fashion", businessAddress: "Chattogram", description: "Wholesale fashion", createdAt: ago(1), user: { name: "Sabbir Hasan", email: "sabbir@preview.srizoni", phone: "01911223344" }, _count: { products: 0 } },
+];
+
+const allCats = demoCategoriesAll();
+const categories: Row[] = allCats.map((c, i) => ({ parent: c.parentId ? { name: allCats.find((x) => x.id === c.parentId)!.name, slug: allCats.find((x) => x.id === c.parentId)!.slug } : null, id: c.id, name: c.name, slug: c.slug, icon: c.icon, parentId: c.parentId, sortOrder: c.parentId ? i % 3 : i, isActive: true, _count: { products: P.filter((p) => p.categoryId === c.id).length } }));
+const promos: Row[] = [
+  { id: 1, code: "WELCOME10", discountType: "percentage", discountValue: 10, minOrderAmount: 0, maxUses: 1000, usedCount: 42, expiresAt: null, isActive: true },
+  { id: 2, code: "SRIZONI20", discountType: "percentage", discountValue: 20, minOrderAmount: 2000, maxUses: 500, usedCount: 11, expiresAt: null, isActive: true },
+  { id: 3, code: "FREESHIP", discountType: "fixed", discountValue: 60, minOrderAmount: 0, maxUses: 1000, usedCount: 87, expiresAt: null, isActive: true },
+];
+
+const tables: Record<string, Row[]> = { user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
+
+function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Number(r[field] ?? 0), 0); }
+
+function read(model: string, method: string, args: Row = {}): unknown {
+  let rows = (tables[model] ?? []).filter((r) => matches(r, args.where as Row | undefined));
+  if (model === "product") rows = P.filter((p) => matches(p as unknown as Row, args.where as Row | undefined)).map((p) => ({ ...p, stockQuantity: p.stock, isActive: true, isFeatured: p.featured, sku: `SRZ-${1000 + p.seq}`, sellerId: p.sellerId, images: [{ imageUrl: p.image }], seller: { shopName: p.seller.shopName } })) as unknown as Row[];
+  switch (method) {
+    case "count": return rows.length;
+    case "findMany": { const skip = Number(args.skip ?? 0); const take = args.take === undefined ? undefined : Number(args.take); return rows.slice(skip, take === undefined ? undefined : skip + take); }
+    case "findFirst": case "findUnique": case "findFirstOrThrow": case "findUniqueOrThrow": return rows[0] ?? null;
+    case "aggregate": return { _sum: { totalAmount: sum(rows, "totalAmount"), totalPrice: sum(rows, "totalPrice") }, _avg: {}, _count: rows.length };
+    case "groupBy": return [];
+    default: throw new Error("Design preview: saving is switched off.");
+  }
+}
+
+const model = (name: string) => new Proxy({}, { get: (_t, method: string) => async (args?: Row) => read(name, method, args) });
+
+export const demoDb = new Proxy({}, {
+  get: (_t, prop: string) => {
+    if (prop === "$transaction") return () => { throw new Error("Design preview: saving is switched off."); };
+    if (prop === "then" || typeof prop === "symbol") return undefined;
+    if (prop.startsWith("$")) return async () => undefined;
+    return model(prop);
+  },
+}) as never;

@@ -10,6 +10,7 @@ import RatingSummary from "@/components/review/RatingSummary";
 import ReviewList from "@/components/review/ReviewList";
 import { getProductDetail, listRelated, listReviews } from "@/lib/products";
 import { db } from "@/lib/db";
+import { isDemo } from "@/lib/demo/mode";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const p = await getProductDetail(params.slug);
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ProductPage({ params }: { params: { slug: string } }) {
   const product = await getProductDetail(params.slug);
   if (!product) notFound();
-  const cat = await db.category.findUnique({ where: { slug: product.category.slug }, select: { id: true } });
+  const cat = isDemo ? null : await db.category.findUnique({ where: { slug: product.category.slug }, select: { id: true } });
   const [related, reviews] = await Promise.all([listRelated(product.id, cat?.id), listReviews(product.id)]);
 
   const card = { id: product.id, title: product.title, slug: product.slug, image: product.image, price: product.price, originalPrice: product.originalPrice, discount: product.discount, rating: product.rating, reviewCount: product.reviewCount, badge: product.badge, soldCount: product.soldCount };

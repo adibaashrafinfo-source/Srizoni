@@ -21,7 +21,7 @@ export default function MobileTabBar() {
     { href: "/account", label: "My account", icon: User, match: (p: string) => p.startsWith("/account") },
   ];
   return (
-    <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e5e5e5] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Quick tabs" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e5e5e5] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       {tabs.map(({ href, label, icon: Icon, match }) => {
         const on = match(path);
         return (

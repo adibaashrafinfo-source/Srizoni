@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { isDemo } from "@/lib/demo/mode";
+import * as demo from "@/lib/demo/data";
 import { discountPercent } from "@/lib/utils";
 import type { CategoryData, DealData, ProductCardData, ProductDetail, ReviewData } from "@/types";
 
@@ -71,6 +73,7 @@ function orderFor(sort: SortKey | undefined): Prisma.ProductOrderByWithRelationI
 }
 
 export async function listProducts(query: ProductQuery): Promise<{ items: ProductCardData[]; total: number }> {
+  if (isDemo) return demo.demoListProducts(query);
   const where: Prisma.ProductWhereInput = { isActive: true, seller: { status: "approved" } };
   if (query.category) {
     where.category = { OR: [{ slug: query.category }, { parent: { slug: query.category } }] };
@@ -90,11 +93,13 @@ export async function listProducts(query: ProductQuery): Promise<{ items: Produc
 }
 
 export async function listTopCategories(): Promise<CategoryData[]> {
+  if (isDemo) return demo.demoTopCategories();
   const rows = await db.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" } });
   return rows.map((c) => ({ id: c.id, name: c.name, slug: c.slug, icon: c.icon }));
 }
 
 export async function listDeals(take = 6): Promise<DealData[]> {
+  if (isDemo) return demo.demoDeals(take);
   const now = new Date();
   const deals = await db.flashDeal.findMany({
     where: { isActive: true, startTime: { lte: now }, endTime: { gt: now } },
@@ -129,6 +134,7 @@ export async function liveDealFor(productId: number) {
 }
 
 export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
+  if (isDemo) return demo.demoProductDetail(slug);
   const p = await db.product.findFirst({
     where: { slug, isActive: true, seller: { status: "approved" } },
     include: {
@@ -173,6 +179,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
 }
 
 export async function listRelated(productId: number, categoryId: number | undefined, take = 5): Promise<ProductCardData[]> {
+  if (isDemo) return demo.demoRelated(productId, take);
   const base = await db.product.findUnique({ where: { id: productId }, select: { categoryId: true } });
   const sameCategory = await db.product.findMany({
     where: { isActive: true, seller: { status: "approved" }, id: { not: productId }, categoryId: categoryId ?? base?.categoryId },
@@ -191,6 +198,7 @@ export async function listRelated(productId: number, categoryId: number | undefi
 }
 
 export async function listReviews(productId: number, skip = 0, take = 10): Promise<ReviewData[]> {
+  if (isDemo) return demo.demoReviews(productId, skip, take);
   const rows = await db.review.findMany({ where: { productId }, orderBy: { createdAt: "desc" }, skip, take, include: { user: { select: { name: true } } } });
   return rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment, helpfulCount: r.helpfulCount, createdAt: r.createdAt.toISOString(), userName: maskName(r.user.name) }));
 }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { randomInt } from "crypto";
 import { z } from "zod";
+import { isDemo } from "@/lib/demo/mode";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { applyPromo, shippingFor } from "@/lib/pricing";
@@ -38,6 +39,7 @@ class PriceChanged extends Error {
 }
 
 export async function POST(req: Request) {
+  if (isDemo) return NextResponse.json({ orderNumber: "SRZ-PREVIEW1" }, { status: 201 });
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to place your order" }, { status: 401 });
   const limited = limit(req, "checkout", String(session.user.id));

@@ -5,6 +5,7 @@ import FacebookProvider from "next-auth/providers/facebook";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isDemo } from "@/lib/demo/mode";
 import { RULES, clientIp, consume, reset } from "@/lib/rate-limit";
 
 const credentialsSchema = z.object({ identifier: z.string().min(3).max(190), password: z.string().min(1).max(200) });
@@ -47,6 +48,8 @@ export const socialEnabled = {
 
 export const authOptions: NextAuthOptions = {
   providers,
+  // Preview mode has no real sign-ins; a fixed throwaway secret just keeps the session endpoint from erroring.
+  ...(isDemo && !process.env.NEXTAUTH_SECRET ? { secret: "design-preview-only-not-a-secret" } : {}),
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/signin" },
   callbacks: {

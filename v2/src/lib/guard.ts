@@ -1,15 +1,19 @@
+import { isDemo } from "@/lib/demo/mode";
+import { demoAdmin, demoCustomer } from "@/lib/demo/db";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export async function requireUser() {
+  if (isDemo) return demoCustomer as { id: number; name?: string | null; email?: string | null; role?: string };
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/signin");
   return session.user as { id: number; name?: string | null; email?: string | null; role?: string };
 }
 
 export async function requireAdmin() {
+  if (isDemo) return demoAdmin as Awaited<ReturnType<typeof requireUser>>;
   const user = await requireUser();
   if (user.role !== "admin") redirect("/");
   return user;
@@ -17,6 +21,10 @@ export async function requireAdmin() {
 
 /** A seller area needs the role AND an approved shop; a pending or suspended shop is sent to the home page. */
 export async function requireSeller() {
+  if (isDemo) {
+    const seller = await db.seller.findUnique({ where: { id: 1 } });
+    return { user: { id: 2, name: "Rahim Uddin", email: "rahim@seller.preview", role: "seller" }, seller: seller! };
+  }
   const user = await requireUser();
   const seller = await db.seller.findUnique({ where: { userId: user.id } });
   if (!seller || seller.status !== "approved" || user.role !== "seller") redirect("/");

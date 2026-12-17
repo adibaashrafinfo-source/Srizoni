@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import PreviewBar from "@/components/layout/PreviewBar";
+import { isDemo } from "@/lib/demo/mode";
 import Providers from "@/components/Providers";
 import { socialEnabled } from "@/lib/auth";
 
@@ -12,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Providers social={socialEnabled}>{children}</Providers>
+        <Providers social={socialEnabled}>{isDemo ? <PreviewBar /> : null}{children}</Providers>
       </body>
     </html>
   );
