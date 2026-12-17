@@ -32,6 +32,8 @@ const BN = {
   "All rights reserved.": "সর্বস্বত্ব সংরক্ষিত।",
   "Add to Cart": "কার্টে যোগ করুন",
   "Buy Now": "এখনই কিনুন",
+  "Home": "হোম",
+  "Cart": "কার্ট",
 } as const;
 
 export type Key = keyof typeof BN;
