@@ -93,7 +93,7 @@ export default function Header({ variant = "full", categories = [] }: { variant?
             <Link href="/support" className="hidden items-center gap-1 xl:inline-flex"><Headphones size={16} />{t("Support")}</Link>
           ) : null}
           <LanguageSelector className="hidden sm:inline-flex" />
-          <Link href="/wishlist" aria-label={t("Wishlist")} className="relative hidden hover:text-srizoni-pink sm:block">
+          <Link href="/wishlist" aria-label={t("Wishlist")} className={`relative hidden sm:block ${compact ? "text-white hover:text-white" : "text-srizoni-navy hover:text-srizoni-pink"}`}>
             <Heart size={22} />
             {mounted && wishCount > 0 ? <span className="absolute -right-2 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-srizoni-pink px-1 text-[10px] font-bold text-white ring-2 ring-white">{wishCount}</span> : null}
           </Link>

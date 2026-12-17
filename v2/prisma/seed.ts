@@ -27,6 +27,7 @@ async function main() {
 
   // Wipe in dependency order so the seed can be re-run.
   await db.orderItem.deleteMany();
+  await db.payout.deleteMany();
   await db.order.deleteMany();
   await db.cartItem.deleteMany();
   await db.review.deleteMany();

@@ -7,7 +7,7 @@ export default function PortalNav({ title, links }: { title: string; links: [str
   // The most specific link that matches the current path wins (so /seller/products/new does not also light up /seller/products).
   const active = links.map(([h]) => h).filter((h) => path === h || path.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0] ?? "";
   return (
-    <aside className="h-fit rounded-2xl bg-white p-4 lg:sticky lg:top-20">
+    <aside className="h-fit min-w-0 rounded-2xl bg-white p-4 lg:sticky lg:top-20">
       <h2 className="mb-3 px-2 text-[12px] font-bold uppercase tracking-wide text-srizoni-faint">{title}</h2>
       <nav className="flex gap-1 overflow-x-auto no-scrollbar lg:flex-col" aria-label={title}>
         {links.map(([href, label]) => (
