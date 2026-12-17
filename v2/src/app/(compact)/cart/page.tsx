@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
+import FreeShippingBar from "@/components/cart/FreeShippingBar";
 import CartItem from "@/components/cart/CartItem";
 import CartSummary from "@/components/cart/CartSummary";
 import PromoCodeInput from "@/components/cart/PromoCodeInput";
@@ -34,7 +35,7 @@ export default function CartPage() {
     <div>
       <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Shopping Cart ({count} {count === 1 ? "item" : "items"})</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-3">{lines.map((l) => <CartItem key={l.key} line={l} />)}</div>
+        <div className="space-y-3"><FreeShippingBar subtotal={subtotal} />{lines.map((l) => <CartItem key={l.key} line={l} />)}</div>
         <CartSummary subtotal={subtotal} discount={promo?.discount ?? 0} cta={{ label: "Proceed to Checkout", href: promo ? `/checkout?promo=${encodeURIComponent(promo.code)}` : "/checkout" }}>
           <PromoCodeInput subtotal={subtotal} applied={promo} onApply={setPromo} onClear={() => setPromo(null)} />
         </CartSummary>

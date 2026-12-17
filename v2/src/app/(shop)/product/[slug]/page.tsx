@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import ProductImageGallery from "@/components/product/ProductImageGallery";
 import ProductInfo from "@/components/product/ProductInfo";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import RecentlyViewed from "@/components/product/RecentlyViewed";
+import WishlistButton from "@/components/product/WishlistButton";
 import RatingSummary from "@/components/review/RatingSummary";
 import ReviewList from "@/components/review/ReviewList";
 import { getProductDetail, listRelated, listReviews } from "@/lib/products";
@@ -20,6 +22,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const cat = await db.category.findUnique({ where: { slug: product.category.slug }, select: { id: true } });
   const [related, reviews] = await Promise.all([listRelated(product.id, cat?.id), listReviews(product.id)]);
 
+  const card = { id: product.id, title: product.title, slug: product.slug, image: product.image, price: product.price, originalPrice: product.originalPrice, discount: product.discount, rating: product.rating, reviewCount: product.reviewCount, badge: product.badge, soldCount: product.soldCount };
+
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-[12px] text-srizoni-muted">
@@ -29,7 +33,10 @@ export default async function ProductPage({ params }: { params: { slug: string }
       </nav>
 
       <section className="grid gap-6 rounded-2xl bg-white p-4 md:p-6 lg:grid-cols-2">
-        <ProductImageGallery images={product.images} title={product.title} />
+        <div className="relative">
+          <ProductImageGallery images={product.images} title={product.title} />
+          <WishlistButton product={card} className="absolute right-2 top-2 z-10 h-10 w-10" />
+        </div>
         <ProductInfo product={product} />
       </section>
 
@@ -57,6 +64,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       </section>
 
       <RelatedProducts products={related} />
+      <RecentlyViewed track={card} />
     </div>
   );
 }

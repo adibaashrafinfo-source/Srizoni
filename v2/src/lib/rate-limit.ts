@@ -42,6 +42,7 @@ export const RULES = {
   checkout: { limit: 15, windowMs: 10 * MINUTE }, // per signed-in user
   review: { limit: 20, windowMs: HOUR }, // per signed-in user
   coupon: { limit: 60, windowMs: 10 * MINUTE }, // per address: stops coupon-code guessing
+  suggest: { limit: 120, windowMs: MINUTE }, // per address: search-box suggestions
   cartAdd: { limit: 200, windowMs: 10 * MINUTE }, // per address: stops bots creating carts in bulk
   forgotIp: { limit: 10, windowMs: HOUR }, // reset-link requests per address
   forgotEmail: { limit: 3, windowMs: HOUR }, // reset-link emails per account, so nobody can flood an inbox

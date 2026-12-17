@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
+import WishlistButton from "@/components/product/WishlistButton";
 import RatingStars from "@/components/ui/RatingStars";
 import PriceDisplay from "@/components/ui/PriceDisplay";
 import { formatSold } from "@/lib/utils";
@@ -36,6 +37,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           {product.starStore ? <span className="inline-block rounded bg-srizoni-green/10 px-1.5 py-0.5 text-[10px] font-bold text-srizoni-green">5 Star Store</span> : null}
         </div>
       </Link>
+      <WishlistButton product={product} className="absolute right-2 top-2" />
       <button onClick={addToCart} aria-label={`Add ${product.title} to cart`} className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-srizoni-orange text-white opacity-100 shadow-md transition hover:bg-srizoni-orange-dark md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100">
         <ShoppingCart size={16} />
       </button>
