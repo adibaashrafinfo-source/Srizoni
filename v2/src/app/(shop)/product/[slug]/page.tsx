@@ -6,6 +6,7 @@ import ProductInfo from "@/components/product/ProductInfo";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import WishlistButton from "@/components/product/WishlistButton";
+import T from "@/components/layout/T";
 import RatingSummary from "@/components/review/RatingSummary";
 import ReviewList from "@/components/review/ReviewList";
 import { getProductDetail, listRelated, listReviews } from "@/lib/products";
@@ -43,11 +44,11 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl bg-white p-4 md:p-6">
-          <h2 className="mb-3 text-lg font-extrabold text-srizoni-navy">Description</h2>
+          <h2 className="mb-3 text-lg font-extrabold text-srizoni-navy"><T k="Description" /></h2>
           <p className="whitespace-pre-line text-[14px] leading-7 text-srizoni-ink">{product.description ?? "No description provided."}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 md:p-6">
-          <h2 className="mb-3 text-lg font-extrabold text-srizoni-navy">Specifications</h2>
+          <h2 className="mb-3 text-lg font-extrabold text-srizoni-navy"><T k="Specifications" /></h2>
           {product.specs.length ? (
             <dl className="divide-y divide-[#eee] text-[13px]">
               {product.specs.map((s) => (
@@ -59,7 +60,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       </section>
 
       <section id="reviews" className="rounded-2xl bg-white p-4 md:p-6">
-        <h2 className="mb-4 text-lg font-extrabold text-srizoni-navy">Customer reviews</h2>
+        <h2 className="mb-4 text-lg font-extrabold text-srizoni-navy"><T k="Customer reviews" /></h2>
         <RatingSummary product={product} />
         <div className="mt-4 border-t border-[#eee] pt-2"><ReviewList slug={product.slug} initial={reviews} total={product.reviewCount} /></div>
       </section>
