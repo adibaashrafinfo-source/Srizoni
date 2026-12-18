@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import T from "./T";
-import { Facebook, Instagram, Youtube, Twitter } from "lucide-react";
+import { Apple, Facebook, Instagram, Play, Youtube, Twitter } from "lucide-react";
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]] },
@@ -27,9 +27,14 @@ export default function Footer() {
         ))}
         <div>
           <h3 className="mb-3 text-sm font-bold text-white"><T k="Download the Srizoni App" /></h3>
-          <div className="flex flex-col gap-2">
-            <span className="w-fit rounded-lg border border-white/30 bg-black px-4 py-2 text-[12px] font-semibold text-white">Get it on Google Play</span>
-            <span className="w-fit rounded-lg border border-white/30 bg-black px-4 py-2 text-[12px] font-semibold text-white">Download on the App Store</span>
+          <ul className="mb-3 space-y-1.5 text-[13px]">
+            {["Price-drop alerts", "Exclusive offers", "Track orders any time"].map((x) => (
+              <li key={x} className="flex items-center gap-2 text-white/80"><span className="h-2 w-2 rounded-full bg-srizoni-mint" />{x}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-black px-3 py-1.5 text-[11px] font-semibold leading-tight text-white"><Play size={16} className="fill-white" /><span>Get it on<br /><b className="text-[13px]">Google Play</b></span></span>
+            <span className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-black px-3 py-1.5 text-[11px] font-semibold leading-tight text-white"><Apple size={16} className="fill-white" /><span>Download on the<br /><b className="text-[13px]">App Store</b></span></span>
           </div>
           <h3 className="mb-2 mt-5 text-sm font-bold text-white"><T k="Connect with us" /></h3>
           <div className="flex gap-3">
@@ -41,10 +46,8 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4 text-[12px]">
-          <div className="flex items-center gap-3">
-            <span className="rounded-md bg-white px-2 py-1"><Image src="/logo.webp" alt="Srizoni" width={100} height={32} className="h-7 w-auto" /></span>
-            <span>© {new Date().getFullYear()} Srizoni.com. <T k="All rights reserved." /></span>
-          </div>
+          <span className="rounded-md bg-white px-2 py-1"><Image src="/logo.webp" alt="Srizoni" width={100} height={32} className="h-7 w-auto" /></span>
+          <span className="order-last w-full text-center sm:order-none sm:w-auto">© {new Date().getFullYear()} Srizoni.com. <T k="All rights reserved." /> · <Link href="/terms" className="text-white/80 hover:text-white">Terms of use</Link> · <Link href="/privacy" className="text-white/80 hover:text-white">Privacy policy</Link></span>
           <div className="flex gap-2">
             {PAY.map((p) => (
               <span key={p} className="rounded bg-white px-2.5 py-1 text-[11px] font-bold text-srizoni-navy">{p}</span>

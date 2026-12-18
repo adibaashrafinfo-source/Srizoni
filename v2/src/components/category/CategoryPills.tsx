@@ -6,8 +6,8 @@ export default function CategoryPills({ categories, active, onChange }: { catego
   const on = "border-srizoni-navy bg-srizoni-navy text-white";
   const off = "border-[#ddd] bg-white text-srizoni-ink hover:border-srizoni-navy";
   return (
-    <div className="no-scrollbar flex gap-2 overflow-x-auto py-1" role="tablist" aria-label="Product categories">
-      <button role="tab" aria-selected={active === null} className={`${base} ${active === null ? on : off}`} onClick={() => onChange(null)}>All</button>
+    <div className="no-scrollbar flex gap-2.5 overflow-x-auto py-1 md:justify-center" role="tablist" aria-label="Product categories">
+      <button role="tab" aria-selected={active === null} className={`${base} ${active === null ? on : off}`} onClick={() => onChange(null)}>Recommended</button>
       {categories.map((c) => (
         <button key={c.id} role="tab" aria-selected={active === c.slug} className={`${base} ${active === c.slug ? on : off}`} onClick={() => onChange(c.slug)}>{c.name}</button>
       ))}

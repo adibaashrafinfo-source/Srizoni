@@ -52,10 +52,10 @@ export default function ExploreSection({ categories, initial, initialTotal }: { 
   const hasMore = items.length < total;
 
   return (
-    <section aria-labelledby="explore-title" className="rounded-2xl bg-white p-4 md:p-6">
+    <section aria-labelledby="explore-title" className="pt-2">
       <div className="mb-4 text-center">
         <h2 id="explore-title" className="text-[22px] font-extrabold uppercase text-srizoni-navy">Explore your interests</h2>
-        <p className="mt-1 text-[13px] text-srizoni-muted">Handpicked products from trusted sellers across Bangladesh</p>
+        <p className="mt-1 text-[13px] text-srizoni-muted">Smart Shopping. Better Living.</p>
       </div>
       <CategoryPills categories={categories} active={active} onChange={select} />
       <div className="mt-4">
