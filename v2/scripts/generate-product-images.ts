@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { PRODUCTS } from "../prisma/data/catalog";
 import { slugify } from "../src/lib/slug";
+import { iconFor } from "./product-icons";
 
 const OUT = path.join(__dirname, "..", "public", "images", "products");
 mkdirSync(OUT, { recursive: true });
@@ -91,11 +92,12 @@ const ICONS: Record<string, ((a: string) => string)[]> = {
   ],
 };
 
-function svg(slug: string, cat: string, n: number): string {
+function svg(slug: string, cat: string, n: number, title: string): string {
   const [light, mid, deep] = PALETTE[cat] ?? PALETTE.electronics;
   const icons = ICONS[cat] ?? ICONS.electronics;
   const h = hash(`${slug}:${n}`);
-  const icon = icons[(hash(slug) + n) % icons.length](deep);
+  const specific = iconFor(title);
+  const icon = (specific ?? icons[(hash(slug) + n) % icons.length])(deep);
   const angle = [135, 160, 110, 200][n % 4];
   const rot = ((h % 9) - 4) * 2.2;
   const scale = (0.86 + ((h >> 4) % 14) / 100).toFixed(2);
@@ -115,7 +117,7 @@ let count = 0;
 for (const p of PRODUCTS) {
   const slug = slugify(p.title);
   for (let n = 0; n < 4; n++) {
-    writeFileSync(path.join(OUT, `${slug}-${n + 1}.svg`), svg(slug, p.cat, n));
+    writeFileSync(path.join(OUT, `${slug}-${n + 1}.svg`), svg(slug, p.cat, n, p.title));
     count++;
   }
 }

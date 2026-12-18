@@ -2,5 +2,5 @@
 <defs><linearGradient id="g" gradientTransform="rotate(160 .5 .5)"><stop offset="0" stop-color="#fff0f7"/><stop offset="1" stop-color="#fbc4de"/></linearGradient></defs>
 <rect width="800" height="800" fill="url(#g)"/><circle cx="163" cy="78" r="133" fill="#fbc4de" opacity="0.28"/><circle cx="491" cy="620" r="114" fill="#fbc4de" opacity="0.35000000000000003"/><circle cx="85" cy="85" r="100" fill="#fbc4de" opacity="0.42000000000000004"/>
 <ellipse cx="400" cy="690" rx="180.6" ry="22" fill="rgba(15,23,42,0.12)"/>
-<g transform="translate(400 400) rotate(-6.6000000000000005) scale(1.76) translate(-200 -200)"><rect x="100" y="155" width="200" height="150" rx="24" fill="#ffffff" stroke="#be185d" stroke-width="7"/><path d="M150 155v-24a50 50 0 0 1 100 0v24" fill="none" stroke="#be185d" stroke-width="12" stroke-linecap="round"/><circle cx="200" cy="228" r="14" fill="#be185d"/></g>
+<g transform="translate(400 400) rotate(-6.6000000000000005) scale(1.76) translate(-200 -200)"><path d="M150 150v-26a50 50 0 0 1 100 0v26" fill="none" stroke="#be185d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 150h200l20 140H80z" fill="#ffffff" stroke="#be185d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><rect x="175" y="185" width="50" height="34" rx="8" fill="#be185d" opacity="0.5"/></g>
 </svg>
