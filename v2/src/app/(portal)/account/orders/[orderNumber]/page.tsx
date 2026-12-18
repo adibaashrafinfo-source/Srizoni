@@ -12,7 +12,7 @@ type Address = { fullName?: string; phone?: string; address?: string; district?:
 
 export default async function OrderTrackPage({ params }: { params: { orderNumber: string } }) {
   const user = await requireUser();
-  const o = await db.order.findFirst({ where: { orderNumber: params.orderNumber, userId: user.id }, include: { items: { include: { product: { select: { title: true, slug: true } } } } } });
+  const o = await db.order.findFirst({ where: { orderNumber: params.orderNumber, userId: user.id }, include: { events: { orderBy: { createdAt: "asc" } }, items: { include: { product: { select: { title: true, slug: true } } } } } });
   if (!o) notFound();
   const a = (o.shippingAddress ?? {}) as Address;
   const addr = [a.address, a.district, a.division].filter(Boolean).join(", ");
@@ -20,7 +20,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
   return (
     <div className="space-y-4">
       <div><Link href="/account/orders" className="text-[13px]">← My orders</Link><h1 className="mt-1 text-[22px] font-extrabold text-srizoni-navy">Order {o.orderNumber}</h1><p className="text-[13px] text-srizoni-muted">Placed {o.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {o.paymentMethod.toUpperCase()} · payment {o.paymentStatus}</p></div>
-      <section className="rounded-2xl bg-white p-5"><OrderTimeline status={o.status} /></section>
+      <section className="rounded-2xl bg-white p-5"><OrderTimeline status={o.status} events={o.events} placedAt={o.createdAt} /></section>
       {o.paymentMethod !== "cod" && o.status !== "cancelled" && (o.paymentStatus === "pending" || o.paymentStatus === "failed") ? <section className="rounded-2xl bg-white p-5"><PaymentForm id={o.id} sender={o.paymentSender} reference={o.paymentReference} /></section> : null}
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy">Delivery address</h2><p className="text-[14px] font-semibold">{a.fullName}</p><p className="text-[13px] text-srizoni-muted">{a.phone}</p><p className="mt-1 text-[13px]">{addr || "—"}</p></section>

@@ -230,7 +230,8 @@ model Order {
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
-  items OrderItem[]
+  items  OrderItem[]
+  events OrderEvent[]
 
   @@index([userId, createdAt])
   @@index([paymentReference])
@@ -359,4 +360,16 @@ model SiteSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("site_settings")
+}
+
+/// One row each time an order enters a status, so tracking can show when every step happened.
+model OrderEvent {
+  id        Int         @id @default(autoincrement())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int         @map("order_id")
+  status    OrderStatus
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
 }

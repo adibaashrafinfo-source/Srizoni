@@ -116,6 +116,7 @@ export async function POST(req: Request) {
           paymentReference: paymentReference ?? null,
           paymentStatus: "pending", // bKash/Nagad are verified manually by an admin; COD is paid on delivery
           shippingAddress: address,
+          events: { create: { status: "pending" } },
           items: {
             create: lines.map((l) => ({
               productId: l.p.id,

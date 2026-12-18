@@ -15,6 +15,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   await db.$transaction(async (tx) => {
     await tx.order.update({ where: { id: order.id }, data: parsed.data });
+    if (parsed.data.status && parsed.data.status !== order.status) await tx.orderEvent.create({ data: { orderId: order.id, status: parsed.data.status } });
     // Cancelling or returning an order puts its stock back (once: only when it was not already in that state).
     const releasing = (parsed.data.status === "cancelled" || parsed.data.status === "returned") && order.status !== "cancelled" && order.status !== "returned";
     if (releasing) {

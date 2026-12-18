@@ -38,10 +38,11 @@ export const demoAdmin = { id: 7, name: "Preview Admin", email: "admin@preview.s
 const addr = { fullName: "Demo Shopper", phone: "01712345678", division: "Dhaka", district: "Dhanmondi", address: "House 12, Road 5, Dhanmondi" };
 const P = demoProducts();
 const line = (id: number, pIdx: number, qty: number, sellerId = P[pIdx].sellerId) => ({ id, productId: P[pIdx].id, sellerId, quantity: qty, unitPrice: P[pIdx].price, totalPrice: P[pIdx].price * qty, commissionRate: 3, payoutId: null, product: { id: P[pIdx].id, title: P[pIdx].title, slug: P[pIdx].slug } });
+const STEP_ORDER = ["pending", "confirmed", "processing", "shipped", "delivered"];
 function order(id: number, num: string, days: number, status: string, method: string, pay: string, items: ReturnType<typeof line>[], ref?: string): Row {
   const subtotal = items.reduce((n, i) => n + i.totalPrice, 0);
   const shippingFee = subtotal >= 1500 ? 0 : 60;
-  return { id, orderNumber: num, userId: 1, subtotal, shippingFee, taxAmount: 0, discountAmount: 0, totalAmount: subtotal + shippingFee, paymentMethod: method, paymentStatus: pay, shippingAddress: addr, paymentSender: ref ? "01812345678" : null, paymentReference: ref ?? null, status, createdAt: ago(days), updatedAt: ago(Math.max(0, days - 1)), items, user: { name: customer.name, email: customer.email, phone: customer.phone } };
+  return { id, orderNumber: num, userId: 1, subtotal, shippingFee, taxAmount: 0, discountAmount: 0, totalAmount: subtotal + shippingFee, paymentMethod: method, paymentStatus: pay, shippingAddress: addr, paymentSender: ref ? "01812345678" : null, paymentReference: ref ?? null, status, createdAt: ago(days), updatedAt: ago(Math.max(0, days - 1)), items, events: STEP_ORDER.slice(0, Math.max(1, STEP_ORDER.indexOf(status) + 1)).map((st, n) => ({ status: st, createdAt: new Date(Date.now() - days * DAY + n * 9 * 3_600_000) })), user: { name: customer.name, email: customer.email, phone: customer.phone } };
 }
 const orders: Row[] = [
   order(1, "SRZ-PV1001", 9, "delivered", "cod", "paid", [line(1, 0, 1), line(2, 5, 2)]),
