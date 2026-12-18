@@ -351,3 +351,12 @@ model ContactMessage {
   @@index([email])
   @@map("contact_messages")
 }
+
+/// Admin-editable storefront copy (announcement bar, trust bar, pay-later banner). One row per key.
+model SiteSetting {
+  key       String   @id @db.VarChar(60)
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}

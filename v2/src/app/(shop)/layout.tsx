@@ -4,16 +4,17 @@ import TrustBar from "@/components/layout/TrustBar";
 import MobileTabBar from "@/components/layout/MobileTabBar";
 import Footer from "@/components/layout/Footer";
 import { listTopCategories } from "@/lib/products";
+import { getSiteContent } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const categories = await listTopCategories();
+  const [categories, site] = await Promise.all([listTopCategories(), getSiteContent()]);
   return (
     <>
-      <AnnouncementBar />
+      <AnnouncementBar content={site.announcement} />
       <Header categories={categories} />
-      <TrustBar />
+      <TrustBar content={site.trust} />
       <main className="mx-auto max-w-page px-4 py-6 pb-24 md:pb-6">{children}</main>
       <Footer />
       <MobileTabBar />

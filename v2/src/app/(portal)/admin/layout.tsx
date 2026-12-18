@@ -1,7 +1,7 @@
 import PortalNav from "@/components/portal/PortalNav";
 import { requireAdmin } from "@/lib/guard";
 
-const LINKS: [string, string][] = [["/admin", "Overview"], ["/admin/sellers", "Sellers"], ["/admin/orders", "Orders"], ["/admin/payouts", "Payouts"], ["/admin/products", "Products"], ["/admin/messages", "Messages"], ["/admin/promos", "Promo codes"], ["/admin/deals", "Flash deals"], ["/admin/categories", "Categories"], ["/admin/users", "Users"]];
+const LINKS: [string, string][] = [["/admin", "Overview"], ["/admin/sellers", "Sellers"], ["/admin/orders", "Orders"], ["/admin/payouts", "Payouts"], ["/admin/products", "Products"], ["/admin/messages", "Messages"], ["/admin/promos", "Promo codes"], ["/admin/deals", "Flash deals"], ["/admin/categories", "Categories"], ["/admin/users", "Users"], ["/admin/site", "Storefront text"]];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
