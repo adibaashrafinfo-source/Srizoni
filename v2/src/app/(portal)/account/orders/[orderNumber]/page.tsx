@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
+import T from "@/components/layout/T";
+import LocalDate from "@/components/layout/LocalDate";
 import OrderTimeline from "@/components/portal/OrderTimeline";
 import PaymentForm from "@/components/portal/PaymentForm";
 
@@ -19,20 +21,20 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
   const row = "flex justify-between text-[14px]";
   return (
     <div className="space-y-4">
-      <div><Link href="/account/orders" className="text-[13px]">← My orders</Link><h1 className="mt-1 text-[22px] font-extrabold text-srizoni-navy">Order {o.orderNumber}</h1><p className="text-[13px] text-srizoni-muted">Placed {o.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · {o.paymentMethod.toUpperCase()} · payment {o.paymentStatus}</p></div>
+      <div><Link href="/account/orders" className="text-[13px]"><T k="← My orders" /></Link><h1 className="mt-1 text-[22px] font-extrabold text-srizoni-navy"><T k="Order {n}" v={{ n: o.orderNumber }} /></h1><p className="text-[13px] text-srizoni-muted"><T k="Placed" /> <LocalDate value={o.createdAt} style="datetime" /> · {o.paymentMethod.toUpperCase()} · <T k="payment" /> <T k={o.paymentStatus} /></p></div>
       <section className="rounded-2xl bg-white p-5"><OrderTimeline status={o.status} events={o.events} placedAt={o.createdAt} /></section>
       {o.paymentMethod !== "cod" && o.status !== "cancelled" && (o.paymentStatus === "pending" || o.paymentStatus === "failed") ? <section className="rounded-2xl bg-white p-5"><PaymentForm id={o.id} sender={o.paymentSender} reference={o.paymentReference} /></section> : null}
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy">Delivery address</h2><p className="text-[14px] font-semibold">{a.fullName}</p><p className="text-[13px] text-srizoni-muted">{a.phone}</p><p className="mt-1 text-[13px]">{addr || "—"}</p></section>
-        <section className="space-y-2 rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy">Payment summary</h2>
-          <div className={row}><span className="text-srizoni-muted">Subtotal</span><span>{formatPrice(Number(o.subtotal))}</span></div>
-          <div className={row}><span className="text-srizoni-muted">Shipping</span><span>{Number(o.shippingFee) === 0 ? "Free" : formatPrice(Number(o.shippingFee))}</span></div>
-          {Number(o.discountAmount) > 0 ? <div className={row}><span className="text-srizoni-muted">Discount</span><span className="text-srizoni-green">-{formatPrice(Number(o.discountAmount))}</span></div> : null}
-          <div className={`${row} border-t border-[#eee] pt-2 font-bold`}><span>Total</span><span className="text-srizoni-orange">{formatPrice(Number(o.totalAmount))}</span></div>
-          {o.paymentReference ? <p className="text-[12px] text-srizoni-muted">TrxID <b className="text-srizoni-ink">{o.paymentReference}</b> from {o.paymentSender}</p> : null}
+        <section className="rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy"><T k="Delivery address" /></h2><p className="text-[14px] font-semibold">{a.fullName}</p><p className="text-[13px] text-srizoni-muted">{a.phone}</p><p className="mt-1 text-[13px]">{addr || "—"}</p></section>
+        <section className="space-y-2 rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy"><T k="Payment summary" /></h2>
+          <div className={row}><span className="text-srizoni-muted"><T k="Subtotal" /></span><span>{formatPrice(Number(o.subtotal))}</span></div>
+          <div className={row}><span className="text-srizoni-muted"><T k="Shipping" /></span><span>{Number(o.shippingFee) === 0 ? <T k="Free" /> : formatPrice(Number(o.shippingFee))}</span></div>
+          {Number(o.discountAmount) > 0 ? <div className={row}><span className="text-srizoni-muted"><T k="Discount" /></span><span className="text-srizoni-green">-{formatPrice(Number(o.discountAmount))}</span></div> : null}
+          <div className={`${row} border-t border-[#eee] pt-2 font-bold`}><span><T k="Total" /></span><span className="text-srizoni-orange">{formatPrice(Number(o.totalAmount))}</span></div>
+          {o.paymentReference ? <p className="text-[12px] text-srizoni-muted"><T k="TrxID {ref} from {sender}" v={{ ref: o.paymentReference, sender: o.paymentSender ?? "" }} /></p> : null}
         </section>
       </div>
-      <section className="rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy">Items</h2>
+      <section className="rounded-2xl bg-white p-5"><h2 className="mb-2 font-extrabold text-srizoni-navy"><T k="Items" /></h2>
         <ul className="divide-y divide-[#eee] text-[14px]">{o.items.map((i) => <li key={i.id} className="flex justify-between gap-3 py-2"><Link href={`/product/${i.product.slug}`} className="truncate">{i.product.title} × {i.quantity}</Link><span>{formatPrice(Number(i.totalPrice))}</span></li>)}</ul>
       </section>
     </div>

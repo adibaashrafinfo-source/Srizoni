@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import CartSummary from "@/components/cart/CartSummary";
 import { cartSubtotal, useCart } from "@/store/cartStore";
+import { useT } from "@/components/layout/useT";
+import { rich } from "@/lib/rich";
 import { useToast } from "@/store/toastStore";
 import { useUi } from "@/store/uiStore";
 import { formatPrice } from "@/lib/utils";
@@ -17,6 +19,7 @@ const METHODS = [
 ] as const;
 
 function CheckoutInner() {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const { data: session, status } = useSession();
@@ -61,19 +64,19 @@ function CheckoutInner() {
     setBusy(false);
     const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string; code?: string; lines?: { productId: number; variantIds?: number[]; unit: number }[] };
     if (data.code === "PRICE_CHANGED" && data.lines) reprice(data.lines);
-    if (!res.ok || !data.orderNumber) return show(data.error ?? "Could not place the order", "error");
+    if (!res.ok || !data.orderNumber) return show(data.error ?? t("Could not place the order"), "error");
     clear();
     router.push(`/order-success?order=${encodeURIComponent(data.orderNumber)}&method=${method}`);
   }
 
   if (!mounted || status === "loading") return <div className="h-64" aria-busy />;
-  if (lines.length === 0) return <div className="rounded-2xl bg-white py-16 text-center text-sm">Your cart is empty. <Link href="/">Continue shopping</Link></div>;
+  if (lines.length === 0) return <div className="rounded-2xl bg-white py-16 text-center text-sm">{t("Your cart is empty.")} <Link href="/">{t("Continue shopping")}</Link></div>;
   if (!session?.user) {
     return (
       <div className="rounded-2xl bg-white py-16 text-center">
-        <h1 className="text-xl font-extrabold text-srizoni-navy">Sign in to check out</h1>
-        <p className="mt-1 text-sm text-srizoni-muted">Your cart is saved on this device.</p>
-        <button onClick={openSignIn} className="mt-5 rounded-full bg-srizoni-orange px-8 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark">Sign in</button>
+        <h1 className="text-xl font-extrabold text-srizoni-navy">{t("Sign in to check out")}</h1>
+        <p className="mt-1 text-sm text-srizoni-muted">{t("Your cart is saved on this device.")}</p>
+        <button onClick={openSignIn} className="mt-5 rounded-full bg-srizoni-orange px-8 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark">{t("Sign in")}</button>
       </div>
     );
   }
@@ -85,48 +88,52 @@ function CheckoutInner() {
 
   return (
     <div>
-      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Checkout</h1>
+      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">{t("Checkout")}</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
           <section className="space-y-3 rounded-xl border border-[#eee] bg-white p-5">
-            <h2 className="font-bold">Delivery address</h2>
+            <h2 className="font-bold">{t("Delivery address")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Full name</span><input className={field} value={form.fullName} onChange={set("fullName")} autoComplete="name" /></label>
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Mobile number</span><input className={field} value={form.phone} onChange={set("phone")} inputMode="tel" placeholder="01XXXXXXXXX" autoComplete="tel" /></label>
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Division</span><select className={field} value={form.division} onChange={set("division")}>{DIVISIONS.map((d) => <option key={d}>{d}</option>)}</select></label>
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">District / area</span><input className={field} value={form.district} onChange={set("district")} /></label>
+              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Full name")}</span><input className={field} value={form.fullName} onChange={set("fullName")} autoComplete="name" /></label>
+              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Mobile number")}</span><input className={field} value={form.phone} onChange={set("phone")} inputMode="tel" placeholder="01XXXXXXXXX" autoComplete="tel" /></label>
+              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Division")}</span><select className={field} value={form.division} onChange={set("division")}>{DIVISIONS.map((d) => <option key={d}>{d}</option>)}</select></label>
+              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("District / area")}</span><input className={field} value={form.district} onChange={set("district")} /></label>
             </div>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Full address</span><textarea className={field} rows={2} value={form.address} onChange={set("address")} placeholder="House, road, area" /></label>
+            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Full address")}</span><textarea className={field} rows={2} value={form.address} onChange={set("address")} placeholder={t("House, road, area")} /></label>
           </section>
           <section className="space-y-2 rounded-xl border border-[#eee] bg-white p-5">
-            <h2 className="font-bold">Payment method</h2>
+            <h2 className="font-bold">{t("Payment method")}</h2>
             {METHODS.map((m) => (
               <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${method === m.id ? "border-srizoni-navy bg-srizoni-navy/5" : "border-[#ddd]"}`}>
                 <input type="radio" name="pay" checked={method === m.id} onChange={() => setMethod(m.id)} className="accent-[#1B3A7D]" />
-                <span><span className="block text-sm font-bold">{m.label}</span><span className="text-[12px] text-srizoni-muted">{m.hint}</span></span>
+                <span><span className="block text-sm font-bold">{t(m.label)}</span><span className="text-[12px] text-srizoni-muted">{t(m.hint)}</span></span>
               </label>
             ))}
             {wallet ? (
               <div className="mt-2 space-y-3 rounded-lg bg-srizoni-bg p-4">
                 <p className="text-[13px] leading-6">
-                  1. Send <b>{formatPrice(subtotal - discount + (subtotal >= 1500 || subtotal === 0 ? 0 : 60))}</b> by {method === "bkash" ? "bKash" : "Nagad"} (Send Money){numbers[method as "bkash" | "nagad"] ? <> to <b>{numbers[method as "bkash" | "nagad"]}</b></> : null}.<br />
-                  2. Enter the number you paid from and the transaction ID from the payment message. We check it before confirming your order.
+                  {rich(t("1. Send {amount} by {wallet} (Send Money){to}."), {
+                    amount: <b>{formatPrice(subtotal - discount + (subtotal >= 1500 || subtotal === 0 ? 0 : 60))}</b>,
+                    wallet: method === "bkash" ? "bKash" : "Nagad",
+                    to: numbers[method as "bkash" | "nagad"] ? rich(t(" to {number}"), { number: <b>{numbers[method as "bkash" | "nagad"]}</b> }) : null,
+                  })}<br />
+                  {t("2. Enter the number you paid from and the transaction ID from the payment message. We check it before confirming your order.")}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Number you paid from</span><input className={field} value={pay.sender} onChange={(e) => setPay({ ...pay, sender: e.target.value })} inputMode="tel" placeholder="01XXXXXXXXX" /></label>
-                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Transaction ID (TrxID)</span><input className={`${field} uppercase`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} placeholder="e.g. 9H7A5K2L1M" maxLength={40} /></label>
+                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Number you paid from")}</span><input className={field} value={pay.sender} onChange={(e) => setPay({ ...pay, sender: e.target.value })} inputMode="tel" placeholder="01XXXXXXXXX" /></label>
+                  <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Transaction ID (TrxID)")}</span><input className={`${field} uppercase`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} placeholder="e.g. 9H7A5K2L1M" maxLength={40} /></label>
                 </div>
               </div>
             ) : null}
           </section>
           <section className="rounded-xl border border-[#eee] bg-white p-5">
-            <h2 className="mb-2 font-bold">Items ({lines.length})</h2>
+            <h2 className="mb-2 font-bold">{t("Items ({n})", { n: lines.length })}</h2>
             <ul className="divide-y divide-[#eee] text-[13px]">
               {lines.map((l) => <li key={l.key} className="flex justify-between gap-3 py-2"><span className="min-w-0 truncate">{l.title}{l.variant ? ` (${l.variant})` : ""} × {l.quantity}</span><span className="font-semibold">{formatPrice(l.price * l.quantity)}</span></li>)}
             </ul>
           </section>
         </div>
-        <CartSummary subtotal={subtotal} discount={discount} cta={{ label: busy ? "Placing order…" : "Place order", onClick: place, disabled: busy || !valid }} />
+        <CartSummary subtotal={subtotal} discount={discount} cta={{ label: busy ? t("Placing order…") : t("Place order"), onClick: place, disabled: busy || !valid }} />
       </div>
     </div>
   );
