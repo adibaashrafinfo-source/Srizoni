@@ -90,7 +90,7 @@ export default function SellPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-gradient-to-r from-srizoni-orange to-srizoni-gold px-6 py-8 text-center text-white">
+      <section className="rounded-2xl bg-gradient-to-r from-srizoni-orange to-srizoni-pink px-6 py-8 text-center text-white">
         <h2 className="text-2xl font-extrabold">Ready to open your shop?</h2>
         <Link href="#apply" className="mt-4 inline-block rounded-full bg-white px-8 py-3 text-sm font-bold text-srizoni-navy hover:bg-srizoni-bg">Apply now</Link>
       </section>

@@ -2,6 +2,7 @@ import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { Stat } from "@/components/portal/PortalNav";
+import { DailyBars } from "@/components/portal/Charts";
 
 export const metadata = { title: "Sales analytics" };
 const DAYS = 30;
@@ -32,7 +33,6 @@ export default async function SellerAnalytics() {
     byStatus.set(it.order.status, (byStatus.get(it.order.status) ?? 0) + 1);
   }
   const days = Array.from(perDay.entries());
-  const max = Math.max(1, ...days.map(([, v]) => v));
   const top = Array.from(byProduct.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
 
   return (
@@ -46,12 +46,7 @@ export default async function SellerAnalytics() {
       </div>
       <section className="rounded-2xl bg-white p-5">
         <h2 className="mb-3 font-extrabold text-srizoni-navy">Daily sales</h2>
-        <div className="flex h-44 items-end gap-[3px]" role="img" aria-label={`Daily sales for the last ${DAYS} days, highest ${formatPrice(max)}`}>
-          {days.map(([d, v]) => (
-            <div key={d} title={`${d}: ${formatPrice(v)}`} className="flex h-full flex-1 items-end"><div className={`w-full rounded-t ${v ? "bg-srizoni-orange" : "bg-srizoni-bg"}`} style={{ height: `${v ? Math.max(4, (v / max) * 100) : 2}%` }} /></div>
-          ))}
-        </div>
-        <div className="mt-1 flex justify-between text-[11px] text-srizoni-faint"><span>{days[0][0]}</span><span>{days[days.length - 1][0]}</span></div>
+        <DailyBars days={days} label={`Daily sales for the last ${DAYS} days`} />
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl bg-white p-5">

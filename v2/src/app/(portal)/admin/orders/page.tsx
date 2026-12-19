@@ -1,3 +1,4 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import OrderActions from "@/components/portal/OrderActions";
@@ -13,6 +14,7 @@ export default async function AdminOrders() {
         <table className="w-full text-left text-[13px]">
           <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Order", "Customer", "Total", "Payment", "Status / actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {orders.length === 0 ? <EmptyRows cols={5}>No orders yet.</EmptyRows> : null}
             {orders.map((o) => (
               <tr key={o.id} className="border-t border-[#eee] align-top">
                 <td className="px-4 py-3 font-semibold">{o.orderNumber}<div className="font-normal text-srizoni-muted">{o.createdAt.toLocaleDateString("en-GB")}</div></td>

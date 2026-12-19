@@ -34,7 +34,7 @@ export default async function AccountPage() {
         <Stat label="Delivered" value={delivered.length} tone="green" />
         <Stat label="Spent on delivered orders" value={formatPrice(spent)} />
       </div>
-      {toPay > 0 ? <div className="rounded-xl border border-srizoni-orange/40 bg-srizoni-orange/5 p-4 text-[13px]"><Wallet size={16} className="mr-1 inline text-srizoni-orange" /> <T k={toPay > 1 ? "{n} orders are waiting for payment verification." : "1 order is waiting for payment verification."} v={{ n: toPay }} /> <Link href="/account/orders" className="font-semibold"><T k="Check TrxID details" /></Link></div> : null}
+      {toPay > 0 ? <div className="rounded-xl border border-srizoni-orange/40 bg-srizoni-orange/[0.03] p-4 text-[13px]"><Wallet size={16} className="mr-1 inline text-srizoni-orange" /> <T k={toPay > 1 ? "{n} orders are waiting for payment verification." : "1 order is waiting for payment verification."} v={{ n: toPay }} /> <Link href="/account/orders" className="font-semibold"><T k="Check TrxID details" /></Link></div> : null}
       <section className="rounded-2xl bg-white p-5">
         <div className="mb-3 flex items-center justify-between"><h2 className="font-extrabold text-srizoni-navy"><T k="Recent orders" /></h2><Link href="/account/orders" className="text-[13px] font-semibold"><T k="View all" /></Link></div>
         {orders.length === 0 ? <p className="text-sm text-srizoni-muted"><T k="No orders yet." /> <Link href="/"><T k="Start shopping" /></Link></p> : (

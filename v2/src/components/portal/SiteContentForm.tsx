@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
-import type { SiteContent } from "@/lib/site-content";
+import { HERO_THEMES, type FooterColumn, type SiteContent } from "@/lib/site-content";
 
 const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
 
@@ -15,8 +15,15 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
   const show = useToast((s) => s.show);
   const [c, setC] = useState<SiteContent>(initial);
   const [busy, setBusy] = useState(false);
+  const [epoch, setEpoch] = useState(0); // remounts the uncontrolled footer boxes after a reset
   const a = c.announcement;
   const setA = (k: keyof SiteContent["announcement"], v: string) => setC({ ...c, announcement: { ...a, [k]: v } });
+
+  const setSlide = (i: number, k: string, v: string) => setC({ ...c, hero: c.hero.map((s, j) => (j === i ? { ...s, [k]: v } : s)) });
+  const setCol = (i: number, f: (col: FooterColumn) => FooterColumn) => setC({ ...c, footer: c.footer.map((col, j) => (j === i ? f(col) : col)) });
+  // One link per line: "Label | /path"
+  const toLines = (col: FooterColumn) => col.links.map((l) => `${l.label} | ${l.href}`).join("\n");
+  const fromLines = (text: string): FooterColumn["links"] => text.split("\n").map((ln) => { const [label, ...rest] = ln.split("|"); return { label: (label ?? "").trim().slice(0, 40), href: rest.join("|").trim() }; }).filter((l) => l.label || l.href).slice(0, 8);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -25,7 +32,7 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
     setBusy(false);
     const d = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) return show(d.error ?? "Could not save", "error");
-    show("Storefront text saved");
+    show("Storefront saved");
     router.refresh();
   }
   async function reset() {
@@ -34,6 +41,7 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
     setBusy(false);
     if (!res.ok) return show("Could not reset", "error");
     setC(defaults);
+    setEpoch((n) => n + 1);
     show("Back to the default text");
     router.refresh();
   }
@@ -72,6 +80,41 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
           <Field label="Title" value={c.payLater.title} onChange={(v) => setC({ ...c, payLater: { ...c.payLater, title: v } })} />
           <Field label="Payment chips (comma separated, up to 4)" value={c.payLater.methods.join(", ")} max={80}
             onChange={(v) => setC({ ...c, payLater: { ...c.payLater, methods: v.split(",").map((s) => s.trim().slice(0, 14)).filter(Boolean).slice(0, 4) } })} />
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-white p-5">
+        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Home page banner</h2>
+        <p className="mb-3 text-xs text-srizoni-muted">Up to 3 slides. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
+        <div className="space-y-4">
+          {c.hero.map((s, i) => (
+            <div key={i} className="rounded-xl border border-[#eee] p-3">
+              <div className="mb-2 flex items-center justify-between"><strong className="text-sm">Slide {i + 1}</strong>{c.hero.length > 1 ? <button type="button" onClick={() => setC({ ...c, hero: c.hero.filter((_, j) => j !== i) })} className="text-xs font-semibold text-srizoni-pink underline">Remove slide</button> : null}</div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Headline" value={s.title} onChange={(v) => setSlide(i, "title", v)} />
+                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Sub-line (optional)</span><input className={input} value={s.subtitle} maxLength={120} onChange={(e) => setSlide(i, "subtitle", e.target.value)} /></label>
+                <Field label="Button text" value={s.cta} onChange={(v) => setSlide(i, "cta", v)} max={24} />
+                <Field label="Button link" value={s.href} onChange={(v) => setSlide(i, "href", v)} max={200} />
+                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Colour</span><select className={input} value={s.theme} onChange={(e) => setSlide(i, "theme", e.target.value)}>{HERO_THEMES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>
+              </div>
+            </div>
+          ))}
+        </div>
+        {c.hero.length < 3 ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink" }] })} className="mt-3 rounded-full border border-srizoni-navy px-4 py-1.5 text-xs font-bold text-srizoni-navy">+ Add slide</button> : null}
+      </section>
+
+      <section className="rounded-2xl bg-white p-5">
+        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Footer links</h2>
+        <p className="mb-3 text-xs text-srizoni-muted">One link per line, written as <code>Label | /page</code>. Up to 8 links in each column.</p>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {c.footer.map((col, i) => (
+            <div key={`${epoch}-${i}`} className="space-y-2">
+              <Field label={`Column ${i + 1} heading`} value={col.title} max={40} onChange={(v) => setCol(i, (x) => ({ ...x, title: v }))} />
+              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Links</span>
+                <textarea className={`${input} font-mono text-xs`} rows={6} defaultValue={toLines(col)} onChange={(e) => setCol(i, (x) => ({ ...x, links: fromLines(e.target.value) }))} />
+              </label>
+            </div>
+          ))}
         </div>
       </section>
 

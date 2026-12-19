@@ -1,8 +1,6 @@
-"use client";
-import { useT, type Vars } from "./useT";
+import { fill, type Vars } from "@/lib/text";
 
-/** Translated text for server components. Optional `v` fills `{name}` placeholders. */
+/** Text with optional `{name}` placeholders, usable from server and client components. */
 export default function T({ k, v }: { k: string; v?: Vars }) {
-  const t = useT();
-  return <>{t(k, v)}</>;
+  return <>{fill(k, v)}</>;
 }

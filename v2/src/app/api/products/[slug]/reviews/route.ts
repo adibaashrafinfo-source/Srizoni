@@ -4,13 +4,16 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { listReviews } from "@/lib/products";
+import { listReviews, type ReviewSort } from "@/lib/products";
 
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
   const product = await db.product.findUnique({ where: { slug: params.slug }, select: { id: true } });
   if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const page = Math.max(1, Number(new URL(req.url).searchParams.get("page")) || 1);
-  return NextResponse.json({ reviews: await listReviews(product.id, (page - 1) * 10, 10) });
+  const sp = new URL(req.url).searchParams;
+  const stars = Number(sp.get("stars"));
+  const sort = ["newest", "highest", "lowest", "helpful"].includes(sp.get("sort") ?? "") ? (sp.get("sort") as ReviewSort) : "newest";
+  return NextResponse.json({ reviews: await listReviews(product.id, (page - 1) * 10, 10, { stars: stars >= 1 && stars <= 5 ? Math.trunc(stars) : undefined, sort }) });
 }
 
 const bodySchema = z.object({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(2000).optional() });

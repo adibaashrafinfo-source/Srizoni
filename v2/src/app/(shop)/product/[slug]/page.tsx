@@ -62,7 +62,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
       <section id="reviews" className="rounded-2xl bg-white p-4 md:p-6">
         <h2 className="mb-4 text-lg font-extrabold text-srizoni-navy"><T k="Customer reviews" /></h2>
         <RatingSummary product={product} />
-        <div className="mt-4 border-t border-[#eee] pt-2"><ReviewList slug={product.slug} initial={reviews} total={product.reviewCount} /></div>
+        <div className="mt-4 border-t border-[#eee] pt-2"><ReviewList slug={product.slug} initial={reviews} total={product.reviewCount} breakdown={product.ratingBreakdown} /></div>
       </section>
 
       <RelatedProducts products={related} />

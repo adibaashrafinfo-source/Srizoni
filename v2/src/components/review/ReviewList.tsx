@@ -6,7 +6,10 @@ import { useToast } from "@/store/toastStore";
 import { useUi } from "@/store/uiStore";
 import type { ReviewData } from "@/types";
 
-export default function ReviewList({ slug, initial, total }: { slug: string; initial: ReviewData[]; total: number }) {
+type Breakdown = Record<1 | 2 | 3 | 4 | 5, number>;
+const SORTS = [["newest", "Newest"], ["helpful", "Most helpful"], ["highest", "Highest rating"], ["lowest", "Lowest rating"]] as const;
+
+export default function ReviewList({ slug, initial, total, breakdown }: { slug: string; initial: ReviewData[]; total: number; breakdown?: Breakdown }) {
   const { data: session } = useSession();
   const show = useToast((s) => s.show);
   const openSignIn = useUi((s) => s.openSignIn);
@@ -15,15 +18,24 @@ export default function ReviewList({ slug, initial, total }: { slug: string; ini
   const [busy, setBusy] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [stars, setStars] = useState(0);
+  const [sort, setSort] = useState<(typeof SORTS)[number][0]>("newest");
+  const shownTotal = stars && breakdown ? breakdown[stars as 1 | 2 | 3 | 4 | 5] : total;
 
-  async function more() {
+  async function load(nextPage: number, nextStars: number, nextSort: string) {
     setBusy(true);
-    const res = await fetch(`/api/products/${slug}/reviews?page=${page + 1}`);
+    const res = await fetch(`/api/products/${slug}/reviews?page=${nextPage}&sort=${nextSort}${nextStars ? `&stars=${nextStars}` : ""}`);
     setBusy(false);
-    if (!res.ok) return show("Could not load more reviews", "error");
+    if (!res.ok) return show("Could not load reviews", "error");
     const data = (await res.json()) as { reviews: ReviewData[] };
-    setItems((p) => [...p, ...data.reviews]);
-    setPage((p) => p + 1);
+    setItems((p) => (nextPage === 1 ? data.reviews : [...p, ...data.reviews]));
+    setPage(nextPage);
+  }
+  const more = () => load(page + 1, stars, sort);
+  function pick(nextStars: number, nextSort: (typeof SORTS)[number][0]) {
+    setStars(nextStars);
+    setSort(nextSort);
+    load(1, nextStars, nextSort);
   }
 
   async function submit(e: React.FormEvent) {
@@ -40,9 +52,23 @@ export default function ReviewList({ slug, initial, total }: { slug: string; ini
 
   return (
     <div>
+      {total > 0 ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label="Filter reviews">
+          {[0, 5, 4, 3, 2, 1].map((n) => (
+            <button key={n} type="button" aria-pressed={stars === n} onClick={() => pick(n, sort)} className={`rounded-full border px-3 py-1 font-semibold ${stars === n ? "border-srizoni-navy bg-srizoni-navy text-white" : "border-[#ddd] bg-white text-srizoni-ink hover:border-srizoni-navy"}`}>
+              {n === 0 ? "All" : `${n} star${breakdown ? ` (${breakdown[n as 1 | 2 | 3 | 4 | 5]})` : ""}`}
+            </button>
+          ))}
+          <label className="ml-auto flex items-center gap-2 text-srizoni-muted">Sort by
+            <select value={sort} onChange={(e) => pick(stars, e.target.value as (typeof SORTS)[number][0])} className="rounded-lg border border-[#ddd] bg-white px-2 py-1 text-srizoni-ink">
+              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
+        </div>
+      ) : null}
       <div>{items.map((r) => <ReviewCard key={r.id} review={r} />)}</div>
-      {items.length === 0 ? <p className="py-6 text-center text-sm text-srizoni-muted">No reviews yet.</p> : null}
-      {items.length < total ? <button disabled={busy} onClick={more} className="mt-3 rounded-full border border-srizoni-navy px-6 py-2 text-[13px] font-semibold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">Load more reviews</button> : null}
+      {items.length === 0 ? <p className="py-6 text-center text-sm text-srizoni-muted">{stars ? `No ${stars}-star reviews yet.` : "No reviews yet."}</p> : null}
+      {items.length < shownTotal ? <button disabled={busy} onClick={more} className="mt-3 rounded-full border border-srizoni-navy px-6 py-2 text-[13px] font-semibold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">Load more reviews</button> : null}
       <div className="mt-6 rounded-xl bg-srizoni-bg p-4">
         <h3 className="mb-2 text-sm font-bold">Write a review</h3>
         {session?.user ? (

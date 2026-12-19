@@ -9,7 +9,7 @@ export default function AnnouncementBar({ content: c }: { content: SiteContent["
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-2">
         <div className="flex items-center gap-5 overflow-x-auto no-scrollbar whitespace-nowrap">
           <span className="inline-flex items-center gap-1.5"><Truck size={14} className="text-srizoni-mint" /><b className="font-semibold text-srizoni-mint"><T k={c.shipBold} /></b> <T k={c.shipRest} /></span>
-          <span className="hidden items-center gap-1.5 sm:inline-flex"><BadgePercent size={14} className="text-srizoni-orange" /><b className="font-semibold text-srizoni-orange"><T k={c.adjustBold} /></b> <T k={c.adjustRest} /></span>
+          <span className="hidden items-center gap-1.5 sm:inline-flex"><BadgePercent size={14} className="text-srizoni-gold" /><b className="font-semibold text-srizoni-gold"><T k={c.adjustBold} /></b> <T k={c.adjustRest} /></span>
           <span className="hidden items-center gap-1.5 md:inline-flex"><Smartphone size={14} /><T k={c.appText} /></span>
         </div>
         <div className="flex shrink-0 items-center gap-2">

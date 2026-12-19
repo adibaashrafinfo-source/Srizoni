@@ -10,8 +10,8 @@ import { rich } from "@/lib/rich";
 import { useToast } from "@/store/toastStore";
 import { useUi } from "@/store/uiStore";
 import { formatPrice } from "@/lib/utils";
+import { DIVISIONS, MAX_ADDRESSES, type SavedAddress } from "@/lib/address";
 
-const DIVISIONS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"];
 const METHODS = [
   { id: "bkash", label: "bKash", hint: "Send money, then our team verifies it" },
   { id: "nagad", label: "Nagad", hint: "Send money, then our team verifies it" },
@@ -33,6 +33,9 @@ function CheckoutInner() {
   const [pay, setPay] = useState({ sender: "", reference: "" });
   const [numbers, setNumbers] = useState<{ bkash: string | null; nagad: string | null }>({ bkash: null, nagad: null });
   const [form, setForm] = useState({ fullName: "", phone: "", division: "Dhaka", district: "", address: "" });
+  const [saved, setSaved] = useState<SavedAddress[]>([]);
+  const [pickedId, setPickedId] = useState("");
+  const [saveIt, setSaveIt] = useState(false);
   const promoCode = params.get("promo") ?? undefined;
   const subtotal = cartSubtotal(lines);
 
@@ -40,6 +43,16 @@ function CheckoutInner() {
   useEffect(() => {
     fetch("/api/payment-info").then((r) => (r.ok ? r.json() : null)).then((d) => d && setNumbers(d)).catch(() => {});
   }, []);
+  // Saved delivery addresses: the default one fills the form straight away.
+  useEffect(() => {
+    if (!session?.user) return;
+    fetch("/api/account/addresses").then((r) => (r.ok ? r.json() : null)).then((d: { addresses?: SavedAddress[] } | null) => {
+      const list = d?.addresses ?? [];
+      setSaved(list);
+      const def = list.find((a) => a.isDefault);
+      if (def) { setPickedId(String(def.id)); setForm({ fullName: def.fullName, phone: def.phone, division: def.division, district: def.district, address: def.address }); }
+    }).catch(() => {});
+  }, [session?.user]);
   useEffect(() => {
     if (session?.user?.name && !form.fullName) setForm((f) => ({ ...f, fullName: session.user.name ?? "" }));
   }, [session, form.fullName]);
@@ -65,6 +78,8 @@ function CheckoutInner() {
     const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string; code?: string; lines?: { productId: number; variantIds?: number[]; unit: number }[] };
     if (data.code === "PRICE_CHANGED" && data.lines) reprice(data.lines);
     if (!res.ok || !data.orderNumber) return show(data.error ?? t("Could not place the order"), "error");
+    // "Save this address" is a convenience only: a failure here must never block the order that was just placed.
+    if (saveIt && !pickedId) await fetch("/api/account/addresses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, label: form.district.slice(0, 40) || "Home", isDefault: saved.length === 0 }) }).catch(() => {});
     clear();
     router.push(`/order-success?order=${encodeURIComponent(data.orderNumber)}&method=${method}`);
   }
@@ -93,6 +108,19 @@ function CheckoutInner() {
         <div className="space-y-5">
           <section className="space-y-3 rounded-xl border border-[#eee] bg-white p-5">
             <h2 className="font-bold">{t("Delivery address")}</h2>
+            {saved.length > 0 ? (
+              <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Use a saved address")}</span>
+                <select className={field} value={pickedId} onChange={(e) => {
+                  setPickedId(e.target.value);
+                  const a = saved.find((x) => String(x.id) === e.target.value);
+                  if (a) setForm({ fullName: a.fullName, phone: a.phone, division: a.division, district: a.district, address: a.address });
+                  else setForm((f) => ({ ...f, address: "", district: "" }));
+                }}>
+                  <option value="">{t("Enter a new address")}</option>
+                  {saved.map((a) => <option key={a.id} value={a.id}>{a.label} · {a.address.slice(0, 40)}</option>)}
+                </select>
+              </label>
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Full name")}</span><input className={field} value={form.fullName} onChange={set("fullName")} autoComplete="name" /></label>
               <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Mobile number")}</span><input className={field} value={form.phone} onChange={set("phone")} inputMode="tel" placeholder="01XXXXXXXXX" autoComplete="tel" /></label>
@@ -100,6 +128,7 @@ function CheckoutInner() {
               <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("District / area")}</span><input className={field} value={form.district} onChange={set("district")} /></label>
             </div>
             <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Full address")}</span><textarea className={field} rows={2} value={form.address} onChange={set("address")} placeholder={t("House, road, area")} /></label>
+            {!pickedId && saved.length < MAX_ADDRESSES ? <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={saveIt} onChange={(e) => setSaveIt(e.target.checked)} className="accent-[#1B3A7D]" /> {t("Save this address for next time")}</label> : null}
           </section>
           <section className="space-y-2 rounded-xl border border-[#eee] bg-white p-5">
             <h2 className="font-bold">{t("Payment method")}</h2>

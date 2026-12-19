@@ -3,8 +3,8 @@ import { useState } from "react";
 
 const field = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-[14px] outline-none focus:border-srizoni-navy";
 
-export default function ContactForm() {
-  const [f, setF] = useState({ name: "", email: "", phone: "", message: "", website: "" });
+export default function ContactForm({ initialMessage = "" }: { initialMessage?: string }) {
+  const [f, setF] = useState({ name: "", email: "", phone: "", message: initialMessage, website: "" });
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
   async function submit(e: React.FormEvent) {

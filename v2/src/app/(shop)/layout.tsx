@@ -15,7 +15,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <AnnouncementBar content={site.announcement} />
       <Header categories={categories} />
       <TrustBar content={site.trust} />
-      <main className="mx-auto max-w-page px-4 py-6 pb-24 md:pb-6">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-page px-4 py-6 pb-24 md:pb-6">{children}</main>
       <Footer />
       <MobileTabBar />
     </>

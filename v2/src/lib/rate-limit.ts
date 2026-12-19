@@ -36,6 +36,7 @@ export const RULES = {
   vendorApply: { limit: 10, windowMs: HOUR },
   passwordChange: { limit: 10, windowMs: 15 * MINUTE }, // per signed-in user: stops guessing "current password"
   addressWrite: { limit: 40, windowMs: 15 * MINUTE }, // per signed-in user: saved delivery addresses
+  orderCancel: { limit: 10, windowMs: 15 * MINUTE }, // per signed-in user: cancelling their own orders
   upload: { limit: 60, windowMs: 15 * MINUTE }, // per signed-in vendor or admin: product photo uploads
   contact: { limit: 5, windowMs: HOUR }, // per address: the public Contact form
   accountDelete: { limit: 10, windowMs: 15 * MINUTE }, // per signed-in user: stops guessing the password

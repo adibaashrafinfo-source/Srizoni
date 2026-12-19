@@ -1,3 +1,4 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import ToggleButton from "@/components/portal/ToggleButton";
@@ -18,6 +19,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
         <table className="w-full text-left text-[13px]">
           <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Product", "Shop", "Price", "Stock", "Visible", "Featured"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {products.length === 0 ? <EmptyRows cols={6}>No products yet.</EmptyRows> : null}
             {products.map((p) => (
               <tr key={p.id} className="border-t border-[#eee]">
                 <td className="px-4 py-3"><Link href={`/product/${p.slug}`} className="font-semibold">{p.title}</Link></td>

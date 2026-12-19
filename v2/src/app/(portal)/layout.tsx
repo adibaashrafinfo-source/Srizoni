@@ -8,7 +8,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <Header variant="compact" />
-      <main className="mx-auto max-w-page px-4 py-6 pb-24 md:pb-6">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-page px-4 py-6 pb-24 md:pb-6">{children}</main>
       <Footer />
       <MobileTabBar />
     </>

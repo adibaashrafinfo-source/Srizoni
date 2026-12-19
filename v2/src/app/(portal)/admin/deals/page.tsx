@@ -1,3 +1,4 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import AdminForm from "@/components/portal/AdminForm";
 import ToggleButton from "@/components/portal/ToggleButton";
@@ -30,6 +31,7 @@ export default async function AdminDeals() {
         <table className="w-full text-left text-[13px]">
           <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Product", "Deal price", "Sold / stock", "Window", "State"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {deals.length === 0 ? <EmptyRows cols={5}>No flash deals yet. Create one above.</EmptyRows> : null}
             {deals.map((d) => {
               const live = d.isActive && d.startTime.getTime() <= now && d.endTime.getTime() > now;
               return (

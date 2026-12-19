@@ -4,7 +4,8 @@ import ContactForm from "./ContactForm";
 
 export const metadata = { title: "Contact us" };
 
-export default function ContactPage() {
+export default function ContactPage({ searchParams }: { searchParams: { subject?: string } }) {
+  const subject = typeof searchParams.subject === "string" ? searchParams.subject.slice(0, 120) : "";
   const s = supportInfo();
   return (
     <StaticPage title="Contact us">
@@ -16,7 +17,7 @@ export default function ContactPage() {
           {s.hours ? <li>Hours: {s.hours}</li> : null}
         </ul>
       ) : null}
-      <ContactForm />
+      <ContactForm initialMessage={subject ? `${subject}\n\n` : ""} />
     </StaticPage>
   );
 }

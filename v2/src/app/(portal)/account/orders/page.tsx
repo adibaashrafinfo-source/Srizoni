@@ -8,7 +8,7 @@ import PaymentForm from "@/components/portal/PaymentForm";
 
 export const metadata = { title: "My orders" };
 
-const STATUS_TONE: Record<string, string> = { pending: "bg-srizoni-gold/15 text-srizoni-gold", confirmed: "bg-srizoni-blue/10 text-srizoni-blue", processing: "bg-srizoni-blue/10 text-srizoni-blue", shipped: "bg-srizoni-blue/10 text-srizoni-blue", delivered: "bg-srizoni-green/10 text-srizoni-green", cancelled: "bg-[#c0262d]/10 text-[#c0262d]", returned: "bg-[#c0262d]/10 text-[#c0262d]" };
+const STATUS_TONE: Record<string, string> = { pending: "bg-srizoni-gold/15 text-srizoni-gold-aa", confirmed: "bg-srizoni-blue/10 text-srizoni-blue", processing: "bg-srizoni-blue/10 text-srizoni-blue", shipped: "bg-srizoni-blue/10 text-srizoni-blue", delivered: "bg-srizoni-green/10 text-srizoni-green", cancelled: "bg-[#c0262d]/10 text-[#c0262d]", returned: "bg-[#c0262d]/10 text-[#c0262d]" };
 
 export default async function OrdersPage() {
   const user = await requireUser();

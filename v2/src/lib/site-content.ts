@@ -4,6 +4,14 @@ import { isDemo } from "@/lib/demo/mode";
 
 const line = (max: number) => z.string().trim().min(1, "Required").max(max);
 
+// Links the admin types in: an on-site path ("/search") or a full https address. Never "javascript:" or "//host".
+const href = z.string().trim().max(200).regex(/^(\/(?!\/)|https:\/\/)\S*$/, "Use a path like /search or a full https:// link");
+
+export const HERO_THEMES = ["navy", "orange", "green", "pink"] as const;
+const slide = z.object({ title: line(60), subtitle: z.string().trim().max(120), cta: line(24), href, theme: z.enum(HERO_THEMES) });
+const footerLink = z.object({ label: line(40), href });
+const footerColumn = z.object({ title: line(40), links: z.array(footerLink).min(1).max(8) });
+
 export const siteContentSchema = z.object({
   announcement: z.object({
     shipBold: line(40), shipRest: line(60),
@@ -13,8 +21,24 @@ export const siteContentSchema = z.object({
   }),
   trust: z.object({ title: line(40), items: z.array(line(40)).length(3) }),
   payLater: z.object({ title: line(60), methods: z.array(line(14)).min(1).max(4) }),
+  // Added later: rows saved before these existed still load, with the defaults below.
+  hero: z.array(slide).min(1).max(3).default(() => DEFAULT_HERO),
+  footer: z.array(footerColumn).min(1).max(4).default(() => DEFAULT_FOOTER),
 });
 export type SiteContent = z.infer<typeof siteContentSchema>;
+export type HeroSlide = SiteContent["hero"][number];
+export type FooterColumn = SiteContent["footer"][number];
+
+const DEFAULT_HERO: HeroSlide[] = [
+  { title: "Big deals, every day", subtitle: "Lightning prices from trusted Bangladeshi sellers", cta: "Shop deals", href: "/search?sort=best-selling", theme: "orange" },
+  { title: "Pay your way", subtitle: "bKash, Nagad or cash on delivery. Free shipping over ৳1,500", cta: "Start shopping", href: "/search", theme: "navy" },
+  { title: "Sell on Srizoni", subtitle: "Open your shop in minutes and reach customers across Bangladesh", cta: "Become a seller", href: "/sell", theme: "green" },
+];
+const DEFAULT_FOOTER: FooterColumn[] = [
+  { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]].map(([label, href]) => ({ label, href })) },
+  { title: "Customer service", links: [["Return & refund policy", "/returns"], ["Shipping info", "/shipping"], ["Price adjustment", "/price-adjustment"], ["Report a problem", "/support"]].map(([label, href]) => ({ label, href })) },
+  { title: "Help", links: [["Support center", "/support"], ["Track your order", "/account/orders"], ["Payment methods", "/payments"], ["Contact us", "/contact"]].map(([label, href]) => ({ label, href })) },
+];
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   announcement: {
@@ -25,6 +49,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   trust: { title: "Why choose Srizoni?", items: ["Secure privacy", "Safe payments", "Delivery guarantee"] },
   payLater: { title: "Shop now, pay later with", methods: ["bKash", "Nagad", "COD"] },
+  hero: DEFAULT_HERO,
+  footer: DEFAULT_FOOTER,
 };
 
 const KEY = "storefront";

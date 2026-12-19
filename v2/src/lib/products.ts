@@ -92,6 +92,20 @@ export async function listProducts(query: ProductQuery): Promise<{ items: Produc
   return { items: rows.map(toCard), total };
 }
 
+/** Sub-categories of a top-level category (by slug), for the search page's filter list. */
+export async function listSubcategories(parentSlug: string): Promise<CategoryData[]> {
+  if (isDemo) return demo.demoSubcategories(parentSlug);
+  const rows = await db.category.findMany({ where: { isActive: true, parent: { slug: parentSlug } }, orderBy: { sortOrder: "asc" } });
+  return rows.map((c) => ({ id: c.id, name: c.name, slug: c.slug, icon: c.icon }));
+}
+
+/** One category by slug, with its parent's slug when it is a sub-category. */
+export async function getCategory(slug: string): Promise<{ name: string; slug: string; parentSlug: string | null } | null> {
+  if (isDemo) return demo.demoCategory(slug);
+  const c = await db.category.findFirst({ where: { slug, isActive: true }, include: { parent: { select: { slug: true } } } });
+  return c ? { name: c.name, slug: c.slug, parentSlug: c.parent?.slug ?? null } : null;
+}
+
 export async function listTopCategories(): Promise<CategoryData[]> {
   if (isDemo) return demo.demoTopCategories();
   const rows = await db.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" } });
@@ -197,9 +211,17 @@ export async function listRelated(productId: number, categoryId: number | undefi
   return rows.map(toCard);
 }
 
-export async function listReviews(productId: number, skip = 0, take = 10): Promise<ReviewData[]> {
-  if (isDemo) return demo.demoReviews(productId, skip, take);
-  const rows = await db.review.findMany({ where: { productId }, orderBy: { createdAt: "desc" }, skip, take, include: { user: { select: { name: true } } } });
+export type ReviewSort = "newest" | "highest" | "lowest" | "helpful";
+export interface ReviewQuery { stars?: number; sort?: ReviewSort }
+
+export async function listReviews(productId: number, skip = 0, take = 10, q: ReviewQuery = {}): Promise<ReviewData[]> {
+  if (isDemo) return demo.demoReviews(productId, skip, take, q);
+  const orderBy =
+    q.sort === "highest" ? [{ rating: "desc" as const }, { createdAt: "desc" as const }]
+    : q.sort === "lowest" ? [{ rating: "asc" as const }, { createdAt: "desc" as const }]
+    : q.sort === "helpful" ? [{ helpfulCount: "desc" as const }, { createdAt: "desc" as const }]
+    : [{ createdAt: "desc" as const }];
+  const rows = await db.review.findMany({ where: { productId, ...(q.stars ? { rating: q.stars } : {}) }, orderBy, skip, take, include: { user: { select: { name: true } } } });
   return rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment, helpfulCount: r.helpfulCount, createdAt: r.createdAt.toISOString(), userName: maskName(r.user.name) }));
 }
 

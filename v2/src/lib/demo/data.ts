@@ -99,6 +99,16 @@ export function demoTopCategories(): CategoryData[] {
   return cats.filter((c) => !c.parentId).map((c) => ({ id: c.id, name: c.name, slug: c.slug, icon: c.icon }));
 }
 
+export function demoCategory(slug: string): { name: string; slug: string; parentSlug: string | null } | null {
+  const c = catBySlug.get(slug);
+  return c ? { name: c.name, slug: c.slug, parentSlug: c.parentId ? catById.get(c.parentId)!.slug : null } : null;
+}
+
+export function demoSubcategories(parentSlug: string): CategoryData[] {
+  const parent = catBySlug.get(parentSlug);
+  return parent ? cats.filter((c) => c.parentId === parent.id).map((c) => ({ id: c.id, name: c.name, slug: c.slug, icon: c.icon })) : [];
+}
+
 export function demoDeals(take = 6): DealData[] {
   return DEALS.slice(0, take).map(([idx, hours, sold]) => {
     const p = products[idx];
@@ -123,8 +133,13 @@ export function demoRelated(productId: number, take = 5): ProductCardData[] {
   return [...same, ...more].map(toCard);
 }
 
-export function demoReviews(productId: number, skip = 0, take = 10): ReviewData[] {
-  return reviews.filter((r) => r.productId === productId).sort((a, b) => b.at - a.at).slice(skip, skip + take).map(({ productId: _p, at: _a, ...r }) => r);
+export function demoReviews(productId: number, skip = 0, take = 10, q: { stars?: number; sort?: string } = {}): ReviewData[] {
+  const order: Record<string, (a: Rev, b: Rev) => number> = {
+    highest: (a, b) => b.rating - a.rating || b.at - a.at,
+    lowest: (a, b) => a.rating - b.rating || b.at - a.at,
+    helpful: (a, b) => b.helpfulCount - a.helpfulCount || b.at - a.at,
+  };
+  return reviews.filter((r) => r.productId === productId && (!q.stars || r.rating === q.stars)).sort(order[q.sort ?? ""] ?? ((a, b) => b.at - a.at)).slice(skip, skip + take).map(({ productId: _p, at: _a, ...r }) => r);
 }
 
 export function demoSuggestCategories(q: string) {

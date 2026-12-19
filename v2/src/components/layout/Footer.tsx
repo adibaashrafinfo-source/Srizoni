@@ -2,25 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import T from "./T";
 import { Apple, Facebook, Instagram, Play, Youtube, Twitter } from "lucide-react";
-
-const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]] },
-  { title: "Customer service", links: [["Return & refund policy", "/returns"], ["Shipping info", "/shipping"], ["Price adjustment", "/price-adjustment"], ["Report a problem", "/support"]] },
-  { title: "Help", links: [["Support center", "/support"], ["Track your order", "/account/orders"], ["Payment methods", "/payments"], ["Contact us", "/contact"]] },
-];
+import { getSiteContent } from "@/lib/site-content";
 
 const PAY = ["VISA", "bKash", "Nagad", "COD"];
 
-export default function Footer() {
+export default async function Footer() {
+  const { footer: COLUMNS } = await getSiteContent();
   return (
     <footer className="mt-12 bg-srizoni-navy text-white/85">
       <div className="mx-auto grid max-w-page gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         {COLUMNS.map((c) => (
           <div key={c.title}>
-            <h3 className="mb-3 text-sm font-bold text-white"><T k={c.title} /></h3>
+            <h3 className="mb-3 text-sm font-bold text-white">{c.title}</h3>
             <ul className="space-y-2 text-[13px]">
-              {c.links.map(([label, href]) => (
-                <li key={label}><Link href={href} className="text-white/80 hover:text-white">{label}</Link></li>
+              {c.links.map((l) => (
+                <li key={l.label + l.href}>{l.href.startsWith("https://") ? <a href={l.href} rel="noopener noreferrer" className="text-white/80 hover:text-white">{l.label}</a> : <Link href={l.href} className="text-white/80 hover:text-white">{l.label}</Link>}</li>
               ))}
             </ul>
           </div>

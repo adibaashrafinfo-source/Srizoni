@@ -1,5 +1,7 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import CategoryForm from "@/components/portal/CategoryForm";
+import CategoryIconSelect from "@/components/portal/CategoryIconSelect";
 import ToggleButton from "@/components/portal/ToggleButton";
 
 export const metadata = { title: "Categories" };
@@ -14,12 +16,13 @@ export default async function AdminCategories() {
       <CategoryForm parents={tops.map((t) => ({ id: t.id, name: t.name }))} />
       <div className="overflow-x-auto rounded-2xl bg-white">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Name", "URL", "Order", "Products", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Name", "Icon", "URL", "Order", "Products", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {rows.length === 0 ? <EmptyRows cols={6}>No categories yet. Add one above.</EmptyRows> : null}
             {rows.map(({ c, depth }) => (
               <tr key={c.id} className="border-t border-[#eee]">
                 <td className={`px-4 py-3 ${depth ? "pl-10 text-srizoni-muted" : "font-bold"}`}>{depth ? "↳ " : ""}{c.name}</td>
-                <td className="px-4 py-3 text-srizoni-muted">{c.slug}</td><td className="px-4 py-3">{c.sortOrder}</td><td className="px-4 py-3">{c._count.products}</td>
+                <td className="px-4 py-3">{depth ? <span className="text-srizoni-faint">—</span> : <CategoryIconSelect id={c.id} value={c.icon} name={c.name} />}</td><td className="px-4 py-3 text-srizoni-muted">{c.slug}</td><td className="px-4 py-3">{c.sortOrder}</td><td className="px-4 py-3">{c._count.products}</td>
                 <td className="px-4 py-3"><ToggleButton endpoint={`/api/admin/categories/${c.id}`} field="isActive" value={c.isActive} onLabel="Visible — hide" offLabel="Hidden — show" /></td>
               </tr>
             ))}

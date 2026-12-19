@@ -74,6 +74,7 @@ model User {
   orders    Order[]
   cartItems CartItem[]
   passwordResets PasswordResetToken[]
+  addresses      Address[]
 
   @@map("users")
 }
@@ -372,4 +373,23 @@ model OrderEvent {
 
   @@index([orderId, createdAt])
   @@map("order_events")
+}
+
+// Delivery addresses a customer saved for next time (max 5 per account, enforced in the API).
+model Address {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int      @map("user_id")
+  label     String   @db.VarChar(40) // "Home", "Office"
+  fullName  String   @map("full_name") @db.VarChar(100)
+  phone     String   @db.VarChar(20)
+  division  String   @db.VarChar(60)
+  district  String   @db.VarChar(60)
+  address   String   @db.VarChar(300)
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("addresses")
 }

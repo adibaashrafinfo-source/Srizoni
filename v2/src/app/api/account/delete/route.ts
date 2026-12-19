@@ -48,6 +48,7 @@ export async function POST(req: Request) {
         const agg = await tx.review.aggregate({ where: { productId }, _avg: { rating: true }, _count: true });
         await tx.product.update({ where: { id: productId }, data: { rating: Number((agg._avg.rating ?? 0).toFixed(2)), reviewCount: agg._count } });
       }
+      await tx.address.deleteMany({ where: { userId } });
       await tx.cartItem.deleteMany({ where: { userId } });
       await tx.passwordResetToken.deleteMany({ where: { userId } });
       await tx.contactMessage.deleteMany({ where: { email: user.email } });

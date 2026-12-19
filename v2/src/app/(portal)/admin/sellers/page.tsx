@@ -1,3 +1,4 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import SellerActions from "@/components/portal/SellerActions";
 
@@ -12,6 +13,7 @@ export default async function AdminSellers() {
         <table className="w-full text-left text-[13px]">
           <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Shop", "Owner", "Category", "Products", "Commission", "Status / actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {sellers.length === 0 ? <EmptyRows cols={6}>No seller applications yet.</EmptyRows> : null}
             {sellers.map((s) => (
               <tr key={s.id} className="border-t border-[#eee] align-top">
                 <td className="px-4 py-3 font-semibold">{s.shopName}<div className="font-normal text-srizoni-muted">{s.businessAddress}</div></td>

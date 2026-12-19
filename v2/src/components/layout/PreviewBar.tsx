@@ -8,7 +8,7 @@ export default function PreviewBar() {
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5">
         <span className="inline-flex items-center gap-1.5"><Eye size={14} />Design preview · sample data · no database</span>
         <span className="flex items-center gap-3">
-          <span className="text-srizoni-ink/70">View as:</span>
+          <span className="text-srizoni-ink/90">View as:</span>
           <a href="/preview/as?role=shop&next=/" className="text-srizoni-ink underline hover:text-srizoni-ink">Shop</a>
           <a href="/preview/as?role=customer&next=/account" className="text-srizoni-ink underline hover:text-srizoni-ink">Customer</a>
           <Link href="/seller" className="text-srizoni-ink underline hover:text-srizoni-ink">Seller</Link>

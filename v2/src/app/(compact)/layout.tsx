@@ -1,11 +1,13 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+export const dynamic = "force-dynamic";
+
 export default function CompactLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header variant="compact" />
-      <main className="mx-auto max-w-page px-4 py-6">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-page px-4 py-6">{children}</main>
       <Footer />
     </>
   );

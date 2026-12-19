@@ -1,3 +1,4 @@
+import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import AdminForm from "@/components/portal/AdminForm";
 import ToggleButton from "@/components/portal/ToggleButton";
@@ -26,6 +27,7 @@ export default async function AdminPromos() {
         <table className="w-full text-left text-[13px]">
           <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Code", "Discount", "Min order", "Used", "Expires", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
+            {promos.length === 0 ? <EmptyRows cols={6}>No promo codes yet. Create one above.</EmptyRows> : null}
             {promos.map((p) => (
               <tr key={p.id} className="border-t border-[#eee]">
                 <td className="px-4 py-3 font-bold">{p.code}</td>

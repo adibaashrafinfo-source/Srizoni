@@ -4,10 +4,11 @@ import { z } from "zod";
 import { apiAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
+import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name is too short").max(100),
-  icon: z.string().trim().max(50).optional(),
+  icon: z.enum(CATEGORY_ICON_NAMES as [string, ...string[]]).optional(),
   parentId: z.number().int().positive().nullable().optional(),
   sortOrder: z.number().int().min(0).max(10_000).default(0),
 });

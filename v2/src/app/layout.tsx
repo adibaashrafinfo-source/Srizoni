@@ -14,6 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <a href="#main" className="sr-only z-[100] rounded-full bg-white px-4 py-2 text-sm font-bold text-srizoni-navy focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to main content</a>
         <Providers social={socialEnabled} preview={isDemo}>{isDemo ? <PreviewBar /> : null}{children}</Providers>
       </body>
     </html>

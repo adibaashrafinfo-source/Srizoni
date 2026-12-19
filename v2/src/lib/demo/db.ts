@@ -79,7 +79,12 @@ const promos: Row[] = [
   { id: 3, code: "FREESHIP", discountType: "fixed", discountValue: 60, minOrderAmount: 0, maxUses: 1000, usedCount: 87, expiresAt: null, isActive: true },
 ];
 
-const tables: Record<string, Row[]> = { user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
+const addresses: Row[] = [
+  { id: 1, userId: 1, label: "Home", ...addr, isDefault: true },
+  { id: 2, userId: 1, label: "Office", fullName: "Demo Shopper", phone: "01712345678", division: "Dhaka", district: "Motijheel", address: "Level 4, 22 Motijheel C/A", isDefault: false },
+];
+
+const tables: Record<string, Row[]> = { address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
 
 function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Number(r[field] ?? 0), 0); }
 

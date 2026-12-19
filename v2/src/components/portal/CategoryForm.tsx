@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
+import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 
 const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
 
@@ -25,7 +26,7 @@ export default function CategoryForm({ parents }: { parents: { id: number; name:
     <form onSubmit={submit} className="mb-5 grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
       <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Name</span><input className={input} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} required minLength={2} /></label>
       <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Parent (blank = top level)</span><select className={input} value={v.parentId} onChange={(e) => setV({ ...v, parentId: e.target.value })}><option value="">— Top level —</option>{parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-      <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Icon (Lucide name, optional)</span><input className={input} value={v.icon} onChange={(e) => setV({ ...v, icon: e.target.value })} placeholder="shirt" /></label>
+      <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Icon</span><select className={input} value={v.icon} onChange={(e) => setV({ ...v, icon: e.target.value })}><option value="">— Default —</option>{CATEGORY_ICON_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
       <div className="flex items-end gap-3"><label className="w-24"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Order</span><input className={input} type="number" min={0} value={v.sortOrder} onChange={(e) => setV({ ...v, sortOrder: e.target.value })} /></label><button disabled={busy} className="rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : "Add"}</button></div>
     </form>
   );
