@@ -9,7 +9,7 @@ import { rich } from "@/lib/rich";
 import { useUi } from "@/store/uiStore";
 import { useToast } from "@/store/toastStore";
 
-export default function SignInModal({ social }: { social: { google: boolean; facebook: boolean } }) {
+export default function SignInModal({ social, preview = false }: { social: { google: boolean; facebook: boolean }; preview?: boolean }) {
   const t = useT();
   const { signInOpen, closeSignIn } = useUi();
   const show = useToast((s) => s.show);
@@ -82,6 +82,12 @@ export default function SignInModal({ social }: { social: { google: boolean; fac
           </>
         ) : null}
 
+        {preview ? (
+          <div className="mb-4 rounded-xl border border-srizoni-gold/60 bg-srizoni-gold/10 p-3 text-center">
+            <p className="text-[12px] text-srizoni-muted">{t("Design preview: real sign-in is switched off.")}</p>
+            <a href={`/preview/as?role=customer&next=${encodeURIComponent(typeof window === "undefined" ? "/" : window.location.pathname + window.location.search)}`} className="mt-2 inline-block rounded-full bg-srizoni-navy px-5 py-2 text-[13px] font-bold text-white hover:bg-srizoni-navy-dark hover:text-white">{t("Continue as demo shopper")}</a>
+          </div>
+        ) : null}
         <form onSubmit={submit} className="space-y-3" noValidate>
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-srizoni-muted">{t("Email or phone")}</span>

@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Providers social={socialEnabled}>{isDemo ? <PreviewBar /> : null}{children}</Providers>
+        <Providers social={socialEnabled} preview={isDemo}>{isDemo ? <PreviewBar /> : null}{children}</Providers>
       </body>
     </html>
   );

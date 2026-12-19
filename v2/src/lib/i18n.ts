@@ -194,6 +194,8 @@ const BN = {
   "Customer reviews": "ক্রেতাদের রিভিউ",
   "Cash on delivery": "ক্যাশ অন ডেলিভারি",
   "Cash on Delivery": "ক্যাশ অন ডেলিভারি",
+  "Design preview: real sign-in is switched off.": "ডিজাইন প্রিভিউ: আসল সাইন ইন বন্ধ আছে।",
+  "Continue as demo shopper": "ডেমো ক্রেতা হিসেবে চালিয়ে যান",
   "By continuing you agree to our {terms} and {privacy}.": "চালিয়ে গেলে আপনি আমাদের {terms} ও {privacy} মেনে নিচ্ছেন।",
   "Terms": "শর্তাবলী",
   "Privacy Policy": "গোপনীয়তা নীতি",

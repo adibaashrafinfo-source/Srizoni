@@ -9,8 +9,8 @@ export default function PreviewBar() {
         <span className="inline-flex items-center gap-1.5"><Eye size={14} />Design preview · sample data · no database</span>
         <span className="flex items-center gap-3">
           <span className="text-srizoni-ink/70">View as:</span>
-          <Link href="/" className="text-srizoni-ink underline hover:text-srizoni-ink">Shop</Link>
-          <Link href="/account" className="text-srizoni-ink underline hover:text-srizoni-ink">Customer</Link>
+          <a href="/preview/as?role=shop&next=/" className="text-srizoni-ink underline hover:text-srizoni-ink">Shop</a>
+          <a href="/preview/as?role=customer&next=/account" className="text-srizoni-ink underline hover:text-srizoni-ink">Customer</a>
           <Link href="/seller" className="text-srizoni-ink underline hover:text-srizoni-ink">Seller</Link>
           <Link href="/admin" className="text-srizoni-ink underline hover:text-srizoni-ink">Admin</Link>
         </span>

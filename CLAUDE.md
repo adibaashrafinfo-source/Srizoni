@@ -125,3 +125,5 @@ Design-gap round 2 (2026-12-18, branch `claude/v2-design-gaps`): product-specifi
 
 Bangla coverage round 3 (2026-12-18): cart, checkout, order-success, sign-in modal, wishlist and the whole customer account (dashboard, orders, order tracking, profile) now switch to বাংলা. `useT()`/`<T k v>` accept `{name}` placeholders, `src/lib/rich.tsx` fills placeholders with React nodes, `LocalDate` shows dates in Bangla digits/months. Seller/admin pages, /sell, static pages and product content stay English.
 
+Preview demo shopper (2026-12-19): in design-preview mode only (no DATABASE_URL) `src/middleware.ts` answers `GET /api/auth/session` with the sample shopper when the `srz_preview=customer` cookie is set; `/preview/as?role=customer|shop&next=/path` sets/clears it (404 with a real database); PreviewBar "Shop/Customer" links, the sign-in modal button "Continue as demo shopper" and header Sign out use it. This is client-side look only: no real account, writes stay refused (orders answer SRZ-PREVIEW1). A demo build must be made without `DATABASE_URL` (the root layout is static).
+
