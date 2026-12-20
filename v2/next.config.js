@@ -9,6 +9,8 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  // Inlined at build time: SRIZONI_FORCE_DEMO=1 builds a mock-data site that never touches a database (see src/lib/demo/mode.ts).
+  env: { SRIZONI_FORCE_DEMO: process.env.SRIZONI_FORCE_DEMO === "1" ? "1" : "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

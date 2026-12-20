@@ -1,7 +1,9 @@
 name: Deploy web to cPanel
 
-# main-এ push হলে build হয়ে cPanel-এ upload হবে।
-# Build GitHub-এ হয়, তাই server-এ npm install লাগে না।
+# main-এ push হলে v2 (folder v2/) build হয়ে live cPanel folder-এ (FTP_SERVER_DIR) upload হবে।
+# v1 code main থেকে সরানো হয়েছে (backup: branch v1-backup)।
+# SRIZONI_FORCE_DEMO=1: site mock data দিয়ে চলে, কোনো database ছোঁয় না, যদিও hosting panel-এ DATABASE_URL থাকে।
+# আসল MySQL connect করার দিন এই env লাইনটা সরিয়ে দিলেই site database ব্যবহার করবে।
 on:
   push:
     branches: [main]
@@ -21,35 +23,38 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: v2/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        working-directory: v2
+        run: npm ci --ignore-scripts
 
-      - name: Build (Prisma client + Next.js standalone)
-        run: npm run build
+      - name: Build (Prisma client + Next.js standalone, mock data)
+        working-directory: v2
+        run: |
+          npx prisma generate
+          npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          SRIZONI_FORCE_DEMO: "1"
 
       - name: Assemble deploy folder
+        working-directory: v2
         run: |
           rm -rf deploy
-          mkdir -p deploy
-          cp -r .next/standalone/. deploy/
           mkdir -p deploy/.next
+          cp -r .next/standalone/. deploy/
           cp -r .next/static deploy/.next/static
           cp -r public deploy/public
           cp package.json deploy/package.json
-          # Every query engine listed in binaryTargets (prisma/schema.prisma), whether or not
-          # Next's file tracing kept it.
           mkdir -p deploy/node_modules/.prisma/client
           cp node_modules/.prisma/client/libquery_engine-*.so.node deploy/node_modules/.prisma/client/
-          # Prisma schema and migrations, so SQL can be applied on the server.
-          cp -r prisma deploy/prisma
-          # server.js is our launcher; the generated Next server becomes next-server.js. The
-          # launcher restarts it by itself when a newer build is uploaded, so the running app
-          # never serves a half-replaced build (unstyled pages) waiting for a manual Restart.
+          cp node_modules/.prisma/client/schema.prisma deploy/node_modules/.prisma/client/ 2>/dev/null || true
+          rm -f deploy/.env deploy/.env.*
+          # server.js is our launcher; the generated Next server becomes next-server.js. The launcher restarts it
+          # by itself when a newer build is uploaded, so the running app never serves a half-replaced build.
           mv deploy/server.js deploy/next-server.js
-          cp scripts/launcher.js deploy/server.js
+          cp ../scripts/launcher.js deploy/server.js
 
       - name: Upload to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -57,7 +62,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: deploy/
+          local-dir: v2/deploy/
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
           protocol: ftp
           dangerous-clean-slate: false

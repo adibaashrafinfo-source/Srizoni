@@ -10,7 +10,7 @@ const PREVIEW_COOKIE = "srz_preview";
  *  - every other write to the API is refused with a plain message.
  */
 export function middleware(req: NextRequest) {
-  if (process.env.DATABASE_URL) return NextResponse.next();
+  if (process.env.DATABASE_URL && process.env.SRIZONI_FORCE_DEMO !== "1") return NextResponse.next();
   const { pathname } = req.nextUrl;
 
   if (pathname === "/api/auth/session" && req.method === "GET") {

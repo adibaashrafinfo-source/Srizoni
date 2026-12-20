@@ -2,6 +2,10 @@
 
 Read this file first, every session, before touching code.
 
+## CURRENT STATE (2026-12-20) — v2 is the site, v1 removed from main
+- Owner decision (2026-12-20): drop the v1 UI completely; v2 (`v2/`) is the only app. v1 code was removed from `main`; it is kept on branch `v1-backup` (commit 9fb5984). Sections below that describe the root app (`src/`, root `prisma/`, `design/`, `scripts/make-deploy-zip.sh`) are history unless restored from that branch.
+- `.github/workflows/deploy-web.yml` now builds `v2/` on every push to `main` and uploads it to the live folder (`FTP_SERVER_DIR`), with `SRIZONI_FORCE_DEMO=1` at build time: srizoni.com runs on the mock catalogue and never touches a database, even though the hosting panel may still have a `DATABASE_URL`. Owner: no database for now; they will connect their own MySQL (no third-party DB) at the final go-live — then remove that env line from the workflow.
+
 ## What this is
 
 Multi-vendor e-commerce marketplace. Customers buy from many independent
