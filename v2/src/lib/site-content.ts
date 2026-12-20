@@ -24,6 +24,7 @@ export const siteContentSchema = z.object({
   // Added later: rows saved before these existed still load, with the defaults below.
   hero: z.array(slide).min(1).max(3).default(() => DEFAULT_HERO),
   footer: z.array(footerColumn).min(1).max(4).default(() => DEFAULT_FOOTER),
+  spinWheel: z.object({ enabled: z.boolean() }).default({ enabled: true }),
 });
 export type SiteContent = z.infer<typeof siteContentSchema>;
 export type HeroSlide = SiteContent["hero"][number];
@@ -51,6 +52,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   payLater: { title: "Shop now, pay later with", methods: ["bKash", "Nagad", "COD"] },
   hero: DEFAULT_HERO,
   footer: DEFAULT_FOOTER,
+  spinWheel: { enabled: true },
 };
 
 const KEY = "storefront";

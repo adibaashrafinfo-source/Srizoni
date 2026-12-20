@@ -8,17 +8,28 @@ export const metadata = { title: "Promo codes" };
 
 export default async function AdminPromos() {
   await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
-  const promos = await db.promoCode.findMany({ orderBy: { id: "desc" } });
+  // Spin-wheel codes are single-use and numerous: summarised here instead of listed one by one.
+  const [promos, spinIssued, spinUsed, spins] = await Promise.all([
+    db.promoCode.findMany({ where: { source: null }, orderBy: { id: "desc" } }),
+    db.promoCode.count({ where: { source: "spin" } }),
+    db.promoCode.count({ where: { source: "spin", usedCount: { gt: 0 } } }),
+    db.spinEntry.count(),
+  ]);
   return (
     <div>
       <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Promo codes</h1>
+      <section aria-label="Spin wheel" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl bg-white p-4 text-[13px]">
+        <b className="text-srizoni-navy">Spin wheel</b>
+        <span>{spins} spins</span><span>{spinIssued} codes won</span><span>{spinUsed} used at checkout</span>
+        <span className="text-srizoni-muted">Turn it on or off in Storefront content.</span>
+      </section>
       <AdminForm
         endpoint="/api/admin/promos"
         submitLabel="Create code"
         fields={[
           { name: "code", label: "Code", placeholder: "EID25", required: true },
-          { name: "discountType", label: "Type", type: "select", options: [{ value: "percentage", label: "Percentage (%)" }, { value: "fixed", label: "Fixed (৳)" }], defaultValue: "percentage" },
-          { name: "discountValue", label: "Value", type: "number", required: true },
+          { name: "discountType", label: "Type", type: "select", options: [{ value: "percentage", label: "Percentage (%)" }, { value: "fixed", label: "Fixed (৳)" }, { value: "free_shipping", label: "Free shipping" }], defaultValue: "percentage" },
+          { name: "discountValue", label: "Value (0 for free shipping)", type: "number", required: true },
           { name: "minOrderAmount", label: "Minimum order (৳)", type: "number", defaultValue: "0" },
           { name: "maxUses", label: "Max uses (blank = unlimited)", type: "number" },
           { name: "expiresAt", label: "Expires (optional)", type: "datetime-local" },
@@ -33,7 +44,7 @@ export default async function AdminPromos() {
             {promos.map((p) => (
               <tr key={p.id} className="border-t border-[#eee]">
                 <td className="px-4 py-3 font-bold">{p.code}</td>
-                <td className="px-4 py-3">{p.discountType === "percentage" ? `${Number(p.discountValue)}%` : `৳${Number(p.discountValue)}`}</td>
+                <td className="px-4 py-3">{p.discountType === "percentage" ? `${Number(p.discountValue)}%` : p.discountType === "free_shipping" ? "Free shipping" : `৳${Number(p.discountValue)}`}</td>
                 <td className="px-4 py-3">৳{Number(p.minOrderAmount)}</td>
                 <td className="px-4 py-3">{p.usedCount}{p.maxUses ? ` / ${p.maxUses}` : ""}</td>
                 <td className="px-4 py-3">{p.expiresAt ? p.expiresAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) : "—"}</td>

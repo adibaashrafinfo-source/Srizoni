@@ -24,6 +24,7 @@ enum SellerStatus {
 enum DiscountType {
   percentage
   fixed
+  free_shipping
 }
 
 enum PayoutStatus {
@@ -306,7 +307,12 @@ model PromoCode {
   usedCount      Int          @default(0) @map("used_count")
   expiresAt      DateTime?    @map("expires_at")
   isActive       Boolean      @default(true) @map("is_active")
+  // "spin" for single-use codes won on the spin wheel; null for codes an admin created.
+  source         String?      @db.VarChar(20)
 
+  spinEntry SpinEntry?
+
+  @@index([source])
   @@map("promo_codes")
 }
 
@@ -392,4 +398,19 @@ model Address {
 
   @@index([userId])
   @@map("addresses")
+}
+
+// One spin per email / phone number. The prize is drawn on the server; the wheel only animates to it.
+model SpinEntry {
+  id          Int        @id @default(autoincrement())
+  contact     String     @unique @db.VarChar(255) // lower-cased email or 01XXXXXXXXX
+  ip          String     @db.VarChar(45)
+  prizeKey    String     @map("prize_key") @db.VarChar(30)
+  promoCode   PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  promoCodeId Int?       @unique @map("promo_code_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([prizeKey])
+  @@index([ip, createdAt])
+  @@map("spin_entries")
 }

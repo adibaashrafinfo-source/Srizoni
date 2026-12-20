@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import CartSummary from "@/components/cart/CartSummary";
+import CartSummary, { cartTotals } from "@/components/cart/CartSummary";
 import { cartSubtotal, useCart } from "@/store/cartStore";
 import { useT } from "@/components/layout/useT";
 import { rich } from "@/lib/rich";
@@ -29,6 +29,8 @@ function CheckoutInner() {
   const [mounted, setMounted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [discount, setDiscount] = useState(0);
+  const [promoOk, setPromoOk] = useState(false);
+  const [freeShip, setFreeShip] = useState(false);
   const [method, setMethod] = useState<(typeof METHODS)[number]["id"]>("cod");
   const [pay, setPay] = useState({ sender: "", reference: "" });
   const [numbers, setNumbers] = useState<{ bkash: string | null; nagad: string | null }>({ bkash: null, nagad: null });
@@ -58,11 +60,12 @@ function CheckoutInner() {
   }, [session, form.fullName]);
   // Re-validate the promo from the cart page against the real subtotal; the order route re-checks it again.
   useEffect(() => {
-    if (!promoCode || subtotal === 0) return setDiscount(0);
+    const reset = () => { setDiscount(0); setPromoOk(false); setFreeShip(false); };
+    if (!promoCode || subtotal === 0) return reset();
     fetch("/api/cart/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: promoCode, subtotal }) })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { discount?: number } | null) => setDiscount(d?.discount ?? 0))
-      .catch(() => setDiscount(0));
+      .then((d: { discount?: number; freeShipping?: boolean } | null) => { if (!d) return reset(); setDiscount(d.discount ?? 0); setFreeShip(!!d.freeShipping); setPromoOk(true); })
+      .catch(reset);
   }, [promoCode, subtotal]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -72,7 +75,7 @@ function CheckoutInner() {
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: discount > 0 ? promoCode : undefined, expectedSubtotal: subtotal, address: form, ...(method !== "cod" ? { paymentSender: pay.sender, paymentReference: pay.reference } : {}) }),
+      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantIds: l.variantIds })), paymentMethod: method, promoCode: promoOk ? promoCode : undefined, expectedSubtotal: subtotal, address: form, ...(method !== "cod" ? { paymentSender: pay.sender, paymentReference: pay.reference } : {}) }),
     });
     setBusy(false);
     const data = (await res.json().catch(() => ({}))) as { error?: string; orderNumber?: string; code?: string; lines?: { productId: number; variantIds?: number[]; unit: number }[] };
@@ -142,7 +145,7 @@ function CheckoutInner() {
               <div className="mt-2 space-y-3 rounded-lg bg-srizoni-bg p-4">
                 <p className="text-[13px] leading-6">
                   {rich(t("1. Send {amount} by {wallet} (Send Money){to}."), {
-                    amount: <b>{formatPrice(subtotal - discount + (subtotal >= 1500 || subtotal === 0 ? 0 : 60))}</b>,
+                    amount: <b>{formatPrice(cartTotals(subtotal, discount, freeShip).total)}</b>,
                     wallet: method === "bkash" ? "bKash" : "Nagad",
                     to: numbers[method as "bkash" | "nagad"] ? rich(t(" to {number}"), { number: <b>{numbers[method as "bkash" | "nagad"]}</b> }) : null,
                   })}<br />
@@ -162,7 +165,7 @@ function CheckoutInner() {
             </ul>
           </section>
         </div>
-        <CartSummary subtotal={subtotal} discount={discount} cta={{ label: busy ? t("Placing order…") : t("Place order"), onClick: place, disabled: busy || !valid }} />
+        <CartSummary subtotal={subtotal} discount={discount} freeShipping={freeShip} cta={{ label: busy ? t("Placing order…") : t("Place order"), onClick: place, disabled: busy || !valid }} />
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ export function middleware(req: NextRequest) {
   if (pathname === "/api/auth/signout" && req.method === "POST") return NextResponse.json({ url: "/preview/as?role=shop&next=%2F" });
 
   if (req.method === "GET" || req.method === "HEAD") return NextResponse.next();
+  if (pathname === "/api/spin") return NextResponse.next(); // the route shows a prize without saving it
   if (pathname === "/api/orders") return NextResponse.next(); // answered with a sample order by the route itself
   if (pathname.startsWith("/api/auth/") && pathname.endsWith("/_log")) return NextResponse.next();
   return NextResponse.json({ error: "This is a design preview: sign-in, orders and saving are switched off." }, { status: 503 });

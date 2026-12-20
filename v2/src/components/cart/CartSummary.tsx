@@ -4,14 +4,14 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
 import { shippingFor } from "@/lib/pricing";
 
-export function cartTotals(subtotal: number, discount: number) {
-  const shipping = shippingFor(subtotal);
+export function cartTotals(subtotal: number, discount: number, freeShipping = false) {
+  const shipping = shippingFor(subtotal, freeShipping);
   return { shipping, total: Math.max(0, subtotal - discount) + shipping };
 }
 
-export default function CartSummary({ subtotal, discount, children, cta }: { subtotal: number; discount: number; children?: React.ReactNode; cta: { label: string; href?: string; onClick?: () => void; disabled?: boolean } }) {
+export default function CartSummary({ subtotal, discount, freeShipping = false, children, cta }: { subtotal: number; discount: number; freeShipping?: boolean; children?: React.ReactNode; cta: { label: string; href?: string; onClick?: () => void; disabled?: boolean } }) {
   const t = useT();
-  const { shipping, total } = cartTotals(subtotal, discount);
+  const { shipping, total } = cartTotals(subtotal, discount, freeShipping);
   const row = "flex justify-between text-[14px]";
   const btn = "block w-full rounded-full bg-srizoni-orange py-3 text-center text-sm font-bold text-white hover:bg-srizoni-orange-dark hover:text-white disabled:opacity-60";
   return (

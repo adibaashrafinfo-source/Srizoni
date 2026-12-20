@@ -74,9 +74,9 @@ const sellers: Row[] = [
 const allCats = demoCategoriesAll();
 const categories: Row[] = allCats.map((c, i) => ({ parent: c.parentId ? { name: allCats.find((x) => x.id === c.parentId)!.name, slug: allCats.find((x) => x.id === c.parentId)!.slug } : null, id: c.id, name: c.name, slug: c.slug, icon: c.icon, parentId: c.parentId, sortOrder: c.parentId ? i % 3 : i, isActive: true, _count: { products: P.filter((p) => p.categoryId === c.id).length } }));
 const promos: Row[] = [
-  { id: 1, code: "WELCOME10", discountType: "percentage", discountValue: 10, minOrderAmount: 0, maxUses: 1000, usedCount: 42, expiresAt: null, isActive: true },
-  { id: 2, code: "SRIZONI20", discountType: "percentage", discountValue: 20, minOrderAmount: 2000, maxUses: 500, usedCount: 11, expiresAt: null, isActive: true },
-  { id: 3, code: "FREESHIP", discountType: "fixed", discountValue: 60, minOrderAmount: 0, maxUses: 1000, usedCount: 87, expiresAt: null, isActive: true },
+  { id: 1, code: "WELCOME10", discountType: "percentage", discountValue: 10, minOrderAmount: 0, maxUses: 1000, usedCount: 42, expiresAt: null, isActive: true, source: null },
+  { id: 2, code: "SRIZONI20", discountType: "percentage", discountValue: 20, minOrderAmount: 2000, maxUses: 500, usedCount: 11, expiresAt: null, isActive: true, source: null },
+  { id: 3, code: "FREESHIP", discountType: "fixed", discountValue: 60, minOrderAmount: 0, maxUses: 1000, usedCount: 87, expiresAt: null, isActive: true, source: null },
 ];
 
 const addresses: Row[] = [

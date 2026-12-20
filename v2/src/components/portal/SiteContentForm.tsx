@@ -84,6 +84,12 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
       </section>
 
       <section className="rounded-2xl bg-white p-5">
+        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Spin wheel</h2>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={c.spinWheel.enabled} onChange={(e) => setC({ ...c, spinWheel: { enabled: e.target.checked } })} className="accent-[#1B3A7D]" /> Show the &quot;Spin to win&quot; popup to new shoppers</label>
+        <p className="mt-1 text-xs text-srizoni-muted">Prizes and chances are set in the code (5%, 10%, 20%, ৳50 off, free shipping, try again). Each email or phone can spin once; every code works once and lasts 72 hours.</p>
+      </section>
+
+      <section className="rounded-2xl bg-white p-5">
         <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Home page banner</h2>
         <p className="mb-3 text-xs text-srizoni-muted">Up to 3 slides. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
         <div className="space-y-4">
