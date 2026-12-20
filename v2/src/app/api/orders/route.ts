@@ -12,7 +12,7 @@ import { limit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   items: z.array(z.object({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(99), variantIds: z.array(z.number().int().positive()).max(5).optional() })).min(1).max(50),
-  paymentMethod: z.enum(["bkash", "nagad", "card", "cod"]),
+  paymentMethod: z.enum(["bkash", "nagad", "cod"]), // no card gateway yet: a "card" order could never be paid or verified
   promoCode: z.string().trim().max(50).optional(),
   expectedSubtotal: z.number().min(0).max(100_000_000).optional(),
   // Required for bKash / Nagad (checked below), ignored for cash on delivery
@@ -77,6 +77,8 @@ export async function POST(req: Request) {
           if (!v) throw new CheckoutError(`A selected option for "${p.title}" is no longer available`);
           return v;
         });
+        // One option per type (one Color, one Size): repeated or same-type ids would stack price adjustments.
+        if (new Set(chosen.map((v) => v.variantType)).size !== chosen.length) throw new CheckoutError(`Choose one option of each kind for "${p.title}"`);
         const stock = chosen.length ? Math.min(p.stockQuantity, ...chosen.map((v) => v.stockQuantity)) : p.stockQuantity;
         if (stock < i.quantity) throw new CheckoutError(`Only ${Math.max(stock, 0)} left of "${p.title}"`);
         // A live flash deal replaces the base price, but only while it has enough units left.
@@ -84,6 +86,7 @@ export async function POST(req: Request) {
         if (deal && deal.totalStock - deal.soldStock < i.quantity) throw new CheckoutError(`Only ${deal.totalStock - deal.soldStock} left at the deal price for "${p.title}"`);
         const base = deal ? Number(deal.dealPrice) : Number(p.price);
         const unit = base + chosen.reduce((n, v) => n + Number(v.priceAdjustment), 0);
+        if (!(unit > 0)) throw new CheckoutError(`"${p.title}" cannot be ordered at this price. Please contact us.`);
         return { p, chosen, quantity: i.quantity, unit, deal };
       });
 
@@ -93,12 +96,14 @@ export async function POST(req: Request) {
       }
       let discount = 0;
       let promoId: number | null = null;
+      let promoMaxUses: number | null = null;
       if (promoCode) {
         const promo = await tx.promoCode.findUnique({ where: { code: promoCode.toUpperCase() } });
         const r = applyPromo(promo, subtotal);
         if (!r.ok) throw new CheckoutError(r.error);
         discount = r.discount;
         promoId = promo!.id;
+        promoMaxUses = promo!.maxUses;
       }
       const shippingFee = shippingFor(subtotal);
       const total = Math.max(0, subtotal - discount) + shippingFee;
@@ -140,10 +145,15 @@ export async function POST(req: Request) {
           if (d.count === 0) throw new CheckoutError(`The deal on "${l.p.title}" just sold out`);
         }
         for (const v of l.chosen) {
-          await tx.productVariant.updateMany({ where: { id: v.id, stockQuantity: { gte: l.quantity } }, data: { stockQuantity: { decrement: l.quantity } } });
+          const vr = await tx.productVariant.updateMany({ where: { id: v.id, stockQuantity: { gte: l.quantity } }, data: { stockQuantity: { decrement: l.quantity } } });
+          if (vr.count === 0) throw new CheckoutError(`"${l.p.title}" (${v.variantValue}) just sold out`);
         }
       }
-      if (promoId) await tx.promoCode.update({ where: { id: promoId }, data: { usedCount: { increment: 1 } } });
+      if (promoId) {
+        // Conditional like the stock: two buyers racing for the last use of a limited code cannot both get it.
+        const pr = await tx.promoCode.updateMany({ where: { id: promoId, OR: [{ maxUses: null }, { usedCount: { lt: promoMaxUses ?? 0 } }] }, data: { usedCount: { increment: 1 } } });
+        if (pr.count === 0) throw new CheckoutError("This promo code is fully used");
+      }
       return created;
     });
     return NextResponse.json({ orderNumber: order.orderNumber, total: Number(order.totalAmount) }, { status: 201 });

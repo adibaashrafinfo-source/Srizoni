@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import AdminForm from "@/components/portal/AdminForm";
@@ -6,6 +7,7 @@ import ToggleButton from "@/components/portal/ToggleButton";
 export const metadata = { title: "Promo codes" };
 
 export default async function AdminPromos() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const promos = await db.promoCode.findMany({ orderBy: { id: "desc" } });
   return (
     <div>
@@ -34,7 +36,7 @@ export default async function AdminPromos() {
                 <td className="px-4 py-3">{p.discountType === "percentage" ? `${Number(p.discountValue)}%` : `৳${Number(p.discountValue)}`}</td>
                 <td className="px-4 py-3">৳{Number(p.minOrderAmount)}</td>
                 <td className="px-4 py-3">{p.usedCount}{p.maxUses ? ` / ${p.maxUses}` : ""}</td>
-                <td className="px-4 py-3">{p.expiresAt ? p.expiresAt.toLocaleString("en-GB") : "—"}</td>
+                <td className="px-4 py-3">{p.expiresAt ? p.expiresAt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) : "—"}</td>
                 <td className="px-4 py-3"><ToggleButton endpoint={`/api/admin/promos/${p.id}`} field="isActive" value={p.isActive} onLabel="Active — disable" offLabel="Disabled — enable" /></td>
               </tr>
             ))}

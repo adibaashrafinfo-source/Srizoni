@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import AdminForm from "@/components/portal/AdminForm";
@@ -7,6 +8,7 @@ import { formatPrice } from "@/lib/utils";
 export const metadata = { title: "Flash deals" };
 
 export default async function AdminDeals() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const [deals, products] = await Promise.all([
     db.flashDeal.findMany({ orderBy: { id: "desc" }, take: 50, include: { product: { select: { title: true } } } }),
     db.product.findMany({ where: { isActive: true }, orderBy: { title: "asc" }, select: { id: true, title: true, price: true }, take: 500 }),
@@ -39,7 +41,7 @@ export default async function AdminDeals() {
                   <td className="px-4 py-3 font-semibold">{d.product.title}</td>
                   <td className="px-4 py-3">{formatPrice(Number(d.dealPrice))} <span className="text-srizoni-faint line-through">{formatPrice(Number(d.originalPrice))}</span></td>
                   <td className="px-4 py-3">{d.soldStock} / {d.totalStock}</td>
-                  <td className="px-4 py-3">{d.startTime.toLocaleString("en-GB")} → {d.endTime.toLocaleString("en-GB")}</td>
+                  <td className="px-4 py-3">{d.startTime.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })} → {d.endTime.toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}</td>
                   <td className="px-4 py-3"><div className="mb-1 text-[11px] font-bold">{live ? "LIVE" : d.endTime.getTime() <= now ? "Ended" : d.isActive ? "Scheduled" : "Off"}</div><ToggleButton endpoint={`/api/admin/deals/${d.id}`} field="isActive" value={d.isActive} onLabel="Enabled — turn off" offLabel="Off — enable" /></td>
                 </tr>
               );

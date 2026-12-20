@@ -39,7 +39,7 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
   await db.$transaction(async (tx) => {
     await tx.address.delete({ where: { id: found.id } });
     if (found.isDefault) {
-      const next = await tx.address.findFirst({ where: { userId }, orderBy: { id: "asc" }, select: { id: true } });
+      const next = await tx.address.findFirst({ where: { userId }, orderBy: { id: "desc" }, select: { id: true } }); // the newest remaining one
       if (next) await tx.address.update({ where: { id: next.id }, data: { isDefault: true } });
     }
   });

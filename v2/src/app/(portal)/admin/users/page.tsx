@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import Link from "next/link";
 import { db } from "@/lib/db";
 
@@ -6,6 +7,7 @@ const PER = 25;
 const ROLES = ["customer", "seller", "admin"] as const;
 
 export default async function AdminUsers({ searchParams }: { searchParams: { q?: string; role?: string; page?: string } }) {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const q = searchParams.q?.trim().slice(0, 100) || undefined;
   const role = (ROLES as readonly string[]).includes(searchParams.role ?? "") ? (searchParams.role as (typeof ROLES)[number]) : undefined;
   const page = Math.min(500, Math.max(1, Math.floor(Number(searchParams.page)) || 1));

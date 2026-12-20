@@ -10,7 +10,7 @@ export default function ReviewCard({ review }: { review: ReviewData }) {
           <div className="text-[13px] font-semibold">{review.userName}</div>
           <div className="flex items-center gap-2 text-[11px] text-srizoni-faint">
             <RatingStars rating={review.rating} />
-            <time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</time>
+            <time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" })}</time>
           </div>
         </div>
       </div>

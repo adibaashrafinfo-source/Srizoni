@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import Link from "next/link";
 import { AlertTriangle, Mail, Store, Wallet } from "lucide-react";
 import { Stat } from "@/components/portal/PortalNav";
@@ -11,6 +12,7 @@ const DAYS = 30;
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function AdminHome() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const since = new Date(Date.now() - DAYS * 86_400_000);
   since.setHours(0, 0, 0, 0);
   const [users, sellersPending, sellersApproved, products, orders, revenue, awaitingPayment, unread, recent, topSellers] = await Promise.all([

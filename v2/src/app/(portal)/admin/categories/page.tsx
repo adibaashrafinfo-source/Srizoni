@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import CategoryForm from "@/components/portal/CategoryForm";
@@ -7,6 +8,7 @@ import ToggleButton from "@/components/portal/ToggleButton";
 export const metadata = { title: "Categories" };
 
 export default async function AdminCategories() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const all = await db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }], include: { _count: { select: { products: true } } } });
   const tops = all.filter((c) => !c.parentId);
   const rows = tops.flatMap((t) => [{ c: t, depth: 0 }, ...all.filter((c) => c.parentId === t.id).map((c) => ({ c, depth: 1 }))]);

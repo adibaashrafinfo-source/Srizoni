@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import MessageActions from "@/components/portal/MessageActions";
 
@@ -5,6 +6,7 @@ export const metadata = { title: "Messages" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminMessages() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const rows = await db.contactMessage.findMany({ orderBy: [{ handledAt: "asc" }, { id: "desc" }], take: 100 });
   return (
     <div>

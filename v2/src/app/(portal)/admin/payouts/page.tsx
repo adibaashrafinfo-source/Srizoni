@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { owedBySeller } from "@/lib/payouts";
@@ -7,6 +8,7 @@ export const metadata = { title: "Payouts" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPayouts() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const [owed, payouts] = await Promise.all([
     owedBySeller(),
     db.payout.findMany({ orderBy: { id: "desc" }, take: 100, include: { seller: { select: { shopName: true } }, _count: { select: { items: true } } } }),

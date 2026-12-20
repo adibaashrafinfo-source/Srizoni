@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import EmptyRows from "@/components/portal/EmptyRows";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -7,6 +8,7 @@ import { formatPrice } from "@/lib/utils";
 export const metadata = { title: "Products" };
 
 export default async function AdminProducts({ searchParams }: { searchParams: { q?: string } }) {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const q = searchParams.q?.trim().slice(0, 100);
   const products = await db.product.findMany({ where: q ? { title: { contains: q } } : undefined, orderBy: { id: "desc" }, take: 100, include: { seller: { select: { shopName: true } } } });
   return (

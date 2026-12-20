@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guard";
 import EmptyRows from "@/components/portal/EmptyRows";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
@@ -6,6 +7,7 @@ import OrderActions from "@/components/portal/OrderActions";
 export const metadata = { title: "Orders" };
 
 export default async function AdminOrders() {
+  await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const orders = await db.order.findMany({ orderBy: { id: "desc" }, take: 100, include: { user: { select: { name: true, email: true } } } });
   return (
     <div>

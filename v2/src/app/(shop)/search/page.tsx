@@ -16,7 +16,9 @@ type SP = { q?: string; category?: string; sort?: string; minRating?: string; mi
 
 const num = (v: string | undefined) => { const n = Number(v); return v && Number.isFinite(n) && n >= 0 ? Math.min(n, 10_000_000) : undefined; };
 
-export default async function SearchPage({ searchParams }: { searchParams: SP }) {
+export default async function SearchPage({ searchParams: raw }: { searchParams: Record<string, string | string[] | undefined> }) {
+  // A repeated parameter (?q=a&q=b) arrives as an array; keep the first value so it never reaches the database query as an array.
+  const searchParams = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as SP;
   const sort = (SORTS.find(([k]) => k === searchParams.sort)?.[0] ?? "featured") as SortKey;
   const page = Math.max(1, Number(searchParams.page) || 1);
   const minRating = num(searchParams.minRating);

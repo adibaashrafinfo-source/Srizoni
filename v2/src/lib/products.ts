@@ -116,7 +116,8 @@ export async function listDeals(take = 6): Promise<DealData[]> {
   if (isDemo) return demo.demoDeals(take);
   const now = new Date();
   const deals = await db.flashDeal.findMany({
-    where: { isActive: true, startTime: { lte: now }, endTime: { gt: now } },
+    // Same visibility as the catalogue: no deals for hidden products or unapproved/suspended shops (their pages 404).
+    where: { isActive: true, startTime: { lte: now }, endTime: { gt: now }, product: { isActive: true, seller: { status: "approved" } } },
     orderBy: { endTime: "asc" },
     take,
     include: { product: { select: cardSelect } },
