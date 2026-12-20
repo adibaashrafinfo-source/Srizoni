@@ -95,6 +95,7 @@ export async function POST(req: Request) {
         throw new PriceChanged(lines.map((l) => ({ productId: l.p.id, variantIds: l.chosen.map((v) => v.id), unit: l.unit })));
       }
       let discount = 0;
+      let freeShipping = false;
       let promoId: number | null = null;
       let promoMaxUses: number | null = null;
       if (promoCode) {
@@ -102,10 +103,11 @@ export async function POST(req: Request) {
         const r = applyPromo(promo, subtotal);
         if (!r.ok) throw new CheckoutError(r.error);
         discount = r.discount;
+        freeShipping = r.freeShipping;
         promoId = promo!.id;
         promoMaxUses = promo!.maxUses;
       }
-      const shippingFee = shippingFor(subtotal);
+      const shippingFee = shippingFor(subtotal, freeShipping);
       const total = Math.max(0, subtotal - discount) + shippingFee;
 
       const created = await tx.order.create({

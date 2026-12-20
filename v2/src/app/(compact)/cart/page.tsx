@@ -5,7 +5,7 @@ import { ShoppingBag } from "lucide-react";
 import FreeShippingBar from "@/components/cart/FreeShippingBar";
 import CartItem from "@/components/cart/CartItem";
 import CartSummary from "@/components/cart/CartSummary";
-import PromoCodeInput from "@/components/cart/PromoCodeInput";
+import PromoCodeInput, { type AppliedPromo } from "@/components/cart/PromoCodeInput";
 import { useT } from "@/components/layout/useT";
 import { cartSubtotal, selectCount, useCart } from "@/store/cartStore";
 
@@ -14,7 +14,7 @@ export default function CartPage() {
   const lines = useCart((s) => s.lines);
   const count = useCart(selectCount);
   const [mounted, setMounted] = useState(false);
-  const [promo, setPromo] = useState<{ code: string; discount: number } | null>(null);
+  const [promo, setPromo] = useState<AppliedPromo | null>(null);
   useEffect(() => setMounted(true), []);
 
   const subtotal = cartSubtotal(lines);
@@ -38,7 +38,7 @@ export default function CartPage() {
       <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">{t(count === 1 ? "Shopping Cart ({n} item)" : "Shopping Cart ({n} items)", { n: count })}</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3"><FreeShippingBar subtotal={subtotal} />{lines.map((l) => <CartItem key={l.key} line={l} />)}</div>
-        <CartSummary subtotal={subtotal} discount={promo?.discount ?? 0} cta={{ label: t("Proceed to Checkout"), href: promo ? `/checkout?promo=${encodeURIComponent(promo.code)}` : "/checkout" }}>
+        <CartSummary subtotal={subtotal} discount={promo?.discount ?? 0} freeShipping={promo?.freeShipping} cta={{ label: t("Proceed to Checkout"), href: promo ? `/checkout?promo=${encodeURIComponent(promo.code)}` : "/checkout" }}>
           <PromoCodeInput subtotal={subtotal} applied={promo} onApply={setPromo} onClear={() => setPromo(null)} />
         </CartSummary>
       </div>

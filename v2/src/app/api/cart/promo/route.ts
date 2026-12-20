@@ -12,5 +12,5 @@ export async function POST(req: Request) {
   const promo = await db.promoCode.findUnique({ where: { code: parsed.data.code.toUpperCase() } });
   const result = applyPromo(promo, parsed.data.subtotal);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 422 });
-  return NextResponse.json({ code: result.code, discount: result.discount });
+  return NextResponse.json({ code: result.code, discount: result.discount, freeShipping: result.freeShipping });
 }

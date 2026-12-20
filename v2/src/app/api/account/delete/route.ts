@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const parsed = deleteAccountSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Type DELETE to confirm." }, { status: 400 });
 
-  const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true, role: true, email: true, seller: { select: { id: true } } } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true, role: true, email: true, phone: true, seller: { select: { id: true } } } });
   if (!user) return NextResponse.json({ error: "Account not found." }, { status: 404 });
   if (user.role !== "customer" || user.seller) return NextResponse.json({ error: "Seller and admin accounts cannot be deleted here. Contact support." }, { status: 403 });
 
@@ -49,6 +49,8 @@ export async function POST(req: Request) {
         await tx.product.update({ where: { id: productId }, data: { rating: Number((agg._avg.rating ?? 0).toFixed(2)), reviewCount: agg._count } });
       }
       await tx.address.deleteMany({ where: { userId } });
+      // Spin-wheel entries are keyed by the email / phone typed into the wheel, not the account.
+      await tx.spinEntry.deleteMany({ where: { contact: { in: [user.email.toLowerCase(), ...(user.phone ? [user.phone] : [])] } } });
       await tx.cartItem.deleteMany({ where: { userId } });
       await tx.passwordResetToken.deleteMany({ where: { userId } });
       await tx.contactMessage.deleteMany({ where: { email: user.email } });
