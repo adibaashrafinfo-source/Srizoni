@@ -22,3 +22,34 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+/* Spin-the-wheel popup: colours come from the Tailwind tokens through theme(), so there are no loose hex values here. */
+@layer components {
+  .spin-panel { background: radial-gradient(120% 60% at 50% 0%, theme("colors.srizoni.blue / 0.55"), transparent 70%), linear-gradient(180deg, theme("colors.srizoni.navy"), theme("colors.srizoni.navy-dark")); }
+  .spin-glow { background: radial-gradient(circle at 50% 50%, theme("colors.srizoni.gold / 0.45"), transparent 68%); }
+  .spin-gold { background-image: linear-gradient(180deg, theme("colors.srizoni.gold"), theme("colors.srizoni.orange-bright")); }
+  .spin-gold-text { background-image: linear-gradient(90deg, theme("colors.srizoni.gold"), theme("colors.srizoni.orange-bright")); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .spin-shine { position: relative; overflow: hidden; }
+  .spin-shine::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 30%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, theme("colors.white / 0.55"), transparent); }
+  .stop-gold-1 { stop-color: theme("colors.srizoni.gold"); }
+  .stop-gold-2 { stop-color: theme("colors.srizoni.orange-bright"); }
+  .stop-gold-3 { stop-color: theme("colors.srizoni.gold-aa"); }
+  .stop-dark { stop-color: theme("colors.srizoni.navy-dark"); }
+  .stop-hub-1 { stop-color: theme("colors.white"); }
+  .stop-hub-2 { stop-color: theme("colors.srizoni.gold"); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin-shine::after { animation: spin-shine 3.2s ease-in-out infinite; }
+  .spin-twinkle { animation: spin-twinkle 2.4s ease-in-out infinite; }
+  .spin-bulb-a { animation: spin-bulb 0.9s steps(1) infinite; }
+  .spin-bulb-b { animation: spin-bulb 0.9s steps(1) infinite reverse; }
+  .spin-confetti { animation: spin-fall 2.8s ease-in forwards; }
+  .spin-launch { animation: spin-slow 10s linear infinite; }
+  .spin-pop { animation: spin-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+}
+@keyframes spin-shine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+@keyframes spin-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes spin-bulb { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes spin-fall { from { transform: translateY(-20px) rotate(0deg); opacity: 1; } to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes spin-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

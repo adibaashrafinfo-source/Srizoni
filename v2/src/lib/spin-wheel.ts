@@ -20,7 +20,7 @@ export type SpinPrize = {
 };
 
 export const SPIN_PRIZES: SpinPrize[] = [
-  { key: "pct5", label: "5% OFF", title: "5% off", type: "percentage", value: 5, weight: 35, minOrder: 500, maxWins: 500, fill: "fill-srizoni-navy", text: "fill-white" },
+  { key: "pct5", label: "5% OFF", title: "5% off", type: "percentage", value: 5, weight: 35, minOrder: 500, maxWins: 500, fill: "fill-srizoni-blue", text: "fill-white" },
   { key: "pct10", label: "10% OFF", title: "10% off", type: "percentage", value: 10, weight: 25, minOrder: 1000, maxWins: 200, fill: "fill-srizoni-orange", text: "fill-white" },
   { key: "pct20", label: "20% OFF", title: "20% off", type: "percentage", value: 20, weight: 5, minOrder: 2000, maxWins: 50, fill: "fill-srizoni-gold", text: "fill-srizoni-ink" },
   { key: "tk50", label: "৳50 OFF", title: "৳50 off", type: "fixed", value: 50, weight: 15, minOrder: 500, maxWins: 300, fill: "fill-srizoni-green", text: "fill-white" },
@@ -40,7 +40,7 @@ export const spinContactSchema = z
   .transform((v) => (v.includes("@") ? v.toLowerCase() : v.replace(/[\s-]/g, "").replace(/^\+?88(?=01)/, "")))
   .refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^01[3-9]\d{8}$/.test(v), "Enter a valid email or Bangladesh mobile number");
 
-export type SpinResponse = { prizeKey: string; index: number; title: string; code: string | null; minOrder: number; expiresAt: string | null; preview?: boolean };
+export type SpinResponse = { prizeKey: string; index: number; title: string; code: string | null; minOrder: number; expiresAt: string | null; preview?: boolean; expired?: boolean };
 
 // ---- Browser storage (display only: the server decides who may spin and whether a code is valid) ----
 const STATE_KEY = "srz_spin_state"; // "spun" | "dismissed"
@@ -67,6 +67,17 @@ export function readSpinCoupon(): StoredSpinCoupon | null {
       return null;
     }
     return c;
+  }, null);
+}
+// The last result is kept so the small launcher can show it again after the popup was closed.
+const LAST_KEY = "srz_spin_last";
+export function saveLastSpin(r: SpinResponse) { safe(() => localStorage.setItem(LAST_KEY, JSON.stringify(r)), undefined); }
+export function readLastSpin(): SpinResponse | null {
+  return safe(() => {
+    const r = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null") as SpinResponse | null;
+    if (!r || typeof r.index !== "number" || typeof r.title !== "string") return null;
+    if (r.code && r.expiresAt && new Date(r.expiresAt) < new Date()) return { ...r, code: null, expired: true } as SpinResponse;
+    return r;
   }, null);
 }
 export function clearSpinCoupon() { safe(() => localStorage.removeItem(COUPON_KEY), undefined); }
