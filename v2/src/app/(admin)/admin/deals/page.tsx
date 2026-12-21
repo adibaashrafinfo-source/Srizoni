@@ -29,15 +29,15 @@ export default async function AdminDeals() {
         ]}
         kind="deal"
       />
-      <div className="overflow-x-auto rounded-2xl bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Product", "Deal price", "Sold / stock", "Window", "State"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Product", "Deal price", "Sold / stock", "Window", "State"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {deals.length === 0 ? <EmptyRows cols={5}>No flash deals yet. Create one above.</EmptyRows> : null}
             {deals.map((d) => {
               const live = d.isActive && d.startTime.getTime() <= now && d.endTime.getTime() > now;
               return (
-                <tr key={d.id} className="border-t border-[#eee]">
+                <tr key={d.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
                   <td className="px-4 py-3 font-semibold">{d.product.title}</td>
                   <td className="px-4 py-3">{formatPrice(Number(d.dealPrice))} <span className="text-srizoni-faint line-through">{formatPrice(Number(d.originalPrice))}</span></td>
                   <td className="px-4 py-3">{d.soldStock} / {d.totalStock}</td>

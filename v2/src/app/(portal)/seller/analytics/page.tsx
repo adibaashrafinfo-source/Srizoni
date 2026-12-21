@@ -1,7 +1,7 @@
 import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
-import { Stat } from "@/components/portal/PortalNav";
+import { Stat } from "@/components/portal/Stat";
 import { DailyBars } from "@/components/portal/Charts";
 
 export const metadata = { title: "Sales analytics" };

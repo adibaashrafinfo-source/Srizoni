@@ -36,13 +36,13 @@ export default async function AdminPromos() {
         ]}
         kind="promo"
       />
-      <div className="overflow-x-auto rounded-2xl bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Code", "Discount", "Min order", "Used", "Expires", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Code", "Discount", "Min order", "Used", "Expires", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {promos.length === 0 ? <EmptyRows cols={6}>No promo codes yet. Create one above.</EmptyRows> : null}
             {promos.map((p) => (
-              <tr key={p.id} className="border-t border-[#eee]">
+              <tr key={p.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
                 <td className="px-4 py-3 font-bold">{p.code}</td>
                 <td className="px-4 py-3">{p.discountType === "percentage" ? `${Number(p.discountValue)}%` : p.discountType === "free_shipping" ? "Free shipping" : `৳${Number(p.discountValue)}`}</td>
                 <td className="px-4 py-3">৳{Number(p.minOrderAmount)}</td>

@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/guard";
 import Link from "next/link";
-import { AlertTriangle, Mail, Store, Wallet } from "lucide-react";
-import { Stat } from "@/components/portal/PortalNav";
+import { AlertTriangle, Banknote, Mail, Package, ShoppingBag, Store, Users, Wallet } from "lucide-react";
+import { Stat } from "@/components/portal/Stat";
 import { DailyBars, StatusBars } from "@/components/portal/Charts";
 import LocalDate from "@/components/layout/LocalDate";
 import { db } from "@/lib/db";
@@ -41,7 +41,12 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[22px] font-extrabold text-srizoni-navy">Admin overview</h1>
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-srizoni-navy to-srizoni-blue p-6 text-white shadow-lg md:p-8">
+        <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-12 -top-16 h-64 w-64 text-white/10"><circle cx="100" cy="100" r="90" fill="currentColor" /><circle cx="100" cy="100" r="55" fill="none" stroke="currentColor" strokeWidth="14" /></svg>
+        <p className="relative text-[12px] font-bold uppercase tracking-[0.18em] text-srizoni-gold">Srizoni admin</p>
+        <h1 className="relative mt-1 text-[26px] font-extrabold leading-tight md:text-[32px]">Admin overview</h1>
+        <p className="relative mt-1 max-w-xl text-[13px] text-white/85 md:text-[14px]">Sales, orders, sellers and everything waiting for you, in one place.</p>
+      </section>
       <section aria-label="Needs attention" className={`rounded-2xl p-4 ${todo.length ? "border border-srizoni-orange/40 bg-srizoni-orange/[0.03]" : "bg-white"}`}>
         <h2 className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-srizoni-navy"><AlertTriangle size={16} className={todo.length ? "text-srizoni-orange" : "text-srizoni-green"} />{todo.length ? "Needs your attention" : "Nothing needs attention right now"}</h2>
         {todo.length ? (
@@ -52,30 +57,30 @@ export default async function AdminHome() {
           </ul>
         ) : <p className="text-[13px] text-srizoni-muted">New sellers, payments to verify and customer messages will show up here.</p>}
       </section>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Customers & users" value={users} />
-        <Stat label="Approved sellers" value={sellersApproved} tone="green" />
-        <Stat label="Products" value={products} />
-        <Stat label="Orders" value={orders} />
-        <Stat label="Paid revenue" value={formatPrice(Number(revenue._sum.totalAmount ?? 0))} tone="green" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <Stat label="Customers & users" value={users} icon={Users} />
+        <Stat label="Approved sellers" value={sellersApproved} tone="green" icon={Store} />
+        <Stat label="Products" value={products} tone="orange" icon={Package} />
+        <Stat label="Orders" value={orders} icon={ShoppingBag} />
+        <Stat label="Paid revenue" value={formatPrice(Number(revenue._sum.totalAmount ?? 0))} tone="green" icon={Banknote} />
       </div>
-      <section className="rounded-2xl bg-white p-5">
+      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
         <h2 className="mb-3 font-extrabold text-srizoni-navy">Sales, last {DAYS} days <span className="text-[12px] font-medium text-srizoni-muted">(excluding cancelled and returned orders)</span></h2>
         <DailyBars days={Array.from(perDay.entries())} label={`Daily sales for the last ${DAYS} days`} />
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl bg-white p-5">
+        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
           <h2 className="mb-3 font-extrabold text-srizoni-navy">Orders by status</h2>
           {byStatus.size === 0 ? <p className="text-sm text-srizoni-muted">No orders in this period yet.</p> : <StatusBars counts={Array.from(byStatus.entries())} />}
         </section>
-        <section className="rounded-2xl bg-white p-5">
+        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
           <h2 className="mb-3 font-extrabold text-srizoni-navy">Top sellers</h2>
           {best.length === 0 ? <p className="text-sm text-srizoni-muted">No approved sellers yet.</p> : (
             <ol className="space-y-2 text-[13px]">{best.map((s, i) => <li key={s.id} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-srizoni-navy text-[11px] font-bold text-white">{i + 1}</span><span className="min-w-0 flex-1 truncate">{s.shopName}</span><b>{formatPrice(Number(s.totalSales))}</b></li>)}</ol>
           )}
         </section>
       </div>
-      <section className="rounded-2xl bg-white p-5">
+      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
         <div className="mb-3 flex items-center justify-between"><h2 className="font-extrabold text-srizoni-navy">Latest orders</h2><Link href="/admin/orders" className="text-[13px] font-semibold">All orders</Link></div>
         {recent.length === 0 ? <p className="text-sm text-srizoni-muted">No orders yet.</p> : (
           <ul className="divide-y divide-[#eee] text-[13px]">

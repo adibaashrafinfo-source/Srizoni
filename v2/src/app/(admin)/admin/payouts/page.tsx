@@ -19,12 +19,12 @@ export default async function AdminPayouts() {
       <section>
         <h1 className="mb-1 text-[22px] font-extrabold text-srizoni-navy">Payouts</h1>
         <p className="mb-4 text-[13px] text-srizoni-muted">Owed = delivered orders whose money reached us (cash on delivery, or a wallet payment marked paid), minus the commission frozen on each line.</p>
-        <div className="overflow-x-auto rounded-2xl bg-white">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Seller", "Order lines", "Owed", ""].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+            <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Seller", "Order lines", "Owed", ""].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
             <tbody>
               {sellers.map((s) => { const o = owed.get(s.id)!; return (
-                <tr key={s.id} className="border-t border-[#eee]"><td className="px-4 py-3 font-semibold">{s.shopName}</td><td className="px-4 py-3">{o.lines}</td><td className="px-4 py-3">{formatPrice(o.cents / 100)}</td><td className="px-4 py-3"><CreatePayoutButton sellerId={s.id} /></td></tr>
+                <tr key={s.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50"><td className="px-4 py-3 font-semibold">{s.shopName}</td><td className="px-4 py-3">{o.lines}</td><td className="px-4 py-3">{formatPrice(o.cents / 100)}</td><td className="px-4 py-3"><CreatePayoutButton sellerId={s.id} /></td></tr>
               ); })}
               {sellers.length === 0 ? <tr><td colSpan={4} className="px-4 py-8 text-center text-srizoni-muted">Nothing is waiting to be paid out.</td></tr> : null}
             </tbody>
@@ -33,9 +33,9 @@ export default async function AdminPayouts() {
       </section>
       <section>
         <h2 className="mb-3 text-[17px] font-extrabold text-srizoni-navy">Payout history</h2>
-        <div className="overflow-x-auto rounded-2xl bg-white">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["#", "Seller", "Lines", "Amount", "Status / reference"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+            <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["#", "Seller", "Lines", "Amount", "Status / reference"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
             <tbody>
               {payouts.map((p) => (
                 <tr key={p.id} className="border-t border-[#eee] align-top">

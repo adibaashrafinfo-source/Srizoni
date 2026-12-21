@@ -26,12 +26,12 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
         <select name="role" defaultValue={role ?? ""} className="rounded-lg border border-[#ddd] px-3 py-2 text-sm"><option value="">All roles</option>{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}</select>
         <button className="rounded-full bg-srizoni-navy px-6 py-2 text-sm font-bold text-white hover:bg-srizoni-navy-dark">Filter</button>
       </form>
-      <div className="overflow-x-auto rounded-2xl bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((u) => (
-              <tr key={u.id} className="border-t border-[#eee]">
+              <tr key={u.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
                 <td className="px-4 py-3 font-semibold">{u.name}</td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.phone ?? "—"}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${u.role === "admin" ? "bg-srizoni-pink/10 text-srizoni-pink" : u.role === "seller" ? "bg-srizoni-blue/10 text-srizoni-blue" : "bg-srizoni-bg text-srizoni-muted"}`}>{u.role}</span></td>
                 <td className="px-4 py-3">{u._count.orders}</td><td className="px-4 py-3">{u.createdAt.toLocaleDateString("en-GB")}</td>

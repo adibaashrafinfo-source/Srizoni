@@ -5,7 +5,9 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import T from "@/components/layout/T";
 import LocalDate from "@/components/layout/LocalDate";
-import { Stat } from "@/components/portal/PortalNav";
+import { Stat } from "@/components/portal/Stat";
+import { ClipboardList, Clock, RotateCcw } from "lucide-react";
+import { ORDER_TABS, tabOf } from "@/lib/order-tabs";
 
 export const metadata = { title: "My account" };
 
@@ -28,11 +30,26 @@ export default async function AccountPage() {
         <h1 className="text-[22px] font-extrabold"><T k="Hello, {name}" v={{ name: row?.name ?? "" }} /></h1>
         <p className="mt-1 text-[13px] text-white/80">{row?.email}{row?.phone ? ` · ${row.phone}` : ""}</p>
       </section>
+      <section aria-label="Your orders" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-extrabold text-srizoni-ink">Your orders</h2><Link href="/account/orders" className="text-[13px] font-semibold">View all</Link></div>
+        <ul className="grid grid-cols-5 gap-1 text-center">
+          {ORDER_TABS.map((t) => {
+            const Icon = { all: ClipboardList, processing: Clock, shipped: Truck, delivered: PackageCheck, returns: RotateCcw }[t.key];
+            const n = t.key === "all" ? orders.length : orders.filter((o) => tabOf(o.status) === t.key).length;
+            return (
+              <li key={t.key}><Link href={t.key === "all" ? "/account/orders" : `/account/orders?tab=${t.key}`} className="relative flex flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-srizoni-ink hover:bg-srizoni-bg">
+                <span className="relative"><Icon size={24} aria-hidden="true" />{n > 0 && t.key !== "all" ? <span className="absolute -right-3 -top-2 min-w-[18px] rounded-full bg-srizoni-orange px-1 text-[10px] font-extrabold leading-[18px] text-white">{n}</span> : null}</span>
+                <span className="text-[11px] font-semibold leading-tight sm:text-[13px]">{t.label}</span>
+              </Link></li>
+            );
+          })}
+        </ul>
+      </section>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total orders" value={orders.length} />
-        <Stat label="On the way" value={active.length} tone="orange" />
-        <Stat label="Delivered" value={delivered.length} tone="green" />
-        <Stat label="Spent on delivered orders" value={formatPrice(spent)} />
+        <Stat label="Total orders" value={orders.length} icon={ClipboardList} />
+        <Stat label="On the way" value={active.length} tone="orange" icon={Truck} />
+        <Stat label="Delivered" value={delivered.length} tone="green" icon={PackageCheck} />
+        <Stat label="Spent on delivered orders" value={formatPrice(spent)} icon={Wallet} />
       </div>
       {toPay > 0 ? <div className="rounded-xl border border-srizoni-orange/40 bg-srizoni-orange/[0.03] p-4 text-[13px]"><Wallet size={16} className="mr-1 inline text-srizoni-orange" /> <T k={toPay > 1 ? "{n} orders are waiting for payment verification." : "1 order is waiting for payment verification."} v={{ n: toPay }} /> <Link href="/account/orders" className="font-semibold"><T k="Check TrxID details" /></Link></div> : null}
       <section className="rounded-2xl bg-white p-5">

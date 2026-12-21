@@ -19,14 +19,3 @@ export default function PortalNav({ title, links }: { title: string; links: [str
     </aside>
   );
 }
-
-export function Stat({ label, value, tone = "navy" }: { label: string; value: string | number; tone?: "navy" | "orange" | "green" }) {
-  const t = useT();
-  const color = { navy: "text-srizoni-navy", orange: "text-srizoni-orange", green: "text-srizoni-green" }[tone];
-  return (
-    <div className="rounded-xl border border-[#eee] bg-white p-4">
-      <div className="text-[12px] font-semibold text-srizoni-muted">{t(label)}</div>
-      <div className={`mt-1 text-2xl font-extrabold ${color}`}>{value}</div>
-    </div>
-  );
-}

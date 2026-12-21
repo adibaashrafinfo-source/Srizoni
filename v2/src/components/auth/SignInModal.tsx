@@ -44,6 +44,9 @@ export default function SignInModal({ social, preview = false }: { social: { goo
       return;
     }
     setPassword("");
+    // An admin goes straight to the dashboard (no shop pages in between).
+    const session = (await fetch("/api/auth/session").then((r) => r.json()).catch(() => null)) as { user?: { role?: string } } | null;
+    if (session?.user?.role === "admin") { window.location.assign("/admin"); return; }
     closeSignIn();
     show(t("Signed in. Welcome back!"));
   }

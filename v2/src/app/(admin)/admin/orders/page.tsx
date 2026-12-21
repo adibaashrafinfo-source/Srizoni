@@ -12,9 +12,9 @@ export default async function AdminOrders() {
   return (
     <div>
       <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Orders</h1>
-      <div className="overflow-x-auto rounded-2xl bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Order", "Customer", "Total", "Payment", "Status / actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Order", "Customer", "Total", "Payment", "Status / actions"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {orders.length === 0 ? <EmptyRows cols={5}>No orders yet.</EmptyRows> : null}
             {orders.map((o) => (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PackagePlus, PackageSearch, TrendingUp, Truck } from "lucide-react";
-import { Stat } from "@/components/portal/PortalNav";
+import { Stat } from "@/components/portal/Stat";
 import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";

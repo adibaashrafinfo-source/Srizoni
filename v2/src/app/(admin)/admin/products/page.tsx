@@ -17,13 +17,13 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
         <h1 className="text-[22px] font-extrabold text-srizoni-navy">Products</h1>
         <form className="flex gap-2"><input name="q" defaultValue={q} placeholder="Search title" aria-label="Search products" className="rounded-full border border-[#ddd] px-4 py-2 text-sm" /><button className="rounded-full bg-srizoni-navy px-4 py-2 text-sm font-bold text-white">Search</button></form>
       </div>
-      <div className="overflow-x-auto rounded-2xl bg-white">
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg text-srizoni-muted"><tr>{["Product", "Shop", "Price", "Stock", "Visible", "Featured"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Product", "Shop", "Price", "Stock", "Visible", "Featured"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {products.length === 0 ? <EmptyRows cols={6}>No products yet.</EmptyRows> : null}
             {products.map((p) => (
-              <tr key={p.id} className="border-t border-[#eee]">
+              <tr key={p.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
                 <td className="px-4 py-3"><Link href={`/product/${p.slug}`} className="font-semibold">{p.title}</Link></td>
                 <td className="px-4 py-3">{p.seller.shopName}</td>
                 <td className="px-4 py-3">{formatPrice(Number(p.price))}</td>
