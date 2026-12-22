@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, CircleHelp, MapPin, PackageCheck, PackageOpen, ShoppingBag, Truck, XCircle } from "lucide-react";
 import Link from "next/link";
-import { STEPS, headline, type TrackingData } from "@/lib/tracking";
+import { STEPS, dhakaDay, dhakaTime, headline, type TrackingData } from "@/lib/tracking";
 
 const ICON = { pending: ShoppingBag, confirmed: Check, processing: PackageOpen, shipped: Truck, delivered: PackageCheck } as const;
-const fmt = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
+const fmt = dhakaTime;
+const day = dhakaDay;
 const FINAL = ["delivered", "cancelled", "returned"];
 
 /** Live tracking card: a progress bar with the parcel on it, the courier and tracking number, and every update. It re-checks every 15 seconds while the order is still moving. */

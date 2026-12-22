@@ -30,3 +30,14 @@ export function toTracking(o: { status: string; courier: string | null; tracking
     events: o.events.map((e) => ({ status: e.status, note: e.note, at: e.createdAt.toISOString() })), placedAt: o.createdAt.toISOString(), updatedAt: o.updatedAt.toISOString(),
   };
 }
+
+// Dates are formatted by hand in Bangladesh time (UTC+6, no daylight saving) instead of Intl: the server's Node and
+// the visitor's browser format "en-GB" slightly differently, which made React report a hydration mismatch.
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dhaka = (iso: string) => new Date(new Date(iso).getTime() + 6 * 3_600_000);
+const pad = (n: number) => String(n).padStart(2, "0");
+/** "Wed 23 Dec" */
+export const dhakaDay = (iso: string) => { const d = dhaka(iso); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+/** "23 Dec, 14:30" */
+export const dhakaTime = (iso: string) => { const d = dhaka(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
