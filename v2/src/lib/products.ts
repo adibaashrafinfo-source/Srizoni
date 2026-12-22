@@ -231,3 +231,29 @@ function maskName(name: string): string {
   const [first, ...rest] = name.trim().split(/\s+/);
   return rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first;
 }
+
+export type MenuProduct = { id: number; title: string; slug: string; image: string; price: number };
+export type MenuSub = { id: number; name: string; slug: string; image: string | null; products: MenuProduct[] };
+export type MenuCategory = { id: number; name: string; slug: string; icon: string | null; image: string | null; products: MenuProduct[]; subs: MenuSub[] };
+
+const toMenuProduct = (p: ProductCardData): MenuProduct => ({ id: p.id, title: p.title, slug: p.slug, image: p.image, price: p.price });
+let menuCache: { at: number; data: MenuCategory[] } | null = null;
+
+/**
+ * The mega menu: every top category with its sub-categories (each with a picture and its best sellers).
+ * Built from a handful of small queries and kept for 5 minutes, since every visitor's first hover asks for it.
+ */
+export async function getCategoryMenu(): Promise<MenuCategory[]> {
+  if (menuCache && Date.now() - menuCache.at < 5 * 60_000) return menuCache.data;
+  const tops = await listTopCategories();
+  const data = await Promise.all(tops.map(async (c) => {
+    const [subs, top] = await Promise.all([listSubcategories(c.slug), listProducts({ category: c.slug, sort: "best-selling", take: 6 })]);
+    const withProducts = await Promise.all(subs.map(async (s) => {
+      const r = await listProducts({ category: s.slug, sort: "best-selling", take: 6 });
+      return { id: s.id, name: s.name, slug: s.slug, image: r.items[0]?.image ?? null, products: r.items.map(toMenuProduct) };
+    }));
+    return { id: c.id, name: c.name, slug: c.slug, icon: c.icon, image: top.items[0]?.image ?? null, products: top.items.map(toMenuProduct), subs: withProducts };
+  }));
+  menuCache = { at: Date.now(), data };
+  return data;
+}

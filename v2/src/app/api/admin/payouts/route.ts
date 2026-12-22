@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
-import { centsToMoney, eligibleWhere, payableCents } from "@/lib/payouts";
+import { centsToMoney, eligibleWhere, lineSelect, netPayableCents, sellerDebts } from "@/lib/payouts";
 
 const bodySchema = z.object({ sellerId: z.number().int().positive() });
 
@@ -16,10 +16,13 @@ export async function POST(req: Request) {
   if (!(await db.seller.findUnique({ where: { id: sellerId }, select: { id: true } }))) return NextResponse.json({ error: "Seller not found" }, { status: 404 });
 
   const result = await db.$transaction(async (tx) => {
-    const items = await tx.orderItem.findMany({ where: eligibleWhere(sellerId), select: { id: true, totalPrice: true, commissionRate: true } });
+    const items = await tx.orderItem.findMany({ where: eligibleWhere(sellerId), select: lineSelect });
     if (items.length === 0) return null;
-    const cents = items.reduce((s, i) => s + payableCents(i.totalPrice, i.commissionRate), 0);
+    // Refunds already paid to shoppers for lines this seller was paid for earlier come off this payout.
+    const debts = await sellerDebts(sellerId);
+    const cents = items.reduce((s, i) => s + netPayableCents(i), 0) - debts.cents;
     if (cents <= 0) return null;
+    if (debts.ids.length) await tx.returnRequest.updateMany({ where: { id: { in: debts.ids }, recovered: false }, data: { recovered: true } });
     const payout = await tx.payout.create({ data: { sellerId, amount: centsToMoney(cents), status: "unpaid" } });
     // Claim only lines nobody else claimed since we read them; a double click cannot pay a line twice.
     const claimed = await tx.orderItem.updateMany({ where: { id: { in: items.map((i) => i.id) }, payoutId: null }, data: { payoutId: payout.id } });

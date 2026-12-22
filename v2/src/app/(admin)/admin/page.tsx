@@ -68,7 +68,7 @@ export default async function AdminHome() {
         <h2 className="mb-3 font-extrabold text-srizoni-navy">Sales, last {DAYS} days <span className="text-[12px] font-medium text-srizoni-muted">(excluding cancelled and returned orders)</span></h2>
         <DailyBars days={Array.from(perDay.entries())} label={`Daily sales for the last ${DAYS} days`} />
       </section>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
           <h2 className="mb-3 font-extrabold text-srizoni-navy">Orders by status</h2>
           {byStatus.size === 0 ? <p className="text-sm text-srizoni-muted">No orders in this period yet.</p> : <StatusBars counts={Array.from(byStatus.entries())} />}

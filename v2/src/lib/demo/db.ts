@@ -37,19 +37,28 @@ export const demoAdmin = { id: 7, name: "Preview Admin", email: "admin@preview.s
 
 const addr = { fullName: "Demo Shopper", phone: "01712345678", division: "Dhaka", district: "Dhanmondi", address: "House 12, Road 5, Dhanmondi" };
 const P = demoProducts();
-const line = (id: number, pIdx: number, qty: number, sellerId = P[pIdx].sellerId) => ({ id, productId: P[pIdx].id, sellerId, quantity: qty, unitPrice: P[pIdx].price, totalPrice: P[pIdx].price * qty, commissionRate: 3, payoutId: null, product: { id: P[pIdx].id, title: P[pIdx].title, slug: P[pIdx].slug } });
+const line = (id: number, pIdx: number, qty: number, sellerId = P[pIdx].sellerId) => ({ id, productId: P[pIdx].id, sellerId, quantity: qty, unitPrice: P[pIdx].price, totalPrice: P[pIdx].price * qty, commissionRate: 3, payoutId: null, product: { id: P[pIdx].id, title: P[pIdx].title, slug: P[pIdx].slug, images: [{ imageUrl: P[pIdx].image }] }, returns: [] as { rma: string; status: string; quantity: number }[] });
 const STEP_ORDER = ["pending", "confirmed", "processing", "shipped", "delivered"];
 function order(id: number, num: string, days: number, status: string, method: string, pay: string, items: ReturnType<typeof line>[], ref?: string): Row {
   const subtotal = items.reduce((n, i) => n + i.totalPrice, 0);
   const shippingFee = subtotal >= 1500 ? 0 : 60;
-  return { id, orderNumber: num, userId: 1, subtotal, shippingFee, taxAmount: 0, discountAmount: 0, totalAmount: subtotal + shippingFee, paymentMethod: method, paymentStatus: pay, shippingAddress: addr, paymentSender: ref ? "01812345678" : null, paymentReference: ref ?? null, status, createdAt: ago(days), updatedAt: ago(Math.max(0, days - 1)), items, events: STEP_ORDER.slice(0, Math.max(1, STEP_ORDER.indexOf(status) + 1)).map((st, n) => ({ status: st, createdAt: new Date(Date.now() - days * DAY + n * 9 * 3_600_000) })), user: { name: customer.name, email: customer.email, phone: customer.phone } };
+  return { id, orderNumber: num, userId: 1, subtotal, shippingFee, taxAmount: 0, discountAmount: 0, totalAmount: subtotal + shippingFee, paymentMethod: method, paymentStatus: pay, shippingAddress: addr, paymentSender: ref ? "01812345678" : null, paymentReference: ref ?? null, status, courier: null as string | null, trackingNumber: null as string | null, estimatedDelivery: null as Date | null, createdAt: ago(days), updatedAt: ago(Math.max(0, days - 1)), items, events: STEP_ORDER.slice(0, Math.max(1, STEP_ORDER.indexOf(status) + 1)).map((st, n) => ({ status: st, note: null as string | null, createdAt: new Date(Date.now() - days * DAY + n * 9 * 3_600_000) })), user: { name: customer.name, email: customer.email, phone: customer.phone } };
 }
 const orders: Row[] = [
-  order(1, "SRZ-PV1001", 9, "delivered", "cod", "paid", [line(1, 0, 1), line(2, 5, 2)]),
+  order(1, "SRZ-PV1001", 5, "delivered", "cod", "paid", [line(1, 0, 1), line(2, 5, 2)]),
   order(2, "SRZ-PV1002", 4, "shipped", "bkash", "paid", [line(3, 1, 1)], "8N7A6D5CPV"),
   order(3, "SRZ-PV1003", 2, "processing", "nagad", "pending", [line(4, 2, 1), line(5, 7, 1)], "NGD4X9PV21"),
   order(4, "SRZ-PV1004", 0, "pending", "cod", "pending", [line(6, 3, 1)]),
 ];
+
+// Live tracking for the shipped order, and a return the shopper already started on the delivered one.
+{
+  const shipped = orders.find((o) => o.orderNumber === "SRZ-PV1002") as Row & { events: Row[] };
+  shipped.courier = "Pathao Courier"; shipped.trackingNumber = "PTH-48291037"; shipped.estimatedDelivery = new Date(Date.now() + DAY);
+  shipped.events = [...shipped.events, { status: "shipped", note: "Picked up by Pathao Courier", createdAt: new Date(Date.now() - 20 * 3_600_000) }, { status: "shipped", note: "Arrived at the Dhaka sorting hub", createdAt: new Date(Date.now() - 6 * 3_600_000) }];
+  const delivered = orders.find((o) => o.orderNumber === "SRZ-PV1001") as Row & { items: { id: number; returns: { rma: string; status: string; quantity: number }[] }[] };
+  delivered.items[1].returns = [{ rma: "RMA-DEMO101", status: "approved", quantity: 1 }];
+}
 
 // Seller 1's sales over the last 30 days, for the seller dashboard and analytics.
 const sellerItems = Array.from({ length: 22 }, (_, i) => {
@@ -84,7 +93,14 @@ const addresses: Row[] = [
   { id: 2, userId: 1, label: "Office", fullName: "Demo Shopper", phone: "01712345678", division: "Dhaka", district: "Motijheel", address: "Level 4, 22 Motijheel C/A", isDefault: false },
 ];
 
-const tables: Record<string, Row[]> = { address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
+const returnRows: Row[] = [{
+  id: 1, rma: "RMA-DEMO101", userId: 1, sellerId: 1, quantity: 1, reason: "damaged", resolution: "refund", details: "One of the two arrived with a cracked lid.", status: "approved", returnRequired: true, refundAmount: 450, sellerNote: "Sorry about that. Please send it back and we will refund you.", adminNote: null, returnCourier: null, returnTracking: null, refundReference: null, createdAt: ago(1), updatedAt: ago(0),
+  seller: { shopName: "Dhaka Gadget House" }, user: { name: customer.name, email: customer.email },
+  orderItem: { quantity: 2, payoutId: null, product: { title: P[5].title, slug: P[5].slug, images: [{ imageUrl: P[5].image }] }, order: { orderNumber: "SRZ-PV1001", paymentMethod: "cod" } },
+  events: [{ status: "requested", actor: "customer", note: "One of the two arrived with a cracked lid.", createdAt: ago(1) }, { status: "approved", actor: "seller", note: "Sorry about that. Please send it back and we will refund you.", createdAt: new Date(Date.now() - 6 * 3_600_000) }],
+}];
+
+const tables: Record<string, Row[]> = { returnRequest: returnRows, address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
 
 function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Number(r[field] ?? 0), 0); }
 

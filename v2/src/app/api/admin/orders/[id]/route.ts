@@ -4,7 +4,17 @@ import { z } from "zod";
 import { apiAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 
-const patchSchema = z.object({ status: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"]).optional(), paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).optional() }).refine((b) => b.status || b.paymentStatus, { message: "Nothing to update" });
+const patchSchema = z
+  .object({
+    status: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"]).optional(),
+    paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).optional(),
+    // Live tracking: set when the parcel goes out, shown to the shopper on the order page.
+    courier: z.string().trim().max(60).nullable().optional(),
+    trackingNumber: z.string().trim().max(60).nullable().optional(),
+    estimatedDelivery: z.string().datetime().nullable().optional(),
+    note: z.string().trim().min(2).max(200).optional(), // a tracking update such as "Arrived at the Dhaka hub"
+  })
+  .refine((b) => Object.values(b).some((v) => v !== undefined), { message: "Nothing to update" });
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   if (!(await apiAdmin())) return NextResponse.json({ error: "Admin access required" }, { status: 403 });
@@ -18,9 +28,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const done = await db.$transaction(async (tx) => {
     // Guard on the status we read, so a customer cancel at the same moment cannot release stock twice.
-    const res = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: parsed.data });
+    const { note, estimatedDelivery, ...rest } = parsed.data;
+    const res = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...rest, updatedAt: new Date(), ...(estimatedDelivery !== undefined ? { estimatedDelivery: estimatedDelivery ? new Date(estimatedDelivery) : null } : {}) } });
     if (res.count === 0) return false;
-    if (parsed.data.status && parsed.data.status !== order.status) await tx.orderEvent.create({ data: { orderId: order.id, status: parsed.data.status } });
+    // One history entry per change of status, and one per tracking note (a note on the current status when it did not change).
+    const newStatus = parsed.data.status && parsed.data.status !== order.status ? parsed.data.status : null;
+    if (newStatus || note) await tx.orderEvent.create({ data: { orderId: order.id, status: newStatus ?? order.status, note: note ?? null } });
     // Cancelling or returning an order puts its stock back (once: only when it was not already in that state).
     const releasing = (parsed.data.status === "cancelled" || parsed.data.status === "returned") && !closed;
     if (releasing) {

@@ -23,7 +23,7 @@ export default async function AdminOrders() {
                 <td className="px-4 py-3">{o.user.name}<div className="text-srizoni-muted">{o.user.email}</div></td>
                 <td className="px-4 py-3">{formatPrice(Number(o.totalAmount))}</td>
                 <td className="px-4 py-3 uppercase">{o.paymentMethod}<div className="normal-case text-srizoni-muted">{o.paymentStatus}</div>{o.paymentReference ? <div className="mt-1 normal-case"><span className="text-srizoni-muted">TrxID</span> <b>{o.paymentReference}</b><br /><span className="text-srizoni-muted">from</span> {o.paymentSender}</div> : o.paymentMethod !== "cod" ? <div className="mt-1 normal-case text-srizoni-orange">No TrxID sent yet</div> : null}</td>
-                <td className="px-4 py-3"><OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} /></td>
+                <td className="px-4 py-3"><OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} courier={o.courier} trackingNumber={o.trackingNumber} estimatedDelivery={o.estimatedDelivery ? o.estimatedDelivery.toISOString() : null} /></td>
               </tr>
             ))}
           </tbody>

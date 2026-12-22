@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
-import { ChevronDown, CircleHelp, Heart, ShoppingCart, Star, User } from "lucide-react";
+import { CircleHelp, Heart, ShoppingCart, Star, User } from "lucide-react";
 import { useCart, selectCount } from "@/store/cartStore";
 import { useUi } from "@/store/uiStore";
 import { useWishlist } from "@/store/wishlistStore";
 import SearchBox from "./SearchBox";
+import MegaMenu from "./MegaMenu";
 import { useT } from "./useT";
 import type { CategoryData } from "@/types";
 
@@ -17,7 +18,6 @@ export default function Header({ variant = "full", categories = [] }: { variant?
   const { data: session } = useSession();
   const openSignIn = useUi((s) => s.openSignIn);
   const count = useCart(selectCount);
-  const [catOpen, setCatOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -26,7 +26,6 @@ export default function Header({ variant = "full", categories = [] }: { variant?
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (box.current && !box.current.contains(e.target as Node)) {
-        setCatOpen(false);
         setUserOpen(false);
       }
     };
@@ -47,20 +46,7 @@ export default function Header({ variant = "full", categories = [] }: { variant?
           <nav className="hidden items-center gap-5 text-[13px] font-semibold text-srizoni-navy lg:flex" aria-label="Primary">
             <Link href="/search?sort=best-selling"><Star size={13} className="mr-1 inline fill-srizoni-orange text-srizoni-orange" />{t("Best Selling Items")}</Link>
             <Link href="/search?minRating=5"><Star size={13} className="mr-1 inline fill-srizoni-orange text-srizoni-orange" />{t("5 Star Rated")}</Link>
-            <div className="relative">
-              <button onClick={() => setCatOpen((v) => !v)} aria-expanded={catOpen} className="inline-flex items-center gap-1 hover:text-srizoni-orange">
-                {t("Categories")} <ChevronDown size={14} />
-              </button>
-              {catOpen ? (
-                <ul className="absolute left-0 top-full z-10 mt-2 w-56 rounded-xl border border-[#eee] bg-white py-2 shadow-lg">
-                  {categories.map((c) => (
-                    <li key={c.id}>
-                      <Link href={`/search?category=${c.slug}`} onClick={() => setCatOpen(false)} className="block px-4 py-2 text-[13px] font-medium text-srizoni-ink hover:bg-srizoni-bg">{c.name}</Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            <MegaMenu categories={categories} />
           </nav>
         ) : null}
 

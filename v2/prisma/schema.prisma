@@ -76,6 +76,7 @@ model User {
   cartItems CartItem[]
   passwordResets PasswordResetToken[]
   addresses      Address[]
+  returns        ReturnRequest[]
 
   @@map("users")
 }
@@ -99,6 +100,7 @@ model Seller {
   products   Product[]
   orderItems OrderItem[]
   payouts    Payout[]
+  returns    ReturnRequest[]
 
   @@map("sellers")
 }
@@ -229,6 +231,10 @@ model Order {
   paymentSender    String?       @map("payment_sender") @db.VarChar(20)
   paymentReference String?       @map("payment_reference") @db.VarChar(40)
   status          OrderStatus   @default(pending)
+  // Shipment details the team adds when the parcel goes out; shown on the customer's live tracking page
+  courier           String?   @db.VarChar(60)
+  trackingNumber    String?   @map("tracking_number") @db.VarChar(60)
+  estimatedDelivery DateTime? @map("estimated_delivery")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
@@ -257,6 +263,7 @@ model OrderItem {
   commissionRate Decimal     @default(0) @map("commission_rate") @db.Decimal(5, 2)
   payout     Payout?         @relation(fields: [payoutId], references: [id])
   payoutId   Int?            @map("payout_id")
+  returns    ReturnRequest[]
 
   @@index([orderId])
   @@index([sellerId])
@@ -375,6 +382,7 @@ model OrderEvent {
   order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderId   Int         @map("order_id")
   status    OrderStatus
+  note      String?     @db.VarChar(200) // e.g. "Arrived at Dhaka hub", "Out for delivery"
   createdAt DateTime    @default(now()) @map("created_at")
 
   @@index([orderId, createdAt])
@@ -413,4 +421,81 @@ model SpinEntry {
   @@index([prizeKey])
   @@index([ip, createdAt])
   @@map("spin_entries")
+}
+
+enum ReturnStatus {
+  requested
+  approved
+  rejected
+  escalated
+  shipped_back
+  received
+  refunded
+  closed
+}
+
+enum ReturnReason {
+  damaged
+  defective
+  wrong_item
+  not_as_described
+  missing_parts
+  changed_mind
+  other
+}
+
+enum ReturnResolution {
+  refund
+  replacement
+}
+
+// A customer's request to send part of a delivered order back. It goes to the SELLER first; the platform steps in
+// only when the shopper escalates a rejection, and pays the refund.
+model ReturnRequest {
+  id             Int              @id @default(autoincrement())
+  rma            String           @unique @db.VarChar(20)
+  orderItem      OrderItem        @relation(fields: [orderItemId], references: [id])
+  orderItemId    Int              @map("order_item_id")
+  user           User             @relation(fields: [userId], references: [id])
+  userId         Int              @map("user_id")
+  seller         Seller           @relation(fields: [sellerId], references: [id])
+  sellerId       Int              @map("seller_id")
+  quantity       Int
+  reason         ReturnReason
+  resolution     ReturnResolution @default(refund)
+  details        String           @db.VarChar(1000)
+  status         ReturnStatus     @default(requested)
+  returnRequired Boolean          @default(true) @map("return_required")
+  refundAmount   Decimal          @map("refund_amount") @db.Decimal(10, 2)
+  sellerNote     String?          @map("seller_note") @db.VarChar(500)
+  adminNote      String?          @map("admin_note") @db.VarChar(500)
+  returnCourier  String?          @map("return_courier") @db.VarChar(60)
+  returnTracking String?          @map("return_tracking") @db.VarChar(60)
+  refundReference String?         @map("refund_reference") @db.VarChar(60)
+  // The seller was already paid for this line: the refund is taken off their next payout.
+  recoverFromSeller Boolean       @default(false) @map("recover_from_seller")
+  recovered      Boolean          @default(false)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  events ReturnEvent[]
+
+  @@index([userId, createdAt])
+  @@index([sellerId, status])
+  @@index([status])
+  @@index([orderItemId])
+  @@map("return_requests")
+}
+
+model ReturnEvent {
+  id        Int           @id @default(autoincrement())
+  request   ReturnRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestId Int           @map("request_id")
+  status    ReturnStatus
+  actor     String        @db.VarChar(10) // customer | seller | admin
+  note      String?       @db.VarChar(500)
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([requestId, createdAt])
+  @@map("return_events")
 }
