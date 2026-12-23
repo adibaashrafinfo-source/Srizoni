@@ -11,8 +11,8 @@ export default function HoverMenu({ id, label, trigger, className = "", panelCla
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const box = useRef<HTMLDivElement>(null);
-  const show = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 80); };
-  const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 200); };
+  const show = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 30); };
+  const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 260); };
   const close = () => setOpen(false);
   useEffect(() => {
     if (!open) return;
@@ -27,7 +27,7 @@ export default function HoverMenu({ id, label, trigger, className = "", panelCla
       <button type="button" aria-label={label} aria-expanded={open} aria-haspopup="true" aria-controls={id} onClick={() => setOpen((v) => !v)} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}>
         {trigger}
       </button>
-      {open ? <div id={id} className={`absolute right-0 top-full z-50 pt-2 ${panelClassName}`}>{children(close)}</div> : null}
+      {open ? <div id={id} className={`absolute right-0 top-full z-50 pt-2 ${panelClassName}`}><div className="menu-pop">{children(close)}</div></div> : null}
     </div>
   );
 }

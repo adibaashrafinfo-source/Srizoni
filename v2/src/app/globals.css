@@ -59,3 +59,11 @@
   .seller-hero { background: radial-gradient(60% 90% at 85% 10%, theme("colors.srizoni.orange / 0.35"), transparent 70%), radial-gradient(55% 70% at 5% 95%, theme("colors.srizoni.blue / 0.35"), transparent 70%), theme("colors.srizoni.ink"); }
   .seller-cta { background: radial-gradient(70% 90% at 50% 0%, theme("colors.srizoni.orange / 0.28"), transparent 70%), theme("colors.srizoni.ink"); }
 }
+
+/* Header hover menus: quick fade-and-drop in, short crossfade when the content inside changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-pop { animation: menu-pop 0.14s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top center; }
+  .menu-swap { animation: menu-fade 0.12s ease-out; }
+}
+@keyframes menu-pop { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes menu-fade { from { opacity: 0.35; } to { opacity: 1; } }
