@@ -12,7 +12,7 @@ const PRICE_BANDS: [string, string | undefined, string | undefined][] = [["Under
 const RATINGS = [4, 3];
 const PER = 20;
 
-type SP = { q?: string; category?: string; sort?: string; minRating?: string; minPrice?: string; maxPrice?: string; page?: string };
+type SP = { q?: string; category?: string; seller?: string; sort?: string; minRating?: string; minPrice?: string; maxPrice?: string; page?: string };
 
 const num = (v: string | undefined) => { const n = Number(v); return v && Number.isFinite(n) && n >= 0 ? Math.min(n, 10_000_000) : undefined; };
 
@@ -25,7 +25,7 @@ export default async function SearchPage({ searchParams: raw }: { searchParams: 
   const minPrice = num(searchParams.minPrice);
   const maxPrice = num(searchParams.maxPrice);
   const [{ items, total }, categories, cat] = await Promise.all([
-    listProducts({ q: searchParams.q?.slice(0, 100), category: searchParams.category, sort, minRating, minPrice, maxPrice, skip: (page - 1) * PER, take: PER }),
+    listProducts({ q: searchParams.q?.slice(0, 100), category: searchParams.category, seller: typeof searchParams.seller === "string" ? searchParams.seller.slice(0, 200) : undefined, sort, minRating, minPrice, maxPrice, skip: (page - 1) * PER, take: PER }),
     listTopCategories(),
     searchParams.category ? getCategory(searchParams.category) : Promise.resolve(null),
   ]);
@@ -42,6 +42,7 @@ export default async function SearchPage({ searchParams: raw }: { searchParams: 
   };
   const pages = Math.ceil(total / PER);
   const chips: [string, string][] = [];
+  if (searchParams.seller) chips.push([`Shop: ${searchParams.seller.replace(/-/g, " ")}`, href({ seller: undefined, page: undefined })]);
   if (searchParams.q) chips.push([`“${searchParams.q}”`, href({ q: undefined, page: undefined })]);
   if (searchParams.category) chips.push([cat?.name ?? searchParams.category.replace(/-/g, " "), href({ category: undefined, page: undefined })]);
   if (minPrice !== undefined || maxPrice !== undefined) chips.push([`${minPrice !== undefined ? formatPrice(minPrice) : "৳0"} – ${maxPrice !== undefined ? formatPrice(maxPrice) : "any"}`, href({ minPrice: undefined, maxPrice: undefined, page: undefined })]);

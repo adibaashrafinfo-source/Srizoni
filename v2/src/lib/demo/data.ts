@@ -60,7 +60,7 @@ const products: DemoProduct[] = PRODUCTS.map((def, i) => {
     description: `${def.title}. Genuine product sold by a verified Srizoni seller with cash on delivery, bKash and Nagad payment, and 7-day returns.`,
     images, variants, specs, stock: 20 + ((i * 7) % 180),
     category: { name: cat.name, slug: cat.slug, parent: parent ? { name: parent.name, slug: parent.slug } : null },
-    seller: { id: seller.id, shopName: seller.shopName, rating: seller.rating, totalSales: 0 },
+    seller: { id: seller.id, shopName: seller.shopName, slug: seller.slug, rating: seller.rating, totalSales: 0, itemCount: 0 }, rank: null,
     ratingBreakdown: breakdown, deal: null, sellerId: seller.id, categoryId: cat.id, featured: i % 4 === 0, createdAt: BOOT - (PRODUCTS.length - i) * 3600_000 * 5,
   };
 });
@@ -75,6 +75,7 @@ export function demoSellers() { return sellers; }
 
 export function demoListProducts(q: ProductQuery) {
   let rows = products.slice();
+  if (q.seller) { const sl = sellers.find((x) => x.slug === q.seller); rows = sl ? rows.filter((p) => p.sellerId === sl.id) : []; }
   if (q.category) {
     const c = catBySlug.get(q.category);
     rows = c ? rows.filter((p) => p.categoryId === c.id || catById.get(p.categoryId)?.parentId === c.id) : [];
@@ -118,8 +119,10 @@ export function demoDeals(take = 6): DealData[] {
 }
 
 export function demoProductDetail(slug: string): ProductDetail | null {
-  const p = products.find((x) => x.slug === slug);
-  if (!p) return null;
+  const base = products.find((x) => x.slug === slug);
+  if (!base) return null;
+  const ahead = products.filter((x) => x.categoryId === base.categoryId && (x.soldCount ?? 0) > (base.soldCount ?? 0)).length;
+  const p = { ...base, seller: { ...base.seller, itemCount: products.filter((x) => x.sellerId === base.sellerId).length }, rank: ahead < 10 && (base.soldCount ?? 0) > 0 ? { position: ahead + 1, categoryName: base.category.name } : null };
   const d = DEALS.find(([idx]) => products[idx].id === p.id);
   if (!d) return p;
   const dealPrice = Math.round(p.price * 0.9);

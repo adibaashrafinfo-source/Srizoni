@@ -51,7 +51,9 @@ export interface ProductDetail extends ProductCardData {
   specs: { key: string; value: string }[];
   stock: number;
   category: { name: string; slug: string; parent?: { name: string; slug: string } | null };
-  seller: { id: number; shopName: string; rating: number | null; totalSales: number };
+  seller: { id: number; shopName: string; slug: string; rating: number | null; totalSales: number; itemCount: number };
+  /** Position among the best sellers of its category (only set when in the top 10). */
+  rank: { position: number; categoryName: string } | null;
   ratingBreakdown: Record<1 | 2 | 3 | 4 | 5, number>;
   deal: { dealPrice: number; endTime: string; remaining: number } | null;
 }

@@ -53,3 +53,9 @@
 @keyframes spin-fall { from { transform: translateY(-20px) rotate(0deg); opacity: 1; } to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 @keyframes spin-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Seller Center landing page */
+@layer components {
+  .seller-hero { background: radial-gradient(60% 90% at 85% 10%, theme("colors.srizoni.orange / 0.35"), transparent 70%), radial-gradient(55% 70% at 5% 95%, theme("colors.srizoni.blue / 0.35"), transparent 70%), theme("colors.srizoni.ink"); }
+  .seller-cta { background: radial-gradient(70% 90% at 50% 0%, theme("colors.srizoni.orange / 0.28"), transparent 70%), theme("colors.srizoni.ink"); }
+}

@@ -3,15 +3,18 @@ import { useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { CheckCircle2, Check } from "lucide-react";
 import { useToast } from "@/store/toastStore";
+import { useUi } from "@/store/uiStore";
 
 const CATEGORIES = ["Electronics", "Fashion", "Home & Garden", "Beauty", "Sports", "Kids", "Kitchen", "Automotive", "Pets", "Office"];
-const field = "w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy";
+const field = "w-full rounded-md border border-[#d9d9d9] bg-white px-3 py-2.5 text-[14px] text-srizoni-ink outline-none focus:border-srizoni-orange focus:ring-2 focus:ring-srizoni-orange/20";
+const lab = "mb-1 block text-[13px] font-bold text-srizoni-ink";
 
 export default function SellForm() {
   const { data: session } = useSession();
   const show = useToast((s) => s.show);
+  const openSignIn = useUi((s) => s.openSignIn);
   const formRef = useRef<HTMLFormElement>(null);
-  const [f, setF] = useState({ shopName: "", businessCategory: CATEGORIES[0], businessAddress: "", description: "", name: "", email: "", phone: "", password: "" });
+  const [f, setF] = useState({ shopName: "", businessCategory: CATEGORIES[0], businessAddress: "", description: "", name: "", email: "", phone: "", password: "", confirm: "" });
   const [agree, setAgree] = useState(false);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -19,7 +22,7 @@ export default function SellForm() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
 
   // Signed-in people already have an account, so they skip the first step.
-  const steps = session?.user ? ["Your shop", "Review"] : ["Your account", "Your shop", "Review"];
+  const steps = session?.user ? ["Your shop", "Review"] : ["Sign up", "Your shop", "Review"];
   const current = Math.min(step, steps.length - 1);
   const label = steps[current];
   const last = current === steps.length - 1;
@@ -27,6 +30,7 @@ export default function SellForm() {
   function next() {
     // Only the current step's fields are on screen, so this validates just those.
     if (!formRef.current?.reportValidity()) return;
+    if (label === "Sign up" && f.password !== f.confirm) return show("The two passwords do not match", "error");
     setStep(current + 1);
     document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -47,9 +51,9 @@ export default function SellForm() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl bg-white p-10 text-center">
+      <div id="apply" className="scroll-mt-6 rounded-xl bg-white p-8 text-center text-srizoni-ink shadow-2xl">
         <CheckCircle2 size={56} className="mx-auto text-srizoni-green" />
-        <h1 className="mt-3 text-2xl font-extrabold text-srizoni-navy">Application received</h1>
+        <h2 className="mt-3 text-[22px] font-extrabold">Application received</h2>
         <p className="mt-2 text-sm text-srizoni-muted">Our team will review your shop. You can sign in as a seller once it is approved.</p>
         <ol className="mx-auto mt-5 max-w-xs space-y-1.5 text-left text-[13px] text-srizoni-ink">
           <li className="flex items-center gap-2"><Check size={14} className="text-srizoni-green" />Application sent</li>
@@ -61,9 +65,9 @@ export default function SellForm() {
   }
 
   return (
-    <div id="apply" className="scroll-mt-24">
-      <form ref={formRef} onSubmit={submit} noValidate={false} className="mx-auto max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-extrabold text-srizoni-navy">Seller registration</h2>
+    <div id="apply" className="scroll-mt-6">
+      <form ref={formRef} onSubmit={submit} noValidate={false} className="space-y-4 rounded-xl bg-white p-6 text-srizoni-ink shadow-2xl">
+        <h2 className="text-center text-[18px] font-extrabold">{label === "Sign up" ? "Sign up" : "Seller registration"}</h2>
         <ol className="flex items-center gap-2" aria-label="Registration steps">
           {steps.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-2" aria-current={i === current ? "step" : undefined}>
@@ -74,24 +78,28 @@ export default function SellForm() {
           ))}
         </ol>
 
-        {label === "Your account" ? (
+        {label === "Sign up" ? (
           <div className="space-y-3">
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Your name</span><input className={field} value={f.name} onChange={set("name")} required /></label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Email</span><input className={field} type="email" value={f.email} onChange={set("email")} required /></label>
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Mobile</span><input className={field} value={f.phone} onChange={set("phone")} placeholder="01XXXXXXXXX" /></label>
-            </div>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Password (8+ characters)</span><input className={field} type="password" value={f.password} onChange={set("password")} required minLength={8} /></label>
+            <div><span className={lab}>Which country do you sell from?</span><span className="mb-1 block text-[12px] text-srizoni-muted">Where your business is registered or your personal residence.</span>
+              <select className={field} disabled aria-label="Country" defaultValue="BD"><option value="BD">Bangladesh seller</option></select></div>
+            <label className="block"><span className={lab}>Email</span><input className={field} type="email" value={f.email} onChange={set("email")} required autoComplete="email" /></label>
+            <div><label htmlFor="seller-password" className={lab}>Password</label><input id="seller-password" aria-describedby="seller-password-hint" className={field} type="password" value={f.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /><span id="seller-password-hint" className="mt-0.5 block text-[11px] text-srizoni-muted">At least 8 characters</span></div>
+            <label className="block"><span className={lab}>Confirm password</span><input className={field} type="password" value={f.confirm} onChange={set("confirm")} required minLength={8} autoComplete="new-password" /></label>
           </div>
         ) : null}
 
         {label === "Your shop" ? (
           <div className="space-y-3">
-            {session?.user ? <p className="text-[13px] text-srizoni-muted">Applying as <b>{session.user.email}</b></p> : null}
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Shop name</span><input className={field} value={f.shopName} onChange={set("shopName")} required minLength={3} /></label>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Business category</span><select className={field} value={f.businessCategory} onChange={set("businessCategory")}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Business address</span><textarea className={field} rows={2} value={f.businessAddress} onChange={set("businessAddress")} required minLength={5} /></label>
-            <label className="block"><span className="mb-1 block text-xs font-semibold text-srizoni-muted">About your shop (optional)</span><textarea className={field} rows={3} value={f.description} onChange={set("description")} maxLength={1000} /></label>
+            {session?.user ? <p className="text-[13px] text-srizoni-muted">Applying as <b>{session.user.email}</b></p> : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block"><span className={lab}>Your name</span><input className={field} value={f.name} onChange={set("name")} required minLength={2} autoComplete="name" /></label>
+                <label className="block"><span className={lab}>Mobile</span><input className={field} value={f.phone} onChange={set("phone")} placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" /></label>
+              </div>
+            )}
+            <label className="block"><span className="mb-1 block text-[13px] font-bold text-srizoni-ink">Shop name</span><input className={field} value={f.shopName} onChange={set("shopName")} required minLength={3} /></label>
+            <label className="block"><span className="mb-1 block text-[13px] font-bold text-srizoni-ink">Business category</span><select className={field} value={f.businessCategory} onChange={set("businessCategory")}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <label className="block"><span className="mb-1 block text-[13px] font-bold text-srizoni-ink">Business address</span><textarea className={field} rows={2} value={f.businessAddress} onChange={set("businessAddress")} required minLength={5} /></label>
+            <label className="block"><span className="mb-1 block text-[13px] font-bold text-srizoni-ink">About your shop (optional)</span><textarea className={field} rows={3} value={f.description} onChange={set("description")} maxLength={1000} /></label>
           </div>
         ) : null}
 
@@ -108,11 +116,13 @@ export default function SellForm() {
         ) : null}
 
         <div className="flex gap-3">
-          {current > 0 ? <button type="button" onClick={() => setStep(current - 1)} className="rounded-full border border-srizoni-navy px-6 py-3 text-sm font-bold text-srizoni-navy hover:bg-srizoni-bg">Back</button> : null}
+          {current > 0 ? <button type="button" onClick={() => setStep(current - 1)} className="rounded-md border border-srizoni-ink px-5 py-3 text-sm font-bold text-srizoni-ink hover:bg-srizoni-bg">Back</button> : null}
           {last
-            ? <button disabled={busy} className="flex-1 rounded-full bg-srizoni-orange py-3 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Submitting…" : "Submit application"}</button>
-            : <button type="button" onClick={next} className="flex-1 rounded-full bg-srizoni-orange py-3 text-sm font-bold text-white hover:bg-srizoni-orange-dark">Continue</button>}
+            ? <button disabled={busy} className="flex-1 rounded-md bg-srizoni-orange py-3 text-[14px] font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Submitting…" : "Submit application"}</button>
+            : <button type="button" onClick={next} className="flex-1 rounded-md bg-srizoni-orange py-3 text-[14px] font-bold text-white hover:bg-srizoni-orange-dark">{label === "Sign up" ? "Register as seller" : "Continue"}</button>}
         </div>
+        {label === "Sign up" ? <p className="text-center text-[12px] text-srizoni-muted">By continuing, you agree to our <a href="/terms" target="_blank" rel="noreferrer" className="underline">Seller terms</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="underline">Privacy policy</a>.</p> : null}
+        {label === "Sign up" ? <p className="text-center text-[13px] font-semibold">Already have a Srizoni seller account? <button type="button" onClick={openSignIn} className="font-bold text-srizoni-orange underline">Sign in</button></p> : null}
       </form>
     </div>
   );

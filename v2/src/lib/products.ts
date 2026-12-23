@@ -46,6 +46,7 @@ export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "rati
 
 export interface ProductQuery {
   category?: string; // slug (parent or child)
+  seller?: string; // shop slug
   q?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -78,6 +79,7 @@ export async function listProducts(query: ProductQuery): Promise<{ items: Produc
   if (query.category) {
     where.category = { OR: [{ slug: query.category }, { parent: { slug: query.category } }] };
   }
+  if (query.seller) where.seller = { status: "approved", shopSlug: query.seller };
   if (query.q) where.OR = [{ title: { contains: query.q } }, { description: { contains: query.q } }];
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
     where.price = { gte: query.minPrice, lte: query.maxPrice };
@@ -165,6 +167,10 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
   const breakdown: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const g of grouped) if (g.rating >= 1 && g.rating <= 5) breakdown[g.rating as 1 | 2 | 3 | 4 | 5] = g._count._all;
   const liveDeal = await liveDealFor(p.id);
+  const [itemCount, ahead] = await Promise.all([
+    db.product.count({ where: { sellerId: p.sellerId, isActive: true } }),
+    db.product.count({ where: { categoryId: p.categoryId, isActive: true, seller: { status: "approved" }, soldCount: { gt: p.soldCount } } }),
+  ]);
   const regular = Number(p.price);
   const originalPrice = Number(p.originalPrice);
   const price = liveDeal ? Number(liveDeal.dealPrice) : regular;
@@ -188,7 +194,8 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     specs: p.specs.map((s) => ({ key: s.specKey, value: s.specValue })),
     stock: p.stockQuantity,
     category: { name: p.category.name, slug: p.category.slug, parent: p.category.parent ? { name: p.category.parent.name, slug: p.category.parent.slug } : null },
-    seller: { id: p.seller.id, shopName: p.seller.shopName, rating: p.seller.rating === null ? null : Number(p.seller.rating), totalSales: Number(p.seller.totalSales) },
+    seller: { id: p.seller.id, shopName: p.seller.shopName, slug: p.seller.shopSlug, rating: p.seller.rating === null ? null : Number(p.seller.rating), totalSales: Number(p.seller.totalSales), itemCount },
+    rank: ahead < 10 && p.soldCount > 0 ? { position: ahead + 1, categoryName: p.category.name } : null,
     ratingBreakdown: breakdown,
   };
 }
