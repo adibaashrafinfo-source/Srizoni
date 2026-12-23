@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Headset, LineChart, Rocket, Wallet } from "lucide-react";
 import SellForm from "@/components/sell/SellForm";
+import { getProductImage } from "@/lib/productImage";
 
 export const metadata: Metadata = { title: "Sell on Srizoni", description: "Open your shop on Srizoni and sell to customers across Bangladesh." };
 
@@ -38,8 +39,8 @@ export default function SellPage() {
               {POINTS.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-3"><Icon size={19} className="text-srizoni-gold" aria-hidden="true" />{text}</li>)}
             </ul>
             <div className="mt-10 hidden gap-4 lg:flex" aria-hidden="true">
-              {[["wireless-bluetooth-earbuds-tws-with-charging-case-1.svg", "-rotate-6"], ["bluetooth-party-speaker-20w-rgb-lights-1.svg", "translate-y-4"], ["power-bank-20000mah-fast-charging-dual-usb-1.svg", "rotate-6"]].map(([f, c]) => (
-                <div key={f} className={`relative h-36 w-36 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-white/20 ${c}`}><Image src={`/images/products/${f}`} alt="" fill sizes="144px" className="object-cover" unoptimized /></div>
+              {[["wireless-bluetooth-earbuds-tws-with-charging-case", "-rotate-6"], ["bluetooth-party-speaker-20w-rgb-lights", "translate-y-4"], ["power-bank-20000mah-fast-charging-dual-usb", "rotate-6"]].map(([f, c]) => (
+                <div key={f} className={`relative h-36 w-36 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-white/20 ${c}`}><Image src={getProductImage(f)} alt="" fill sizes="144px" className="object-cover" unoptimized /></div>
               ))}
             </div>
           </div>

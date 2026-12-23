@@ -1,5 +1,6 @@
 import { BD_REVIEWERS, CATEGORIES, PRODUCTS, REVIEW_TEXTS, SELLERS } from "../../../prisma/data/catalog";
 import { slugify } from "@/lib/slug";
+import { getProductImage } from "@/lib/productImage";
 import { discountPercent } from "@/lib/utils";
 import type { CategoryData, DealData, ProductCardData, ProductDetail, ReviewData } from "@/types";
 import type { ProductQuery } from "@/lib/products";
@@ -52,7 +53,7 @@ const products: DemoProduct[] = PRODUCTS.map((def, i) => {
     ...(def.sizes ?? []).map((v) => ({ id: variantId++, type: "Size", value: v, priceAdjustment: 0, stock: 15 })),
   ];
   const specs = (def.specs ?? [["Brand", seller.shopName], ["Origin", "Imported"], ["Warranty", "7-day return"]]).map(([key, value]) => ({ key, value }));
-  const images = [1, 2, 3, 4].map((k) => `/images/products/${slug}-${k}.svg`);
+  const images = [1, 2, 3, 4].map((k) => getProductImage(slug, k));
   return {
     id, seq: i, title: def.title, slug, image: images[0], price, originalPrice: def.was, discount: Math.round(((def.was - price) / def.was) * 100),
     rating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : 0, reviewCount: ratings.length,

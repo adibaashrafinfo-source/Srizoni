@@ -14,6 +14,7 @@ import { existsSync } from "fs";
 import path from "path";
 import { BD_REVIEWERS, CATEGORIES, PRODUCTS, REVIEW_TEXTS, SELLERS } from "./data/catalog";
 import { slugify } from "../src/lib/slug";
+import { getProductImage } from "../src/lib/productImage";
 
 const db = new PrismaClient();
 
@@ -88,9 +89,10 @@ async function main() {
     });
     created.push({ id: product.id, title: def.title, price: def.price, was: def.was });
     for (let n = 1; n <= 4; n++) {
-      const file = `${slug}-${n}.svg`;
+      const url = getProductImage(slug, n); // AI photo when the product has one, otherwise the drawn illustration
+      const file = url.split("/").pop()!;
       if (!existsSync(path.join(__dirname, "..", "public", "images", "products", file))) throw new Error(`missing image ${file}: run scripts/generate-product-images.ts`);
-      await db.productImage.create({ data: { productId: product.id, imageUrl: `/images/products/${file}`, sortOrder: n - 1, altText: `${def.title} — view ${n}` } });
+      await db.productImage.create({ data: { productId: product.id, imageUrl: url, sortOrder: n - 1, altText: `${def.title} — view ${n}` } });
     }
     for (const c of def.colors ?? []) await db.productVariant.create({ data: { productId: product.id, variantType: "Color", variantValue: c, stockQuantity: 15, sku: `SRZ-${1000 + i}-${slugify(c)}` } });
     for (const s of def.sizes ?? []) await db.productVariant.create({ data: { productId: product.id, variantType: "Size", variantValue: s, stockQuantity: 15, sku: `SRZ-${1000 + i}-${slugify(s)}` } });
