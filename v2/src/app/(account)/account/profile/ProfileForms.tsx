@@ -47,7 +47,7 @@ export default function ProfileForms({ name, phone, email, hasPassword }: { name
         <button disabled={busy} className="rounded-full bg-srizoni-orange px-8 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{t("Save profile")}</button>
       </form>
       {hasPassword ? (
-        <form onSubmit={changePassword} className="space-y-3 rounded-2xl bg-white p-6">
+        <form id="security" onSubmit={changePassword} className="scroll-mt-24 space-y-3 rounded-2xl bg-white p-6">
           <h2 className="text-lg font-extrabold text-srizoni-navy">{t("Change password")}</h2>
           <label className="block"><span className={label}>{t("Current password")}</span><input className={input} type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required /></label>
           <label className="block"><span className={label}>{t("New password (8+ characters)")}</span><input className={input} type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required minLength={8} /></label>

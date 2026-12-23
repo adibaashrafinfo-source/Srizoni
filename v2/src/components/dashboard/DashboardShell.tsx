@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  BarChart3, CircleHelp, ExternalLink, Heart, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
+  BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
 } from "lucide-react";
 
 export type Variant = "admin" | "seller" | "customer";
@@ -47,8 +47,9 @@ const CUSTOMER: Group[] = [
   { title: "Orders", items: [
     { href: "/account/orders", label: "Your orders", icon: ShoppingBag, badge: "orders" },
     { href: "/account/returns", label: "Returns & refunds", icon: RotateCcw, badge: "returns" },
+    { href: "/account/reviews", label: "Your reviews", icon: Star },
   ] },
-  { title: "Saved", items: [{ href: "/account/wishlist", label: "Wishlist", icon: Heart }, { href: "/account/addresses", label: "Saved addresses", icon: MapPin }] },
+  { title: "Saved", items: [{ href: "/account/wishlist", label: "Wishlist", icon: Heart }, { href: "/account/addresses", label: "Saved addresses", icon: MapPin }, { href: "/account/history", label: "Browsing history", icon: History }, { href: "/account/coupons", label: "Coupons & offers", icon: Ticket }] },
   { title: "Help", items: [{ href: "/account/support", label: "Help & support", icon: CircleHelp }] },
   { title: "Settings", items: [{ href: "/account/profile", label: "Profile & security", icon: User }] },
 ];

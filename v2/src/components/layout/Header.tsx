@@ -2,13 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
-import { CircleHelp, Heart, ShoppingCart, Star, User } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Heart, ShoppingCart, Star, User } from "lucide-react";
 import { useCart, selectCount } from "@/store/cartStore";
 import { useUi } from "@/store/uiStore";
 import { useWishlist } from "@/store/wishlistStore";
 import SearchBox from "./SearchBox";
 import MegaMenu from "./MegaMenu";
+import AccountMenu from "./AccountMenu";
+import SupportMenu from "./SupportMenu";
 import { useT } from "./useT";
 import type { CategoryData } from "@/types";
 
@@ -18,7 +20,6 @@ export default function Header({ variant = "full", categories = [] }: { variant?
   const { data: session } = useSession();
   const openSignIn = useUi((s) => s.openSignIn);
   const count = useCart(selectCount);
-  const [userOpen, setUserOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -26,7 +27,6 @@ export default function Header({ variant = "full", categories = [] }: { variant?
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (box.current && !box.current.contains(e.target as Node)) {
-        setUserOpen(false);
       }
     };
     document.addEventListener("mousedown", close);
@@ -54,20 +54,7 @@ export default function Header({ variant = "full", categories = [] }: { variant?
 
         <div className={`flex shrink-0 items-center gap-3 text-[13px] font-semibold md:gap-4 ${compact ? "text-white" : "text-srizoni-navy"}`}>
           {session?.user ? (
-            <div className="relative">
-              <button onClick={() => setUserOpen((v) => !v)} aria-expanded={userOpen} className="inline-flex items-center gap-1.5">
-                <User size={18} />
-                <span className="hidden max-w-[110px] truncate md:inline">{session.user.name}</span>
-              </button>
-              {userOpen ? (
-                <ul className="absolute right-0 top-full z-10 mt-2 w-44 rounded-xl border border-[#eee] bg-white py-2 text-srizoni-ink shadow-lg">
-                  <li><Link href="/account" className="block px-4 py-2 hover:bg-srizoni-bg">{t("My account")}</Link></li>
-                  {session.user.role === "seller" ? <li><Link href="/seller" className="block px-4 py-2 hover:bg-srizoni-bg">Seller dashboard</Link></li> : null}
-                  {session.user.role === "admin" ? <li><Link href="/admin" className="block px-4 py-2 hover:bg-srizoni-bg">Admin panel</Link></li> : null}
-                  <li><button onClick={() => signOut({ callbackUrl: "/" })} className="block w-full px-4 py-2 text-left hover:bg-srizoni-bg">{t("Sign out")}</button></li>
-                </ul>
-              ) : null}
-            </div>
+            <AccountMenu compact={compact} />
           ) : (
             <>
               <button onClick={openSignIn} className="inline-flex items-center gap-1.5 hover:text-srizoni-orange"><User size={20} /><span className="hidden sm:inline">{t("Sign in")}</span><span className="sr-only sm:hidden">{t("Sign in")}</span></button>
@@ -75,9 +62,7 @@ export default function Header({ variant = "full", categories = [] }: { variant?
               <Link href="/register" className={`hidden sm:inline ${compact ? "text-white" : ""}`}>{t("Register")}</Link>
             </>
           )}
-          {!compact ? (
-            <Link href="/support" className="hidden items-center gap-1 xl:inline-flex"><CircleHelp size={18} />{t("Support")}</Link>
-          ) : null}
+          {!compact ? <SupportMenu compact={compact} /> : null}
           <Link href="/wishlist" aria-label={t("Wishlist")} className={`relative hidden sm:block ${compact ? "text-white hover:text-white" : "text-srizoni-navy hover:text-srizoni-pink"}`}>
             <Heart size={22} />
             {mounted && wishCount > 0 ? <span className="absolute -right-2 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-srizoni-pink px-1 text-[10px] font-bold text-white ring-2 ring-white">{wishCount}</span> : null}
