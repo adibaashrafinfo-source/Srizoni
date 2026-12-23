@@ -73,6 +73,21 @@ function orderFor(sort: SortKey | undefined): Prisma.ProductOrderByWithRelationI
   }
 }
 
+/** Named products in the order given (home banner). Ones that are gone or hidden are simply left out. */
+export async function listProductsBySlugs(slugs: string[]): Promise<ProductCardData[]> {
+  if (slugs.length === 0) return [];
+  if (isDemo) return demo.demoProductsBySlugs(slugs);
+  const rows = await db.product.findMany({ where: { slug: { in: slugs }, isActive: true, seller: { status: "approved" } }, select: cardSelect });
+  const found = new Map(rows.map((r) => [r.slug, toCard(r)]));
+  return slugs.flatMap((s) => found.get(s) ?? []);
+}
+
+/** Every visible product as slug + title, for the banner's product pickers in the admin panel. */
+export async function listProductOptions(): Promise<{ slug: string; title: string }[]> {
+  if (isDemo) return demo.demoProductOptions();
+  return db.product.findMany({ where: { isActive: true, seller: { status: "approved" } }, orderBy: { title: "asc" }, take: 1000, select: { slug: true, title: true } });
+}
+
 export async function listProducts(query: ProductQuery): Promise<{ items: ProductCardData[]; total: number }> {
   if (isDemo) return demo.demoListProducts(query);
   const where: Prisma.ProductWhereInput = { isActive: true, seller: { status: "approved" } };
