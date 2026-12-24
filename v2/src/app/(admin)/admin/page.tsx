@@ -88,7 +88,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { days
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <section className={card}>
-          <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold">Latest orders</h2><Link href="/admin/orders" className="text-[13px] font-semibold text-dash-accent">All orders</Link></div>
+          <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold">Latest orders</h2><Link href="/admin/orders" className="tap text-[13px] font-semibold text-dash-accent">All orders</Link></div>
           {latest.length === 0 ? <p className="px-5 pb-6 text-[13px] text-dash-muted">No orders yet.</p> : (
             <>
             <ul className="sm:hidden">{latest.map((o) => (
@@ -125,7 +125,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { days
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={`${card} p-5`}>
-          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Top sellers</h2><Link href="/admin/sellers" className="text-[13px] font-semibold text-dash-accent">All sellers</Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Top sellers</h2><Link href="/admin/sellers" className="tap text-[13px] font-semibold text-dash-accent">All sellers</Link></div>
           {topSellers.length === 0 ? <p className="text-[13px] text-dash-muted">No approved sellers yet.</p> : (
             <ol className="space-y-3">{topSellers.map((s, i) => (
               <li key={s.id} className="flex items-center gap-3 text-[13px]">
@@ -136,7 +136,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { days
           )}
         </section>
         <section className={`${card} p-5`}>
-          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Best-selling products</h2><Link href="/admin/products" className="text-[13px] font-semibold text-dash-accent">All products</Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Best-selling products</h2><Link href="/admin/products" className="tap text-[13px] font-semibold text-dash-accent">All products</Link></div>
           <ul className="space-y-2.5">{topProducts.map((p) => (
             <li key={p.id}><Link href={`/admin/products/${p.id}/edit`} className="flex items-center gap-3 rounded-xl p-1 text-[13px] text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">
               <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>

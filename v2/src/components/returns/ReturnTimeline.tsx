@@ -36,7 +36,7 @@ export function ReturnSteps({ status, returnRequired = true }: { status: string;
         return (
           <li key={s} className="relative text-center" aria-current={now ? "step" : undefined}>
             {i > 0 ? <span className={`absolute right-1/2 top-4 h-1 w-full ${done || now ? "bg-srizoni-green" : "bg-dash-line"}`} aria-hidden="true" /> : null}
-            <span className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-[12px] font-extrabold ring-4 ring-white ${done ? "bg-srizoni-green text-dash-on-fill" : now ? "bg-dash-accent text-dash-on-fill" : "bg-dash-subtle text-dash-muted"}`}>{done ? "✓" : i + 1}</span>
+            <span className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-[12px] font-extrabold ring-4 ring-white ${done ? "bg-dash-success text-dash-on-fill" : now ? "bg-dash-accent text-dash-on-fill" : "bg-dash-subtle text-dash-muted"}`}>{done ? "✓" : i + 1}</span>
             <span className={`mt-1 block text-[11px] leading-tight sm:text-[12px] ${done || now ? "font-bold text-dash-ink" : "text-dash-muted"}`}>{s}</span>
           </li>
         );

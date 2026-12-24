@@ -48,7 +48,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
               key: u.id,
               className: gone ? "opacity-60" : "",
               cells: [
-                <Link key="n" href={`/admin/users/${u.id}`} className="flex items-center gap-3 text-dash-ink hover:text-dash-accent">
+                <Link key="n" href={`/admin/users/${u.id}`} className="flex min-h-11 items-center gap-3 text-dash-ink hover:text-dash-accent">
                   <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-[12px] font-extrabold text-dash-accent">{initials(u.name)}</span>
                   <span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-[12px] text-dash-muted">{u.email}</span></span>
                 </Link>,

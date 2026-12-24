@@ -98,7 +98,7 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
               <p className="truncate text-[15px] font-extrabold text-dash-ink">{d.courier ?? "Courier"}</p>
               {d.trackingNumber ? <p className="font-mono text-[13px] text-dash-ink">{d.trackingNumber}</p> : null}
             </div>
-            {d.trackingNumber ? <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-full border border-dash-accent px-4 py-2 text-[12px] font-bold text-dash-accent hover:bg-dash-surface">{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? "Copied" : "Copy number"}</button> : null}
+            {d.trackingNumber ? <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-xl border border-dash-accent px-4 py-2 text-[12px] font-bold text-dash-accent hover:bg-dash-surface">{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? "Copied" : "Copy number"}</button> : null}
           </div>
         ) : null}
 

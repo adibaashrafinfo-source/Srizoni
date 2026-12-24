@@ -61,7 +61,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
                   <p className="text-[12px] text-dash-muted">Qty {i.quantity} · {formatPrice(Number(i.totalPrice))}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     {i.returns.map((r) => <Link key={r.rma} href={`/account/returns/${r.rma}`} className={`rounded-full px-3 py-1 text-[11px] font-bold ${STATUS_INFO[r.status as ReturnStatusKey].tone}`}>Return {r.rma}: {STATUS_INFO[r.status as ReturnStatusKey].label}</Link>)}
-                    {returnOpen && left > 0 ? <Link href={`/account/returns/new?item=${i.id}`} className="inline-flex items-center gap-1 rounded-full border border-dash-accent px-3 py-1 text-[12px] font-bold text-dash-accent hover:bg-dash-subtle"><Undo2 size={13} aria-hidden="true" /> Return item</Link> : null}
+                    {returnOpen && left > 0 ? <Link href={`/account/returns/new?item=${i.id}`} className="inline-flex items-center gap-1 rounded-xl border border-dash-accent px-3 py-1 text-[12px] font-bold text-dash-accent hover:bg-dash-subtle"><Undo2 size={13} aria-hidden="true" /> Return item</Link> : null}
                   </div>
                 </div>
               </li>
@@ -81,7 +81,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
           {o.paymentReference ? <p className="text-[12px] text-dash-muted">TrxID {o.paymentReference} from {o.paymentSender ?? ""}</p> : null}
         </section>
       
-              <p className="rounded-2xl border border-dash-line bg-dash-surface p-4 text-[13px] text-dash-muted shadow-dash-xs">Need help with this order? <Link href="/account/support" className="font-semibold">Help &amp; support</Link> · <Link href={help} className="font-semibold">Contact us</Link></p>
+              <p className="rounded-2xl border border-dash-line bg-dash-surface p-4 text-[13px] text-dash-muted shadow-dash-xs">Need help with this order? <Link href="/account/support" className="tap font-semibold">Help &amp; support</Link> · <Link href={help} className="tap font-semibold">Contact us</Link></p>
       </aside>
       </div>
     </div>

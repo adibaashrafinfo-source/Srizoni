@@ -62,7 +62,7 @@ export function SupportShortcuts({ unread }: { unread: number }) {
       <section className="py-6 text-center" aria-label="Delivery help">
         <h2 className="text-[18px] font-extrabold text-dash-ink">Having delivery issues?</h2>
         <Link href="/account/support/courier" className="mx-auto mt-4 block max-w-md rounded-full border border-dash-ink py-3.5 text-[16px] font-semibold text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">Get help from the courier</Link>
-        <p className="mt-5 text-[15px] font-semibold text-dash-ink">Still can&apos;t solve the problem? <Link href="/account/support/contact" className="ml-1 inline-flex items-center gap-1.5 font-bold text-dash-warning">Contact us{unread > 0 ? <span className="grid h-5 min-w-[20px] place-items-center rounded-full bg-dash-cta px-1 text-[11px] font-extrabold text-dash-on-fill" aria-label={`${unread} open`}>{unread}</span> : null}<ChevronRight size={16} aria-hidden="true" /></Link></p>
+        <p className="mt-5 text-[15px] font-semibold text-dash-ink">Still can&apos;t solve the problem? <Link href="/account/support/contact" className="tap ml-1 inline-flex items-center gap-1.5 font-bold text-dash-warning">Contact us{unread > 0 ? <span className="grid h-5 min-w-[20px] place-items-center rounded-full bg-dash-cta px-1 text-[11px] font-extrabold text-dash-on-fill" aria-label={`${unread} open`}>{unread}</span> : null}<ChevronRight size={16} aria-hidden="true" /></Link></p>
       </section>
     </>
   );

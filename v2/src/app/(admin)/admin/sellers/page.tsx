@@ -39,7 +39,7 @@ export default async function AdminSellers({ searchParams }: { searchParams: { s
             cells: [
               <div key="s" className="flex items-center gap-3">
                 <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-dash-accent-soft text-[13px] font-extrabold text-dash-accent">{s.shopName.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
-                <span className="min-w-0"><Link href={`/search?seller=${s.shopSlug}`} target="_blank" className="block truncate font-semibold text-dash-ink hover:text-dash-accent">{s.shopName}</Link><span className="block truncate text-[12px] text-dash-muted">{[s.businessCategory, s.businessAddress].filter(Boolean).join(" · ") || "—"} · since {day(s.createdAt)}</span></span>
+                <span className="min-w-0"><Link href={`/search?seller=${s.shopSlug}`} target="_blank" className="block truncate py-1 font-semibold text-dash-ink hover:text-dash-accent max-md:py-3">{s.shopName}</Link><span className="block truncate text-[12px] text-dash-muted">{[s.businessCategory, s.businessAddress].filter(Boolean).join(" · ") || "—"} · since {day(s.createdAt)}</span></span>
               </div>,
               <span key="o" className="block min-w-0"><span className="block font-medium">{s.user.name}</span><span className="block truncate text-[12px] text-dash-muted">{s.user.email}{s.user.phone ? ` · ${s.user.phone}` : ""}</span></span>,
               s._count.products,

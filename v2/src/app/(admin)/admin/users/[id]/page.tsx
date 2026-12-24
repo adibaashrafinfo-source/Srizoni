@@ -25,7 +25,7 @@ export default async function AdminUser({ params }: { params: { id: string } }) 
   const initials = u.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
     <div className="space-y-5">
-      <Link href="/admin/users" className="text-[13px] font-semibold text-dash-accent">← Users</Link>
+      <Link href="/admin/users" className="tap text-[13px] font-semibold text-dash-accent">← Users</Link>
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6">
         <span aria-hidden="true" className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-srizoni-navy to-srizoni-blue text-xl font-extrabold text-white">{initials}</span>
         <div className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ export default async function AdminUser({ params }: { params: { id: string } }) 
         </div>
         {deleted ? null : (
           <div className="flex gap-2">
-            <Link href={`/admin/users/${u.id}/edit`} className="inline-flex items-center gap-1.5 rounded-full bg-dash-accent px-4 py-2 text-[13px] font-bold text-dash-on-fill hover:bg-dash-accent/90"><Pencil aria-hidden="true" className="h-4 w-4" />Edit</Link>
+            <Link href={`/admin/users/${u.id}/edit`} className="inline-flex items-center gap-1.5 rounded-xl bg-dash-accent px-4 py-2 text-[13px] font-bold text-dash-on-fill hover:bg-dash-accent/90"><Pencil aria-hidden="true" className="h-4 w-4" />Edit</Link>
             {u.role === "customer" && !u.seller ? <ConfirmDelete endpoint={`/api/admin/users/${u.id}`} name={u.name} title="Delete this customer?" message="Their name, email, mobile, addresses, reviews and cart are removed for good. Past orders stay for the shop's records, without their personal details." done="Customer deleted" afterHref="/admin/users" /> : null}
           </div>
         )}

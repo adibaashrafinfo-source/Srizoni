@@ -65,7 +65,7 @@ export default function AddressBook({ initial }: { initial: SavedAddress[] }) {
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dash-muted">Full address</span><textarea className={field} rows={2} value={f.address} onChange={set("address")} placeholder="House, road, area" /></label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={f.isDefault} onChange={set("isDefault")} className="accent-[#1B3A7D]" /> Use as my default address</label>
           <div className="flex gap-2">
-            <button disabled={busy} className="rounded-full bg-dash-cta px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-60">Save address</button>
+            <button disabled={busy} className="rounded-xl bg-dash-cta px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-60">Save address</button>
             <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-dash-line px-5 py-2 text-[13px] font-semibold">Cancel</button>
           </div>
         </form>

@@ -72,7 +72,7 @@ export default async function SellerHome({ searchParams }: { searchParams: { day
         <div className={`${card} flex flex-col justify-between p-4`}>
           <div className="flex items-center gap-2 text-[13px] font-medium text-dash-muted"><Wallet size={15} aria-hidden="true" />Waiting to be paid out</div>
           <div className="mt-1 truncate text-[24px] font-extrabold leading-tight tracking-tight">{formatPrice(toPayout)}</div>
-          <Link href="/seller/payouts" className="mt-2 text-[12px] font-semibold text-dash-accent">Delivered, after commission · Payouts</Link>
+          <Link href="/seller/payouts" className="tap mt-2 text-[12px] font-semibold text-dash-accent">Delivered, after commission · Payouts</Link>
         </div>
       </div>
 
@@ -101,7 +101,7 @@ export default async function SellerHome({ searchParams }: { searchParams: { day
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <section className={card}>
-          <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold">Recent orders</h2><Link href="/seller/orders" className="text-[13px] font-semibold text-dash-accent">All orders</Link></div>
+          <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold">Recent orders</h2><Link href="/seller/orders" className="tap text-[13px] font-semibold text-dash-accent">All orders</Link></div>
           {recentOrders.length === 0 ? <p className="px-5 pb-6 text-[13px] text-dash-muted">No orders yet. Share your shop link to get the first one.</p> : (
             <ul>{recentOrders.map((i) => (
               <li key={i.order.orderNumber} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dash-line px-5 py-3 text-[13px]">
@@ -113,7 +113,7 @@ export default async function SellerHome({ searchParams }: { searchParams: { day
           )}
         </section>
         <section className={`${card} p-5`}>
-          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Top products</h2><Link href="/seller/products" className="text-[13px] font-semibold text-dash-accent">All products</Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Top products</h2><Link href="/seller/products" className="tap text-[13px] font-semibold text-dash-accent">All products</Link></div>
           <ul className="space-y-2.5">{topProducts.map((p) => (
             <li key={p.id} className="flex items-center gap-3 text-[13px]">
               <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>

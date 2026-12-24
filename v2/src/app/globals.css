@@ -122,3 +122,11 @@
   .dash-drawer { animation: dash-slide 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
 @keyframes dash-slide { from { transform: translateX(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+/* Phones: every control in a dashboard is at least 44px to tap. Links that stand on their own (not inside a sentence)
+   carry .tap for the same reason; links inside text keep their size. */
+@media (max-width: 767px) {
+  .dash :is(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])) { min-height: 44px; }
+  .dash button { min-width: 44px; }
+  .dash nav a { min-height: 44px; }
+  .dash .tap { display: inline-flex; align-items: center; min-height: 44px; }
+}

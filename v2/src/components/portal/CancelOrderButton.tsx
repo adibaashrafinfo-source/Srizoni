@@ -22,7 +22,7 @@ export default function CancelOrderButton({ id }: { id: number }) {
   return (
     <div role="alertdialog" aria-label="Confirm cancel" className="flex flex-wrap items-center gap-2 rounded-lg bg-dash-subtle p-3 text-[13px]">
       <span className="font-semibold">Cancel this order? This cannot be undone.</span>
-      <button type="button" disabled={busy} onClick={go} className="rounded-full bg-srizoni-pink px-4 py-1 font-bold text-white disabled:opacity-60">Yes, cancel it</button>
+      <button type="button" disabled={busy} onClick={go} className="rounded-xl bg-dash-danger px-4 py-1 font-bold text-dash-on-fill disabled:opacity-60">Yes, cancel it</button>
       <button type="button" disabled={busy} onClick={() => setAsk(false)} className="rounded-full border border-dash-line px-4 py-1 font-semibold">Keep order</button>
     </div>
   );

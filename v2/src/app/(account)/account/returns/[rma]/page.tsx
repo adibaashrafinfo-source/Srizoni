@@ -23,7 +23,7 @@ export default async function ReturnDetailPage({ params }: { params: { rma: stri
   const img = r.orderItem.product.images[0]?.imageUrl;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div><Link href="/account/returns" className="inline-flex items-center gap-1 text-[13px] font-semibold"><ArrowLeft size={14} aria-hidden="true" /> Returns &amp; refunds</Link><h1 className="mt-1 text-[24px] font-extrabold text-dash-ink">Return {r.rma}</h1><p className="text-[13px] text-dash-muted">Requested <LocalDate value={r.createdAt} style="datetime" /> · Order <Link href={`/account/orders/${r.orderItem.order.orderNumber}`} className="font-semibold">{r.orderItem.order.orderNumber}</Link></p></div>
+      <div><Link href="/account/returns" className="tap inline-flex items-center gap-1 text-[13px] font-semibold"><ArrowLeft size={14} aria-hidden="true" /> Returns &amp; refunds</Link><h1 className="mt-1 text-[24px] font-extrabold text-dash-ink">Return {r.rma}</h1><p className="text-[13px] text-dash-muted">Requested <LocalDate value={r.createdAt} style="datetime" /> · Order <Link href={`/account/orders/${r.orderItem.order.orderNumber}`} className="font-semibold">{r.orderItem.order.orderNumber}</Link></p></div>
 
       <section className="rounded-3xl bg-dash-surface p-5 shadow-sm ring-1 ring-black/5 md:p-6" aria-label="Return status">
         <span className={`inline-block rounded-full px-3 py-1 text-[12px] font-extrabold ${info.tone}`}>{info.label}</span>

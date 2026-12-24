@@ -52,7 +52,7 @@ export default async function SellerAnalytics() {
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
           <h2 className="mb-3 font-extrabold text-dash-ink">Top products</h2>
           {top.length === 0 ? <p className="text-sm text-dash-muted">No sales in this period yet.</p> : (
-            <ol className="space-y-2 text-[13px]">{top.map((p, i) => <li key={p.title} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-dash-accent text-[11px] font-bold text-white">{i + 1}</span><span className="min-w-0 flex-1 truncate">{p.title}</span><span className="text-dash-muted">×{p.qty}</span><b>{formatPrice(p.revenue)}</b></li>)}</ol>
+            <ol className="space-y-2 text-[13px]">{top.map((p, i) => <li key={p.title} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-dash-accent text-[11px] font-bold">{i + 1}</span><span className="min-w-0 flex-1 truncate">{p.title}</span><span className="text-dash-muted">×{p.qty}</span><b>{formatPrice(p.revenue)}</b></li>)}</ol>
           )}
         </section>
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">

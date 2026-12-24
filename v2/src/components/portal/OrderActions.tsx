@@ -39,7 +39,7 @@ export default function OrderActions({ id, status, paymentStatus, courier, track
         <label className="text-[11px] font-semibold text-dash-muted">Tracking number<input className={`${inp} mt-0.5 w-full`} value={f.trackingNumber} onChange={(e) => setF({ ...f, trackingNumber: e.target.value })} maxLength={60} /></label>
         <label className="text-[11px] font-semibold text-dash-muted">Estimated delivery<input type="date" className={`${inp} mt-0.5 w-full`} value={f.eta} onChange={(e) => setF({ ...f, eta: e.target.value })} /></label>
         <label className="text-[11px] font-semibold text-dash-muted">Update for the customer (optional)<input className={`${inp} mt-0.5 w-full`} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={200} placeholder="Arrived at the Dhaka hub" /></label>
-        <button disabled={busy} className="rounded-full bg-dash-accent px-4 py-1.5 text-[12px] font-bold text-dash-on-fill disabled:opacity-60 sm:col-span-2 sm:justify-self-start">Save tracking</button>
+        <button disabled={busy} className="rounded-xl bg-dash-accent px-4 py-1.5 text-[12px] font-bold text-dash-on-fill disabled:opacity-60 sm:col-span-2 sm:justify-self-start">Save tracking</button>
       </form>
     ) : null}
     </div>

@@ -31,7 +31,7 @@ export default function AdminReturnActions({ rma, status }: { rma: string; statu
   if (status === "received") return (
     <form onSubmit={(e) => { e.preventDefault(); act({ action: "refund", reference: text }, "Refund recorded"); }} className="flex flex-wrap items-end gap-2">
       <label className="min-w-[220px] flex-1 text-[12px] font-semibold">Refund payment reference<input className={`${inp} mt-0.5`} value={text} onChange={(e) => setText(e.target.value)} maxLength={60} placeholder="bKash/Nagad TrxID or bank reference" /></label>
-      <button disabled={busy || text.trim().length < 4} className="rounded-full bg-srizoni-green px-5 py-2 text-[13px] font-bold text-white disabled:opacity-50">Mark refunded</button>
+      <button disabled={busy || text.trim().length < 4} className="rounded-xl bg-dash-success px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-50">Mark refunded</button>
     </form>
   );
   return null;

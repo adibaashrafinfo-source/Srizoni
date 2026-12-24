@@ -37,7 +37,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { tab
           {orders.map((o) => (
             <li key={o.id} className="overflow-hidden rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-dash-line px-5 py-3">
-                <Link href={`/account/orders/${o.orderNumber}`} className="font-mono text-[15px] font-extrabold text-dash-ink hover:text-dash-accent">{o.orderNumber}</Link>
+                <Link href={`/account/orders/${o.orderNumber}`} className="tap font-mono text-[15px] font-extrabold text-dash-ink hover:text-dash-accent">{o.orderNumber}</Link>
                 <StatusPill status={o.status} />
                 <span className="text-[12px] text-dash-muted"><LocalDate value={o.createdAt} /> · {o.paymentMethod.toUpperCase()} · <T k="payment" /> <T k={o.paymentStatus} /></span>
               </div>

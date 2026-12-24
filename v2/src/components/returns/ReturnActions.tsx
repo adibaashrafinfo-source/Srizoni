@@ -30,7 +30,7 @@ export default function ReturnActions({ rma, status, returnRequired }: { rma: st
             <label className="text-[12px] font-semibold">Courier<input className={inp} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })} maxLength={60} placeholder="Pathao, Sundarban, Steadfast…" /></label>
             <label className="text-[12px] font-semibold">Tracking number<input className={inp} value={f.trackingNumber} onChange={(e) => setF({ ...f, trackingNumber: e.target.value })} maxLength={60} /></label>
           </div>
-          <button disabled={busy || f.courier.trim().length < 2 || f.trackingNumber.trim().length < 4} className="rounded-full bg-dash-accent px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-50">I have sent it</button>
+          <button disabled={busy || f.courier.trim().length < 2 || f.trackingNumber.trim().length < 4} className="rounded-xl bg-dash-accent px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-50">I have sent it</button>
         </form>
       ) : null}
       {status === "rejected" ? (
@@ -38,7 +38,7 @@ export default function ReturnActions({ rma, status, returnRequired }: { rma: st
           <p className="text-[14px] font-bold text-dash-ink">Disagree with the seller?</p>
           <p className="text-[13px] text-dash-ink">Ask Srizoni to review it. Our team reads both sides and decides within 3 days.</p>
           <textarea className={inp} rows={3} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={500} placeholder="Why do you think this return should be accepted?" aria-label="Why do you disagree" />
-          <button disabled={busy || f.note.trim().length < 10} className="rounded-full bg-dash-accent px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-50">Ask Srizoni to review</button>
+          <button disabled={busy || f.note.trim().length < 10} className="rounded-xl bg-dash-accent px-5 py-2 text-[13px] font-bold text-dash-on-fill disabled:opacity-50">Ask Srizoni to review</button>
         </form>
       ) : null}
       {status === "requested" || status === "approved" ? <button type="button" disabled={busy} onClick={() => { if (window.confirm("Cancel this return request?")) act({ action: "cancel" }, "Return cancelled"); }} className="text-[13px] font-semibold text-dash-danger underline">Cancel this return</button> : null}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import NewProductForm from "@/components/portal/NewProductForm";
@@ -13,9 +12,8 @@ export default async function AdminNewProduct() {
     db.seller.findMany({ orderBy: { shopName: "asc" }, select: { id: true, shopName: true, status: true } }),
   ]);
   return (
-    <div className="max-w-3xl">
-      <Link href="/admin/products" className="text-[13px] font-semibold text-dash-accent">← Products</Link>
-      <h1 className="mb-4 mt-1 text-[24px] font-extrabold tracking-tight text-dash-ink">Add product</h1>
+    <div>
+      <PageHeader back={{ href: "/admin/products", label: "Products" }} title="Add product" description="List a product for one of the shops. The preview on the right shows the card shoppers will see." />
       {sellers.length === 0 ? <p className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 text-sm text-dash-muted">Add a shop first: every product belongs to a shop.</p> : (
         <NewProductForm
           categories={cats.filter((c) => c.parentId !== null).map((c) => ({ id: c.id, label: `${c.parent?.name} › ${c.name}` }))}

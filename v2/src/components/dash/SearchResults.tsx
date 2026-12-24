@@ -20,7 +20,7 @@ export default function SearchResults({ q, groups }: { q: string; groups: { titl
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {groups.filter((g) => g.hits.length).map((g) => (
         <section key={g.title} className={`${card} min-w-0`}>
-          <div className="flex items-center justify-between border-b border-dash-line px-5 py-3"><h2 className="text-[15px] font-bold">{g.title} <span className="font-medium text-dash-muted">({g.hits.length})</span></h2>{g.more ? <Link href={g.more} className="text-[13px] font-semibold text-dash-accent">See all</Link> : null}</div>
+          <div className="flex items-center justify-between border-b border-dash-line px-5 py-3"><h2 className="text-[15px] font-bold">{g.title} <span className="font-medium text-dash-muted">({g.hits.length})</span></h2>{g.more ? <Link href={g.more} className="tap text-[13px] font-semibold text-dash-accent">See all</Link> : null}</div>
           <ul>
             {g.hits.map((h, i) => (
               <li key={`${h.href}-${i}`} className="border-t border-dash-line first:border-t-0">

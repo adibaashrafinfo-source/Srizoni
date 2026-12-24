@@ -30,7 +30,7 @@ export default async function ReturnsPage() {
         <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-8 text-center">
           <p className="font-bold text-dash-ink">No returns yet</p>
           <p className="mt-1 text-sm text-dash-muted">Open a delivered order and choose <b>Return item</b> next to the product.</p>
-          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-dash-on-fill hover:text-dash-on-fill">See delivered orders</Link>
+          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-xl bg-dash-cta px-6 py-2.5 text-sm font-bold text-dash-on-fill hover:text-dash-on-fill">See delivered orders</Link>
         </div>
       ) : (
         <ul className="space-y-3">

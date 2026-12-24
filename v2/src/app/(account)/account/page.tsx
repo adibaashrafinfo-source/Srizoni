@@ -65,7 +65,7 @@ export default async function AccountPage() {
         </section>
       ) : null}
       <section aria-label="Your orders" className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Your orders</h2><Link href="/account/orders" className="text-[13px] font-semibold text-dash-accent">View all</Link></div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Your orders</h2><Link href="/account/orders" className="tap text-[13px] font-semibold text-dash-accent">View all</Link></div>
         <ul className="grid grid-cols-5 gap-1 text-center">
           {ORDER_TABS.map((t) => {
             const Icon = { all: ClipboardList, processing: Clock, shipped: Truck, delivered: PackageCheck, returns: RotateCcw }[t.key];
@@ -86,7 +86,7 @@ export default async function AccountPage() {
         <Stat label="Spent on delivered orders" value={formatPrice(spent)} icon={Wallet} />
       </div>
       <section className={card}>
-        <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold"><T k="Recent orders" /></h2><Link href="/account/orders" className="text-[13px] font-semibold text-dash-accent"><T k="View all" /></Link></div>
+        <div className="flex items-center justify-between px-5 pb-2 pt-4"><h2 className="text-[16px] font-bold"><T k="Recent orders" /></h2><Link href="/account/orders" className="tap text-[13px] font-semibold text-dash-accent"><T k="View all" /></Link></div>
         {orders.length === 0 ? <p className="px-5 pb-6 text-sm text-dash-muted"><T k="No orders yet." /> <Link href="/"><T k="Start shopping" /></Link></p> : (
           <ul>
             {orders.slice(0, 5).map((o) => {
@@ -109,7 +109,7 @@ export default async function AccountPage() {
         <Link href="/account/support" className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 text-dash-ink hover:shadow-dash-sm"><span className="grid h-10 w-10 place-items-center rounded-xl bg-dash-info-soft text-dash-info"><CircleHelp size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold">Help &amp; support</span></Link>
         <Link href="/account/wishlist" className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 text-dash-ink hover:shadow-dash-sm"><span className="grid h-10 w-10 place-items-center rounded-xl bg-dash-danger-soft text-dash-danger"><Heart size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold"><T k="My wishlist" /></span></Link>
         <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-dash-success-soft text-dash-success"><PackageCheck size={20} aria-hidden="true" /></span>
-          {seller ? <span className="text-[13px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold"><T k="Seller dashboard" /></Link> : <span className="font-semibold text-dash-warning"><T k={seller.status === "pending" ? "awaiting approval" : "suspended"} /></span>}</span> : <Link href="/sell" className="text-[14px] font-semibold"><T k="Open your shop" /></Link>}
+          {seller ? <span className="text-[13px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold"><T k="Seller dashboard" /></Link> : <span className="font-semibold text-dash-warning"><T k={seller.status === "pending" ? "awaiting approval" : "suspended"} /></span>}</span> : <Link href="/sell" className="tap text-[14px] font-semibold"><T k="Open your shop" /></Link>}
         </div>
       </section>
       <p className="text-center text-[13px] text-dash-muted"><Link href="/privacy" className="font-semibold"><T k="Privacy policy" /></Link> · <Link href="/account/delete" className="font-semibold text-dash-danger"><T k="Delete my account" /></Link></p>

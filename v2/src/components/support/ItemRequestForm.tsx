@@ -24,7 +24,7 @@ export default function ItemRequestForm({ name, email, phone }: { name: string; 
       <label className="block"><span className="mb-1 block text-[13px] font-bold">Details</span><textarea className={field} rows={4} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} maxLength={1500} required minLength={10} placeholder="Brand, size, colour, how many, your budget…" /></label>
       <label className="block"><span className="mb-1 block text-[13px] font-bold">Link to a similar product (optional)</span><input className={field} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} maxLength={300} inputMode="url" /></label>
       {error ? <p role="alert" className="text-[13px] font-semibold text-dash-danger">{error}</p> : null}
-      <button disabled={state === "busy"} className="rounded-full bg-dash-cta px-8 py-3 text-sm font-extrabold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-60">{state === "busy" ? "Sending…" : "Send request"}</button>
+      <button disabled={state === "busy"} className="rounded-xl bg-dash-cta px-8 py-3 text-sm font-extrabold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-60">{state === "busy" ? "Sending…" : "Send request"}</button>
     </form>
   );
 }
