@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { btn } from "@/components/dash/ui";
 import { signOut } from "next-auth/react";
 import {
-  BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
+  Bell, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
 } from "lucide-react";
 
 export type Variant = "admin" | "seller" | "customer";
@@ -61,20 +62,86 @@ const META: Record<Variant, { name: string; home: string; tag: string; menu: str
   customer: { name: "My account", home: "/account", tag: "My account", menu: "Account menu" },
 };
 
-/** A dashboard on its own: no shop header, menu or footer. A fixed sidebar on desktop, a slide-in drawer with a top bar on phones. Used by the admin, seller and customer areas. */
+type Alert = { key: string; text: (n: number) => string; href: string };
+const ALERTS: Record<Variant, Alert[]> = {
+  admin: [
+    { key: "payments", text: (n) => `${n} bKash/Nagad payment${n === 1 ? "" : "s"} to verify`, href: "/admin/orders?status=payment" },
+    { key: "sellers", text: (n) => `${n} seller${n === 1 ? "" : "s"} waiting for approval`, href: "/admin/sellers" },
+    { key: "returns", text: (n) => `${n} return${n === 1 ? "" : "s"} to decide or refund`, href: "/admin/returns" },
+    { key: "messages", text: (n) => `${n} unread message${n === 1 ? "" : "s"}`, href: "/admin/messages" },
+  ],
+  seller: [
+    { key: "toShip", text: (n) => `${n} order${n === 1 ? "" : "s"} to pack and ship`, href: "/seller/orders" },
+    { key: "returns", text: (n) => `${n} return request${n === 1 ? "" : "s"}`, href: "/seller/returns" },
+  ],
+  customer: [
+    { key: "orders", text: (n) => `${n} order${n === 1 ? "" : "s"} on the way`, href: "/account/orders" },
+    { key: "returns", text: (n) => `${n} return${n === 1 ? "" : "s"} in progress`, href: "/account/returns" },
+  ],
+};
+const CREATE: Record<Variant, { href: string; label: string }[]> = {
+  admin: [{ href: "/admin/products/new", label: "Add product" }, { href: "/admin/promos", label: "Promo code" }, { href: "/admin/deals", label: "Flash deal" }],
+  seller: [{ href: "/seller/products/new", label: "Add product" }],
+  customer: [],
+};
+const SEARCH: Record<Variant, { action: string; placeholder: string }> = {
+  admin: { action: "/admin/search", placeholder: "Search orders, products, customers" },
+  seller: { action: "/seller/search", placeholder: "Search your orders and products" },
+  customer: { action: "/search", placeholder: "Search the shop" },
+};
+
+/** Closes a small popover on Escape or a click outside it. */
+function usePopover() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); (box.current?.querySelector("button") as HTMLButtonElement | null)?.focus(); } };
+    document.addEventListener("mousedown", down); document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
+  return { open, setOpen, box };
+}
+
+/**
+ * A dashboard on its own: no shop header, menu or footer. Light sidebar (can shrink to icons on desktop) and a sticky
+ * top bar with search, alerts and quick create; on phones the sidebar is a slide-in drawer. Admin, seller and account
+ * areas share it; each role has its own accent colour (data-role on .dash, tokens in globals.css).
+ */
 export default function DashboardShell({ variant, user, counts, shopName, children }: { variant: Variant; user: { name: string; email: string }; counts: Counts; shopName?: string; children: React.ReactNode }) {
   const path = usePathname();
   const meta = META[variant];
   const groups = GROUPS[variant];
   const all = groups.flatMap((g) => g.items);
   const [open, setOpen] = useState(false);
+  const [mini, setMini] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const findDesk = useRef<HTMLInputElement>(null);
+  const findMob = useRef<HTMLInputElement>(null);
+  const bell = usePopover();
+  const create = usePopover();
   // The most specific link that matches wins, so /seller/products/new does not also light up Products.
   const active = all.map((i) => i.href).filter((h) => path === h || (h !== meta.home && path.startsWith(h + "/"))).sort((a, b) => b.length - a.length)[0] ?? meta.home;
   const current = all.find((i) => i.href === active)?.label ?? meta.name;
+  const alerts = ALERTS[variant].map((a) => ({ ...a, n: counts[a.key] ?? 0 })).filter((a) => a.n > 0);
+  const alertTotal = alerts.reduce((n, a) => n + a.n, 0);
 
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => { try { setMini(localStorage.getItem("srz_dash_mini") === "1"); } catch { /* storage off */ } }, []);
+  useEffect(() => { setOpen(false); setFindOpen(false); }, [path]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (window.matchMedia("(min-width: 768px)").matches) findDesk.current?.focus();
+        else { setFindOpen(true); requestAnimationFrame(() => findMob.current?.focus()); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); burger.current?.focus(); } };
@@ -83,26 +150,34 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
     firstLink.current?.focus();
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open]);
+  function toggleMini() { setMini((m) => { try { localStorage.setItem("srz_dash_mini", m ? "0" : "1"); } catch { /* storage off */ } return !m; }); }
 
   const initial = (user.name || user.email || "A").trim()[0]?.toUpperCase() ?? "A";
   const heading = variant === "seller" && shopName ? shopName : meta.tag;
+  const wide = mini ? "lg:w-[84px]" : "lg:w-[264px]";
+  const hide = mini ? "lg:sr-only" : "";
+  const search = SEARCH[variant];
+  const iconBtn = "relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-dash-line bg-dash-surface text-dash-ink hover:bg-dash-subtle";
   return (
-    <div className="min-h-screen bg-srizoni-bg lg:pl-[272px]">
-      {open ? <div className="fixed inset-0 z-40 bg-srizoni-navy-dark/60 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
+    <div data-role={variant} className={`dash min-h-screen bg-dash-canvas text-dash-ink ${mini ? "lg:pl-[84px]" : "lg:pl-[264px]"}`}>
+      {open ? <div className="fixed inset-0 z-40 bg-dash-ink/50 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
       <aside
         id="dash-nav"
         aria-label={meta.name}
-        className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-gradient-to-b from-srizoni-navy to-srizoni-navy-dark text-white shadow-2xl transition-transform duration-200 lg:visible lg:translate-x-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-dash-line bg-dash-surface transition-[transform,width] duration-200 lg:visible lg:translate-x-0 ${wide} ${open ? "visible translate-x-0 shadow-dash-xl" : "invisible -translate-x-full"}`}
       >
-        <div className="flex items-center justify-between gap-2 px-5 pb-3 pt-5">
-          <Link href={meta.home} className="rounded-xl bg-white px-3 py-1.5 shadow-md" aria-label={`Srizoni ${meta.name} home`}><Image src="/logo.webp" alt="Srizoni" width={110} height={36} className="h-8 w-auto" /></Link>
-          <button type="button" onClick={() => { setOpen(false); burger.current?.focus(); }} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20 lg:hidden"><X size={18} /></button>
+        <div className={`flex items-center gap-2 px-5 pb-2 pt-5 ${mini ? "lg:justify-center lg:px-3" : "justify-between"}`}>
+          <Link href={meta.home} aria-label={`Srizoni ${meta.name} home`} className="shrink-0"><Image src="/logo.webp" alt="Srizoni" width={110} height={36} className={`h-8 w-auto ${mini ? "lg:h-6" : ""}`} /></Link>
+          <button type="button" onClick={() => { setOpen(false); burger.current?.focus(); }} aria-label="Close menu" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-dash-subtle lg:hidden"><X size={18} /></button>
         </div>
-        <p className="truncate px-5 text-[11px] font-bold uppercase tracking-[0.18em] text-srizoni-gold">{heading}</p>
-        <nav className="mt-3 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label={meta.menu}>
+        <div className={`mx-4 mt-2 flex items-center gap-2 rounded-xl bg-dash-accent-soft px-3 py-2 ${mini ? "lg:mx-3 lg:justify-center lg:px-0" : ""}`} title={heading}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-dash-accent" aria-hidden="true" />
+          <p className={`truncate text-[13px] font-bold text-dash-accent ${hide}`}>{heading}</p>
+        </div>
+        <nav className={`mt-3 flex-1 space-y-4 overflow-y-auto px-3 pb-4 ${mini ? "lg:px-2" : ""}`} aria-label={meta.menu}>
           {groups.map((g) => (
             <div key={g.title}>
-              <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">{g.title}</p>
+              <p className={`mb-1 px-3 text-[12px] font-semibold text-dash-muted ${mini ? "lg:sr-only" : ""}`}>{g.title}</p>
               <ul className="space-y-0.5">
                 {g.items.map((i) => {
                   const on = active === i.href;
@@ -110,11 +185,10 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
                   const Icon = i.icon;
                   return (
                     <li key={i.href}>
-                      <Link ref={i.href === meta.home ? firstLink : undefined} href={i.href} aria-current={on ? "page" : undefined} className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition-colors hover:text-white ${on ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10"}`}>
-                        {on ? <span className="absolute left-0 top-2 h-[calc(100%-16px)] w-1 rounded-r-full bg-srizoni-gold" aria-hidden="true" /> : null}
-                        <Icon size={18} className={on ? "text-srizoni-gold" : "text-white/70 group-hover:text-srizoni-gold"} aria-hidden="true" />
-                        <span className="flex-1">{i.label}</span>
-                        {n > 0 ? <span className="min-w-[22px] rounded-full bg-srizoni-pink px-1.5 py-0.5 text-center text-[11px] font-extrabold text-white" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
+                      <Link ref={i.href === meta.home ? firstLink : undefined} href={i.href} title={mini ? i.label : undefined} aria-current={on ? "page" : undefined} className={`group relative flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] transition-colors lg:h-10 ${mini ? "lg:justify-center lg:px-0" : ""} ${on ? "bg-dash-accent-soft font-bold text-dash-accent hover:text-dash-accent" : "font-medium text-dash-ink/85 hover:bg-dash-subtle hover:text-dash-ink"}`}>
+                        <Icon size={18} className={on ? "text-dash-accent" : "text-dash-muted group-hover:text-dash-ink"} aria-hidden="true" />
+                        <span className={`flex-1 truncate ${hide}`}>{i.label}</span>
+                        {n > 0 ? <span className={`min-w-[22px] rounded-full bg-dash-cta px-1.5 py-0.5 text-center text-[11px] font-extrabold text-white ${mini ? "lg:absolute lg:right-1.5 lg:top-1 lg:min-w-[18px] lg:px-1 lg:text-[10px]" : ""}`} aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
                       </Link>
                     </li>
                   );
@@ -123,26 +197,66 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
             </div>
           ))}
         </nav>
-        <div className="border-t border-white/15 p-3">
-          <div className="flex items-center gap-3 rounded-xl bg-white/10 p-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-srizoni-gold font-extrabold text-srizoni-ink" aria-hidden="true">{initial}</span>
-            <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-bold">{user.name || meta.name}</p><p className="truncate text-[11px] text-white/80">{user.email}</p></div>
+        <div className={`border-t border-dash-line p-3 ${mini ? "lg:px-2" : ""}`}>
+          <div className={`flex items-center gap-3 rounded-xl p-2 ${mini ? "lg:justify-center" : ""}`} title={mini ? `${user.name} · ${user.email}` : undefined}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-dash-accent-soft font-extrabold text-dash-accent" aria-hidden="true">{initial}</span>
+            <div className={`min-w-0 flex-1 ${hide}`}><p className="truncate text-[13px] font-bold">{user.name || meta.name}</p><p className="truncate text-[12px] text-dash-muted">{user.email}</p></div>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-2 text-[12px] font-semibold">
-            <a href="/" {...(variant === "admin" ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-center justify-center gap-1.5 rounded-lg bg-white/10 py-2 text-white hover:bg-white/20 hover:text-white">{variant === "admin" ? <ExternalLink size={14} aria-hidden="true" /> : <Store size={14} aria-hidden="true" />} {variant === "admin" ? "View shop" : "Back to shop"}</a>
-            <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="flex items-center justify-center gap-1.5 rounded-lg bg-white/10 py-2 hover:bg-white/20"><LogOut size={14} aria-hidden="true" /> Sign out</button>
+          <div className={`mt-2 grid gap-2 text-[13px] font-semibold ${mini ? "lg:grid-cols-1" : "grid-cols-2"}`}>
+            <a href="/" title={variant === "admin" ? "View shop" : "Back to shop"} {...(variant === "admin" ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-dash-line text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">{variant === "admin" ? <ExternalLink size={15} aria-hidden="true" /> : <Store size={15} aria-hidden="true" />}<span className={hide}>{variant === "admin" ? "View shop" : "Back to shop"}</span></a>
+            <button type="button" title="Sign out" onClick={() => signOut({ callbackUrl: "/" })} className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-dash-line hover:bg-dash-subtle"><LogOut size={15} aria-hidden="true" /><span className={hide}>Sign out</span></button>
           </div>
+          <button type="button" onClick={toggleMini} aria-label={mini ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={mini} className="mt-2 hidden h-9 w-full items-center justify-center gap-1.5 rounded-xl text-[12px] font-semibold text-dash-muted hover:bg-dash-subtle hover:text-dash-ink lg:flex">
+            {mini ? <ChevronsRight size={16} aria-hidden="true" /> : <><ChevronsLeft size={16} aria-hidden="true" />Collapse</>}
+          </button>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-black/5 bg-white/85 px-4 backdrop-blur md:h-16 md:px-6 lg:px-8">
-        <button ref={burger} type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="dash-nav" className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-bg text-srizoni-navy lg:hidden"><Menu size={20} /></button>
-        <div className="min-w-0 flex-1">
-          <p className="hidden text-[11px] font-semibold uppercase tracking-widest text-srizoni-muted sm:block">{meta.name}</p>
-          <p className="truncate text-[16px] font-extrabold leading-tight text-srizoni-navy md:text-[18px]">{current}</p>
+      <header className="sticky top-0 z-30 border-b border-dash-line bg-dash-surface/90 backdrop-blur">
+        <div className="flex h-16 items-center gap-2 px-4 md:gap-3 md:px-6 lg:px-8">
+          <button ref={burger} type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="dash-nav" className={`${iconBtn} lg:hidden`}><Menu size={20} /></button>
+          <p className="min-w-0 truncate text-[14px] text-dash-muted max-md:flex-1"><span className="hidden sm:inline">{meta.name} <span aria-hidden="true">›</span> </span><span className="font-bold text-dash-ink">{current}</span></p>
+          <form action={search.action} role="search" className="relative ml-auto hidden w-full max-w-[420px] md:block">
+            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dash-muted" />
+            <input ref={findDesk} name="q" aria-label={search.placeholder} placeholder={search.placeholder} className="h-10 w-full rounded-xl border border-dash-line bg-dash-canvas pl-9 pr-16 text-[14px] outline-none placeholder:text-dash-muted focus:border-dash-accent focus:bg-dash-surface" />
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-dash-line bg-dash-surface px-1.5 py-0.5 text-[11px] font-semibold text-dash-muted">Ctrl K</kbd>
+          </form>
+          <button type="button" onClick={() => { setFindOpen((v) => !v); requestAnimationFrame(() => findMob.current?.focus()); }} aria-label="Search" aria-expanded={findOpen} className={`${iconBtn} ml-auto md:hidden`}><Search size={18} /></button>
+
+          <div ref={bell.box} className="relative">
+            <button type="button" onClick={() => bell.setOpen((v) => !v)} aria-label={alertTotal ? `Notifications, ${alertTotal} waiting` : "Notifications"} aria-expanded={bell.open} aria-haspopup="true" className={iconBtn}>
+              <Bell size={18} aria-hidden="true" />
+              {alertTotal ? <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-dash-surface bg-dash-cta" aria-hidden="true" /> : null}
+            </button>
+            {bell.open ? (
+              <div className="dash-pop absolute right-0 top-12 z-40 w-[300px] max-w-[calc(100vw-2rem)] rounded-2xl border border-dash-line bg-dash-surface p-2 shadow-dash-lg">
+                <p className="px-3 pb-1 pt-2 text-[13px] font-bold">Needs your attention</p>
+                {alerts.length ? (
+                  <ul>{alerts.map((a) => <li key={a.key}><Link href={a.href} onClick={() => bell.setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-dash-ink hover:bg-dash-subtle hover:text-dash-ink"><span aria-hidden="true" className="grid h-7 min-w-[28px] place-items-center rounded-lg bg-dash-warning-soft px-1 text-[12px] font-extrabold text-dash-warning">{a.n}</span>{a.text(a.n)}</Link></li>)}</ul>
+                ) : <p className="px-3 py-4 text-[13px] text-dash-muted">You&apos;re all caught up.</p>}
+              </div>
+            ) : null}
+          </div>
+
+          {CREATE[variant].length ? (
+            <div ref={create.box} className="relative">
+              <button type="button" onClick={() => create.setOpen((v) => !v)} aria-expanded={create.open} aria-haspopup="true" className={`${btn("primary", "sm")} max-sm:w-11 max-sm:px-0`}><Plus size={17} aria-hidden="true" /><span className="max-sm:sr-only">New</span></button>
+              {create.open ? (
+                <ul className="dash-pop absolute right-0 top-12 z-40 w-52 rounded-2xl border border-dash-line bg-dash-surface p-1.5 shadow-dash-lg">
+                  {CREATE[variant].map((c) => <li key={c.href}><Link href={c.href} onClick={() => create.setOpen(false)} className="flex h-10 items-center rounded-xl px-3 text-[14px] font-medium text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">{c.label}</Link></li>)}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+          {variant === "customer" ? <Link href="/cart" aria-label="Cart" className={iconBtn}><ShoppingCart size={18} aria-hidden="true" /></Link> : null}
+          <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-[14px] font-extrabold text-dash-accent sm:grid" aria-hidden="true">{initial}</span>
         </div>
-        {variant === "customer" ? <Link href="/cart" aria-label="Cart" className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-bg text-srizoni-navy hover:text-srizoni-orange"><ShoppingCart size={20} aria-hidden="true" /></Link> : null}
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-srizoni-navy text-[14px] font-extrabold text-white" aria-hidden="true">{initial}</span>
+        {findOpen ? (
+          <form action={search.action} role="search" className="relative border-t border-dash-line px-4 py-2 md:hidden">
+            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-7 top-1/2 -translate-y-1/2 text-dash-muted" />
+            <input ref={findMob} name="q" aria-label={search.placeholder} placeholder={search.placeholder} className="h-11 w-full rounded-xl border border-dash-line bg-dash-canvas pl-9 pr-3 text-[16px] outline-none focus:border-dash-accent" />
+          </form>
+        ) : null}
       </header>
       <main id="main" tabIndex={-1} className="min-w-0 px-4 py-5 outline-none md:px-6 md:py-6 lg:px-8">{children}</main>
     </div>

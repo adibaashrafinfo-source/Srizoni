@@ -23,9 +23,18 @@ const config: Config = {
           muted: "#666666",
           faint: "#6B6B6B",
         },
+        // Dashboard tokens (admin, seller, account). Values live in globals.css as RGB channels on .dash, so each role
+        // can set its own accent and a dark theme can swap them all; opacity modifiers (bg-dash-accent/10) still work.
+        dash: Object.fromEntries(["canvas", "surface", "subtle", "line", "ink", "muted", "accent", "accent-soft", "cta", "cta-dark", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "info", "info-soft"].map((k) => [k, `rgb(var(--dash-${k}) / <alpha-value>)`])),
       },
       fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
       maxWidth: { page: "1360px" },
+      boxShadow: {
+        "dash-xs": "0 1px 2px rgb(16 24 40 / 0.05)",
+        "dash-sm": "0 2px 8px -2px rgb(16 24 40 / 0.10), 0 1px 2px rgb(16 24 40 / 0.06)",
+        "dash-lg": "0 16px 32px -12px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08)",
+        "dash-xl": "0 28px 56px -16px rgb(16 24 40 / 0.28)",
+      },
     },
   },
   plugins: [],

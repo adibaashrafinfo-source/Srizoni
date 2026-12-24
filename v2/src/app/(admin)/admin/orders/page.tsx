@@ -50,11 +50,11 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-[22px] font-extrabold text-srizoni-navy">Orders</h1><p className="text-[13px] text-srizoni-muted">Confirm payments, move orders along and add courier tracking.</p></div>
+        <div><h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">Orders</h1><p className="text-[13px] text-dash-muted">Confirm payments, move orders along and add courier tracking.</p></div>
         <form className="relative w-full sm:w-80" role="search">
           {tab !== "all" ? <input type="hidden" name="status" value={tab} /> : null}
-          <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-srizoni-muted" />
-          <input name="q" defaultValue={q} aria-label="Search orders" placeholder="Order no., TrxID, customer name or email" className="w-full rounded-full border border-[#ddd] bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-srizoni-navy" />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-dash-muted" />
+          <input name="q" defaultValue={q} aria-label="Search orders" placeholder="Order no., TrxID, customer name or email" className="h-11 w-full rounded-xl border border-dash-line bg-dash-surface pl-10 pr-4 text-sm outline-none focus:border-dash-accent sm:h-10" />
         </form>
       </div>
 
@@ -73,15 +73,15 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
           const on = t.key === tab;
           return (
             <Link key={t.key} href={href({ status: t.key })} aria-current={on ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition-colors ${on ? "bg-srizoni-navy text-white ring-srizoni-navy" : "bg-white text-srizoni-ink ring-black/10 hover:ring-srizoni-navy"}`}>
-              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-white/20" : t.key === "payment" && count(t.key) > 0 ? "bg-srizoni-orange text-white" : "bg-srizoni-bg text-srizoni-muted"}`}>{count(t.key)}</span>
+              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-white/20" : t.key === "payment" && count(t.key) > 0 ? "bg-srizoni-orange text-white" : "bg-srizoni-bg text-dash-muted"}`}>{count(t.key)}</span>
             </Link>
           );
         })}
       </nav>
 
       {orders.length === 0 ? (
-        <div className="rounded-2xl bg-white px-6 py-14 text-center shadow-sm ring-1 ring-black/5">
-          <PackageCheck aria-hidden="true" className="mx-auto h-10 w-10 text-srizoni-muted" />
+        <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface px-6 py-14 text-center">
+          <PackageCheck aria-hidden="true" className="mx-auto h-10 w-10 text-dash-muted" />
           <p className="mt-2 font-semibold">{q ? "No orders match that search." : tab === "all" ? "No orders yet." : "Nothing here right now."}</p>
           {q || tab !== "all" ? <Link href="/admin/orders" className="mt-2 inline-block text-[13px] font-semibold text-srizoni-navy">Show all orders</Link> : null}
         </div>
@@ -91,18 +91,18 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
             const addr = (o.shippingAddress ?? {}) as Address;
             const qty = o.items.reduce((n, i) => n + i.quantity, 0);
             return (
-              <li key={o.id} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#eee] px-5 py-3">
-                  <h2 className="font-mono text-[15px] font-extrabold text-srizoni-navy">{o.orderNumber}</h2>
+              <li key={o.id} className="overflow-hidden rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs transition-shadow hover:shadow-dash-sm">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-dash-line shadow-dash-xs px-5 py-3">
+                  <h2 className="font-mono text-[15px] font-extrabold text-dash-ink">{o.orderNumber}</h2>
                   <StatusPill status={o.status} />
                   <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${PAY[o.paymentStatus] ?? "bg-srizoni-bg"}`}>Payment {o.paymentStatus}</span>
-                  <span className="text-[12px] text-srizoni-muted">{when(o.createdAt)}</span>
+                  <span className="text-[12px] text-dash-muted">{when(o.createdAt)}</span>
                   <span className="ml-auto text-lg font-extrabold">{formatPrice(Number(o.totalAmount))}</span>
                 </div>
 
                 <div className="grid gap-4 px-5 py-4 md:grid-cols-[1.4fr_1fr_1fr]">
                   <div className="min-w-0">
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-srizoni-muted">{qty} item{qty === 1 ? "" : "s"}</p>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-dash-muted">{qty} item{qty === 1 ? "" : "s"}</p>
                     <div className="flex items-center gap-3">
                       <div className="flex -space-x-3">
                         {o.items.slice(0, 3).map((i) => (
@@ -114,39 +114,39 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                     </div>
                   </div>
                   <div className="flex min-w-0 gap-3">
-                    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-srizoni-navy/10 text-[13px] font-extrabold text-srizoni-navy">{initials(o.user.name)}</span>
+                    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-srizoni-navy/10 text-[13px] font-extrabold text-dash-ink">{initials(o.user.name)}</span>
                     <div className="min-w-0 text-[13px]">
                       <p className="font-semibold">{o.user.name}</p>
-                      <p className="truncate text-srizoni-muted">{o.user.email}</p>
-                      {addr.district ? <p className="text-srizoni-muted">{addr.district}{addr.division ? `, ${addr.division}` : ""}</p> : null}
+                      <p className="truncate text-dash-muted">{o.user.email}</p>
+                      {addr.district ? <p className="text-dash-muted">{addr.district}{addr.division ? `, ${addr.division}` : ""}</p> : null}
                     </div>
                   </div>
                   <div className="text-[13px]">
                     <p className="font-semibold">{METHOD[o.paymentMethod] ?? o.paymentMethod}</p>
-                    {o.paymentReference ? <p><span className="text-srizoni-muted">TrxID</span> <b className="font-mono">{o.paymentReference}</b><br /><span className="text-srizoni-muted">from</span> {o.paymentSender}</p> : o.paymentMethod !== "cod" ? <p className="font-semibold text-srizoni-orange">No TrxID sent yet</p> : <p className="text-srizoni-muted">Collect on delivery</p>}
-                    {o.trackingNumber ? <p className="mt-1"><span className="text-srizoni-muted">{o.courier ?? "Courier"}</span> <b className="font-mono">{o.trackingNumber}</b></p> : null}
+                    {o.paymentReference ? <p><span className="text-dash-muted">TrxID</span> <b className="font-mono">{o.paymentReference}</b><br /><span className="text-dash-muted">from</span> {o.paymentSender}</p> : o.paymentMethod !== "cod" ? <p className="font-semibold text-srizoni-orange">No TrxID sent yet</p> : <p className="text-dash-muted">Collect on delivery</p>}
+                    {o.trackingNumber ? <p className="mt-1"><span className="text-dash-muted">{o.courier ?? "Courier"}</span> <b className="font-mono">{o.trackingNumber}</b></p> : null}
                   </div>
                 </div>
 
-                <div className="space-y-3 border-t border-[#eee] bg-srizoni-bg/50 px-5 py-3">
+                <div className="space-y-3 border-t border-dash-line shadow-dash-xs bg-srizoni-bg/50 px-5 py-3">
                   <OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} courier={o.courier} trackingNumber={o.trackingNumber} estimatedDelivery={o.estimatedDelivery ? o.estimatedDelivery.toISOString() : null} />
                   <details className="group text-[13px]">
                     <summary className="cursor-pointer select-none font-semibold text-srizoni-navy">Order details</summary>
                     <div className="mt-3 grid gap-4 md:grid-cols-[1.4fr_1fr]">
                       <table className="w-full text-left">
-                        <thead className="text-[11px] uppercase text-srizoni-muted"><tr><th className="py-1 font-semibold">Item</th><th className="py-1 text-right font-semibold">Qty</th><th className="py-1 text-right font-semibold">Total</th></tr></thead>
+                        <thead className="text-[11px] uppercase text-dash-muted"><tr><th className="py-1 font-semibold">Item</th><th className="py-1 text-right font-semibold">Qty</th><th className="py-1 text-right font-semibold">Total</th></tr></thead>
                         <tbody>
                           {o.items.map((i) => <tr key={i.id} className="border-t border-[#e5e5e5]"><td className="py-1.5 pr-2"><Link href={`/product/${i.product.slug}`} target="_blank" className="hover:text-srizoni-navy">{i.product.title}</Link></td><td className="py-1.5 text-right">{i.quantity}</td><td className="py-1.5 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}
-                          <tr className="border-t border-[#e5e5e5] text-srizoni-muted"><td className="py-1" colSpan={2}>Delivery</td><td className="py-1 text-right">{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</td></tr>
-                          {Number(o.discountAmount) ? <tr className="text-srizoni-muted"><td className="py-1" colSpan={2}>Discount</td><td className="py-1 text-right">−{formatPrice(Number(o.discountAmount))}</td></tr> : null}
+                          <tr className="border-t border-[#e5e5e5] text-dash-muted"><td className="py-1" colSpan={2}>Delivery</td><td className="py-1 text-right">{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</td></tr>
+                          {Number(o.discountAmount) ? <tr className="text-dash-muted"><td className="py-1" colSpan={2}>Discount</td><td className="py-1 text-right">−{formatPrice(Number(o.discountAmount))}</td></tr> : null}
                           <tr className="font-bold"><td className="py-1" colSpan={2}>Total</td><td className="py-1 text-right">{formatPrice(Number(o.totalAmount))}</td></tr>
                         </tbody>
                       </table>
                       <div>
-                        <p className="text-[11px] font-semibold uppercase text-srizoni-muted">Deliver to</p>
+                        <p className="text-[11px] font-semibold uppercase text-dash-muted">Deliver to</p>
                         <p className="mt-1 font-semibold">{addr.fullName}</p>
                         <p>{addr.phone}</p>
-                        <p className="text-srizoni-muted">{[addr.address, addr.district, addr.division].filter(Boolean).join(", ")}</p>
+                        <p className="text-dash-muted">{[addr.address, addr.district, addr.division].filter(Boolean).join(", ")}</p>
                       </div>
                     </div>
                   </details>

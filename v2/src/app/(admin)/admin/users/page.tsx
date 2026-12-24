@@ -4,7 +4,7 @@ import { Eye, Pencil } from "lucide-react";
 import { db } from "@/lib/db";
 import ConfirmDelete from "@/components/portal/ConfirmDelete";
 
-const icon = "grid h-8 w-8 place-items-center rounded-lg text-srizoni-muted hover:bg-srizoni-bg hover:text-srizoni-navy";
+const icon = "grid h-8 w-8 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-bg hover:text-srizoni-navy";
 
 export const metadata = { title: "Users" };
 const PER = 25;
@@ -24,20 +24,20 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
   const pages = Math.max(1, Math.ceil(total / PER));
   return (
     <div>
-      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Users <span className="text-[13px] font-medium text-srizoni-muted">({total})</span></h1>
-      <form className="mb-4 flex flex-wrap gap-2 rounded-2xl bg-white p-4">
+      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight text-dash-ink">Users <span className="text-[13px] font-medium text-dash-muted">({total})</span></h1>
+      <form className="mb-4 flex flex-wrap gap-2 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4">
         <input name="q" defaultValue={q} placeholder="Name, email or mobile" className="min-w-0 flex-1 rounded-lg border border-[#ddd] px-3 py-2 text-sm" />
         <select name="role" defaultValue={role ?? ""} className="rounded-lg border border-[#ddd] px-3 py-2 text-sm"><option value="">All roles</option>{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}</select>
         <button className="rounded-full bg-srizoni-navy px-6 py-2 text-sm font-bold text-white hover:bg-srizoni-navy-dark">Filter</button>
       </form>
-      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+      <div className="overflow-x-auto rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
         <table className="w-full min-w-[760px] text-left text-[13px]">
-          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined", "Actions"].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Actions" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+          <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined", "Actions"].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Actions" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((u) => (
-              <tr key={u.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
+              <tr key={u.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
                 <td className="px-4 py-3 font-semibold"><Link href={`/admin/users/${u.id}`} className="hover:text-srizoni-navy">{u.name}</Link></td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.phone ?? "—"}</td>
-                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${u.role === "admin" ? "bg-srizoni-pink/10 text-srizoni-pink" : u.role === "seller" ? "bg-srizoni-blue/10 text-srizoni-blue" : "bg-srizoni-bg text-srizoni-muted"}`}>{u.role}</span></td>
+                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${u.role === "admin" ? "bg-srizoni-pink/10 text-srizoni-pink" : u.role === "seller" ? "bg-srizoni-blue/10 text-srizoni-blue" : "bg-srizoni-bg text-dash-muted"}`}>{u.role}</span></td>
                 <td className="px-4 py-3">{u._count.orders}</td><td className="px-4 py-3">{u.createdAt.toLocaleDateString("en-GB")}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
@@ -50,7 +50,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
                 </td>
               </tr>
             ))}
-            {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-8 text-center text-srizoni-muted">No users found.</td></tr> : null}
+            {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-8 text-center text-dash-muted">No users found.</td></tr> : null}
           </tbody>
         </table>
       </div>

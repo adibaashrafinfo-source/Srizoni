@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Helpful({ slug }: { slug: string }) {
   const [v, setV] = useState<"" | "yes" | "no">("");
   return (
-    <div className="mt-8 border-t border-[#eee] pt-4" data-slug={slug}>
+    <div className="mt-8 border-t border-dash-line shadow-dash-xs pt-4" data-slug={slug}>
       {v === "" ? (
         <div className="flex flex-wrap items-center gap-3 text-[14px]"><span className="font-semibold text-srizoni-ink">Was this article helpful?</span>
           <button onClick={() => setV("yes")} className="rounded-full border border-srizoni-ink px-4 py-1.5 font-semibold hover:bg-srizoni-bg">Yes</button>

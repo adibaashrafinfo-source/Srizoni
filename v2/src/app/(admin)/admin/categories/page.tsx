@@ -14,17 +14,17 @@ export default async function AdminCategories() {
   const rows = tops.flatMap((t) => [{ c: t, depth: 0 }, ...all.filter((c) => c.parentId === t.id).map((c) => ({ c, depth: 1 }))]);
   return (
     <div>
-      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Categories</h1>
+      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight text-dash-ink">Categories</h1>
       <CategoryForm parents={tops.map((t) => ({ id: t.id, name: t.name }))} />
-      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+      <div className="overflow-x-auto rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Name", "Icon", "URL", "Order", "Products", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Name", "Icon", "URL", "Order", "Products", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {rows.length === 0 ? <EmptyRows cols={6}>No categories yet. Add one above.</EmptyRows> : null}
             {rows.map(({ c, depth }) => (
-              <tr key={c.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
-                <td className={`px-4 py-3 ${depth ? "pl-10 text-srizoni-muted" : "font-bold"}`}>{depth ? "↳ " : ""}{c.name}</td>
-                <td className="px-4 py-3">{depth ? <span className="text-srizoni-faint">—</span> : <CategoryIconSelect id={c.id} value={c.icon} name={c.name} />}</td><td className="px-4 py-3 text-srizoni-muted">{c.slug}</td><td className="px-4 py-3">{c.sortOrder}</td><td className="px-4 py-3">{c._count.products}</td>
+              <tr key={c.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
+                <td className={`px-4 py-3 ${depth ? "pl-10 text-dash-muted" : "font-bold"}`}>{depth ? "↳ " : ""}{c.name}</td>
+                <td className="px-4 py-3">{depth ? <span className="text-srizoni-faint">—</span> : <CategoryIconSelect id={c.id} value={c.icon} name={c.name} />}</td><td className="px-4 py-3 text-dash-muted">{c.slug}</td><td className="px-4 py-3">{c.sortOrder}</td><td className="px-4 py-3">{c._count.products}</td>
                 <td className="px-4 py-3"><ToggleButton endpoint={`/api/admin/categories/${c.id}`} field="isActive" value={c.isActive} onLabel="Visible — hide" offLabel="Hidden — show" /></td>
               </tr>
             ))}

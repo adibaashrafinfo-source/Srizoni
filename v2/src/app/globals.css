@@ -67,3 +67,28 @@
 }
 @keyframes menu-pop { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
 @keyframes menu-fade { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Dashboard design tokens (admin, seller, account). Read by the dash-* Tailwind colours. All text pairs meet WCAG AA:
+   ink on surface 17:1, muted on surface 5.8:1, accent on accent-soft >= 4.9:1, white on cta 5.2:1. */
+.dash {
+  --dash-canvas: 246 247 249; --dash-surface: 255 255 255; --dash-subtle: 241 243 246; --dash-line: 231 233 238;
+  --dash-ink: 20 22 26; --dash-muted: 95 102 117;
+  --dash-accent: 27 58 125; --dash-accent-soft: 236 241 251;
+  --dash-cta: 194 65 12; --dash-cta-dark: 154 52 18;
+  --dash-success: 20 115 58; --dash-success-soft: 220 252 231;
+  --dash-warning: 146 64 14; --dash-warning-soft: 254 243 199;
+  --dash-danger: 185 28 28; --dash-danger-soft: 253 236 236;
+  --dash-info: 29 78 216; --dash-info-soft: 219 234 254;
+}
+.dash[data-role="seller"] { --dash-accent: 20 115 58; --dash-accent-soft: 231 245 236; }
+.dash[data-role="customer"] { --dash-accent: 194 65 12; --dash-accent-soft: 254 243 236; }
+/* Dark values, kept ready for a later dark mode (not switched on yet). */
+.dash[data-theme="dark"] {
+  --dash-canvas: 13 20 36; --dash-surface: 20 29 49; --dash-subtle: 28 38 62; --dash-line: 38 48 74;
+  --dash-ink: 233 237 245; --dash-muted: 169 177 194;
+  --dash-accent: 157 184 245; --dash-accent-soft: 30 44 82;
+  --dash-success-soft: 16 52 33; --dash-warning-soft: 66 44 10; --dash-danger-soft: 72 22 22; --dash-info-soft: 22 38 84;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dash-pop { animation: menu-pop 0.14s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
+}

@@ -19,24 +19,24 @@ export default async function AdminReturns({ searchParams }: { searchParams: { s
   const tab = (on: boolean) => `rounded-full px-4 py-1.5 text-[13px] font-bold ${on ? "bg-srizoni-navy text-white hover:text-white" : "bg-white text-srizoni-ink ring-1 ring-black/10"}`;
   return (
     <div className="space-y-4">
-      <div><h1 className="text-[22px] font-extrabold text-srizoni-navy">Returns</h1><p className="text-[13px] text-srizoni-muted">Decide disputes the shopper escalated, and pay refunds once the seller has the item back (or approved a refund without return).</p></div>
+      <div><h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">Returns</h1><p className="text-[13px] text-dash-muted">Decide disputes the shopper escalated, and pay refunds once the seller has the item back (or approved a refund without return).</p></div>
       <div className="flex gap-2"><Link href="/admin/returns" className={tab(searchParams.show !== "all")}>Needs you ({todo.length})</Link><Link href="/admin/returns?show=all" className={tab(searchParams.show === "all")}>All ({all.length})</Link></div>
-      {list.length === 0 ? <div className="rounded-2xl bg-white p-10 text-center text-sm text-srizoni-muted shadow-sm ring-1 ring-black/5">{searchParams.show === "all" ? "No returns yet." : "No disputes or refunds waiting."}</div> : (
+      {list.length === 0 ? <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-10 text-center text-sm text-dash-muted">{searchParams.show === "all" ? "No returns yet." : "No disputes or refunds waiting."}</div> : (
         <ul className="space-y-3">
           {list.map((r) => {
             const info = STATUS_INFO[r.status as ReturnStatusKey];
             return (
-              <li key={r.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 md:p-5">
+              <li key={r.id} className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2"><b>{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></div>
                   <b className="text-srizoni-orange">{r.resolution === "refund" ? formatPrice(Number(r.refundAmount)) : "Replacement"}</b>
                 </div>
                 <p className="mt-1 text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</p>
-                <p className="text-[12px] text-srizoni-muted">{r.user.name} ({r.user.email}) → {r.seller.shopName} · Order {r.orderItem.order.orderNumber} ({r.orderItem.order.paymentMethod.toUpperCase()}) · <LocalDate value={r.createdAt} /></p>
+                <p className="text-[12px] text-dash-muted">{r.user.name} ({r.user.email}) → {r.seller.shopName} · Order {r.orderItem.order.orderNumber} ({r.orderItem.order.paymentMethod.toUpperCase()}) · <LocalDate value={r.createdAt} /></p>
                 <p className="mt-2 text-[13px]"><b>{reasonLabel(r.reason)}:</b> {r.details}</p>
                 {r.sellerNote ? <p className="mt-1 text-[13px]"><b>Seller:</b> {r.sellerNote}</p> : null}
                 {r.status === "received" && r.orderItem.payoutId ? <p className="mt-2 rounded-lg bg-srizoni-gold/15 p-2 text-[12px] font-semibold">The seller was already paid for this item: the refund will be taken off their next payout.</p> : null}
-                {r.status === "refunded" && r.refundReference ? <p className="mt-1 text-[12px] text-srizoni-muted">Refunded · {r.refundReference}{r.recoverFromSeller ? ` · ${r.recovered ? "recovered from the seller" : "to recover from the seller"}` : ""}</p> : null}
+                {r.status === "refunded" && r.refundReference ? <p className="mt-1 text-[12px] text-dash-muted">Refunded · {r.refundReference}{r.recoverFromSeller ? ` · ${r.recovered ? "recovered from the seller" : "to recover from the seller"}` : ""}</p> : null}
                 <div className="mt-3"><AdminReturnActions rma={r.rma} status={r.status} /></div>
               </li>
             );

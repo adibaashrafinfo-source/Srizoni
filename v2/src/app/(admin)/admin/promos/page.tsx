@@ -17,11 +17,11 @@ export default async function AdminPromos() {
   ]);
   return (
     <div>
-      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Promo codes</h1>
-      <section aria-label="Spin wheel" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl bg-white p-4 text-[13px]">
+      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight text-dash-ink">Promo codes</h1>
+      <section aria-label="Spin wheel" className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 text-[13px]">
         <b className="text-srizoni-navy">Spin wheel</b>
         <span>{spins} spins</span><span>{spinIssued} codes won</span><span>{spinUsed} used at checkout</span>
-        <span className="text-srizoni-muted">Turn it on or off in Storefront content.</span>
+        <span className="text-dash-muted">Turn it on or off in Storefront content.</span>
       </section>
       <AdminForm
         endpoint="/api/admin/promos"
@@ -36,13 +36,13 @@ export default async function AdminPromos() {
         ]}
         kind="promo"
       />
-      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+      <div className="overflow-x-auto rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Code", "Discount", "Min order", "Used", "Expires", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Code", "Discount", "Min order", "Used", "Expires", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {promos.length === 0 ? <EmptyRows cols={6}>No promo codes yet. Create one above.</EmptyRows> : null}
             {promos.map((p) => (
-              <tr key={p.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
+              <tr key={p.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
                 <td className="px-4 py-3 font-bold">{p.code}</td>
                 <td className="px-4 py-3">{p.discountType === "percentage" ? `${Number(p.discountValue)}%` : p.discountType === "free_shipping" ? "Free shipping" : `৳${Number(p.discountValue)}`}</td>
                 <td className="px-4 py-3">৳{Number(p.minOrderAmount)}</td>

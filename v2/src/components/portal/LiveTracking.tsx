@@ -54,7 +54,7 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
   };
 
   return (
-    <section aria-label="Order tracking" className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5">
+    <section aria-label="Order tracking" className="overflow-hidden rounded-3xl border border-dash-line bg-dash-surface shadow-dash-xs">
       <div className={`px-5 pb-5 pt-5 text-white md:px-7 ${closed ? "bg-gradient-to-r from-srizoni-muted to-srizoni-ink" : "bg-gradient-to-r from-srizoni-navy to-srizoni-blue"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest ${live ? "bg-white/15 text-white" : "bg-white/15 text-white/90"}`}>
@@ -82,8 +82,8 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
               return (
                 <li key={key} className="relative text-center" aria-current={i === idx ? "step" : undefined}>
                   <span className={`relative mx-auto grid h-10 w-10 place-items-center rounded-full ring-4 ring-white ${done ? "bg-srizoni-green text-white" : "bg-srizoni-bg text-srizoni-faint"} ${i === idx && live ? "motion-safe:animate-pulse" : ""}`}><Icon size={18} aria-hidden="true" /></span>
-                  <span className={`mt-1.5 block text-[11px] leading-tight sm:text-[13px] ${done ? "font-bold text-srizoni-ink" : "text-srizoni-muted"}`}>{label}</span>
-                  {at && done ? <span className="block text-[10px] leading-tight text-srizoni-muted sm:text-[11px]">{day(at)}</span> : null}
+                  <span className={`mt-1.5 block text-[11px] leading-tight sm:text-[13px] ${done ? "font-bold text-srizoni-ink" : "text-dash-muted"}`}>{label}</span>
+                  {at && done ? <span className="block text-[10px] leading-tight text-dash-muted sm:text-[11px]">{day(at)}</span> : null}
                 </li>
               );
             })}
@@ -94,7 +94,7 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-srizoni-bg p-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-srizoni-navy shadow-sm"><Truck size={20} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold text-srizoni-muted">Shipped with</p>
+              <p className="text-[12px] font-semibold text-dash-muted">Shipped with</p>
               <p className="truncate text-[15px] font-extrabold text-srizoni-ink">{d.courier ?? "Courier"}</p>
               {d.trackingNumber ? <p className="font-mono text-[13px] text-srizoni-ink">{d.trackingNumber}</p> : null}
             </div>
@@ -103,18 +103,18 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
         ) : null}
 
         <h3 className="mb-3 mt-7 text-[15px] font-extrabold text-srizoni-ink">Tracking updates</h3>
-        {feed.length === 0 ? <p className="text-sm text-srizoni-muted">No updates yet.</p> : (
+        {feed.length === 0 ? <p className="text-sm text-dash-muted">No updates yet.</p> : (
           <ol className="relative space-y-4 border-l-2 border-[#e5e7eb] pl-5">
             {feed.map((e, i) => (
               <li key={`${e.at}-${i}`} className="relative">
                 <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white ${i === 0 ? "bg-srizoni-green" : "bg-[#cbd5e1]"}`} aria-hidden="true" />
                 <p className={`text-[14px] ${i === 0 ? "font-extrabold text-srizoni-ink" : "font-semibold text-srizoni-ink"}`}>{e.note ?? ({ pending: "Order placed", confirmed: "Order confirmed by the shop", processing: "The seller is packing your order", shipped: "Handed to the courier", delivered: "Delivered to you", cancelled: "Order cancelled", returned: "Order returned" } as Record<string, string>)[e.status] ?? e.status}</p>
-                <p className="text-[12px] text-srizoni-muted">{fmt(e.at)}</p>
+                <p className="text-[12px] text-dash-muted">{fmt(e.at)}</p>
               </li>
             ))}
           </ol>
         )}
-        {d.status === "shipped" ? <p className="mt-5 text-[13px] text-srizoni-muted"><CircleHelp size={14} className="mr-1 inline" aria-hidden="true" />Parcel not arriving? <Link href="/account/support?topic=delivery" className="font-semibold">Get help with delivery</Link></p> : null}
+        {d.status === "shipped" ? <p className="mt-5 text-[13px] text-dash-muted"><CircleHelp size={14} className="mr-1 inline" aria-hidden="true" />Parcel not arriving? <Link href="/account/support?topic=delivery" className="font-semibold">Get help with delivery</Link></p> : null}
       </div>
     </section>
   );

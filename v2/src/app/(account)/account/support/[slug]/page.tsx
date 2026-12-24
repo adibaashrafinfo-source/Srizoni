@@ -23,9 +23,9 @@ export default function HelpArticlePage({ params }: { params: { slug: string } }
         <Helpful slug={a.slug} />
       </article>
       {related.length ? (
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"><h2 className="mb-2 font-extrabold text-srizoni-ink">Related articles</h2><ul className="divide-y divide-[#eee]">{related.map((r) => <li key={r.slug}><Link href={`/account/support/${r.slug}`} className="block py-3 text-[14px] text-srizoni-ink">{r.title}</Link></li>)}</ul></section>
+        <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><h2 className="mb-2 font-extrabold text-srizoni-ink">Related articles</h2><ul className="divide-y divide-[#eee]">{related.map((r) => <li key={r.slug}><Link href={`/account/support/${r.slug}`} className="block py-3 text-[14px] text-srizoni-ink">{r.title}</Link></li>)}</ul></section>
       ) : null}
-      <p className="text-center text-[13px] text-srizoni-muted">Still stuck? <Link href="/account/support/contact" className="font-semibold">Contact us</Link></p>
+      <p className="text-center text-[13px] text-dash-muted">Still stuck? <Link href="/account/support/contact" className="font-semibold">Contact us</Link></p>
     </div>
   );
 }

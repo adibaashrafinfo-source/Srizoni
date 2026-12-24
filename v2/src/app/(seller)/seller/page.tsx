@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHeader from "@/components/dash/PageHeader";
 import { Banknote, Boxes, PackagePlus, PackageSearch, ShoppingBag, TrendingUp, Truck, Undo2, Wallet } from "lucide-react";
 import { Stat } from "@/components/portal/Stat";
 import { requireSeller } from "@/lib/guard";
@@ -29,12 +30,7 @@ export default async function SellerHome() {
   ];
   return (
     <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-srizoni-navy to-srizoni-blue p-6 text-white shadow-lg md:p-8">
-        <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-12 -top-16 h-64 w-64 text-white/10"><circle cx="100" cy="100" r="90" fill="currentColor" /><circle cx="100" cy="100" r="55" fill="none" stroke="currentColor" strokeWidth="14" /></svg>
-        <p className="relative text-[12px] font-bold uppercase tracking-[0.18em] text-srizoni-gold">Seller centre</p>
-        <h1 className="relative mt-1 text-[26px] font-extrabold leading-tight md:text-[32px]">{seller.shopName}</h1>
-        <p className="relative mt-1 max-w-xl text-[13px] text-white/85 md:text-[14px]">Your rate: {Number(seller.commissionRate)}% commission. Earnings are paid out by Srizoni in batches once orders are delivered.</p>
-      </section>
+      <PageHeader eyebrow="Seller Centre" title={seller.shopName} description={`Your rate: ${Number(seller.commissionRate)}% commission. Earnings are paid out by Srizoni in batches once orders are delivered.`} />
       {toShip > 0 || lowStock.length > 0 || returnsWaiting > 0 ? (
         <section aria-label="Needs attention" className="grid gap-3 sm:grid-cols-2">
           {toShip > 0 ? <Link href="/seller/orders" className="flex items-center gap-3 rounded-xl border border-srizoni-orange/40 bg-srizoni-orange/[0.03] p-4 text-srizoni-ink hover:shadow-md"><Truck className="shrink-0 text-srizoni-orange" /><span className="text-[13px]"><b className="text-[18px] text-srizoni-orange">{toShip}</b> {toShip === 1 ? "order" : "orders"} waiting to be packed and shipped</span></Link> : null}
@@ -56,10 +52,10 @@ export default async function SellerHome() {
       </div>
       <section aria-label="Quick actions" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {actions.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl bg-white p-5 text-srizoni-ink shadow-sm ring-1 ring-black/5 hover:shadow-md"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-srizoni-navy/10 text-srizoni-navy"><Icon size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold">{label}</span></Link>
+          <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 text-srizoni-ink hover:shadow-dash-sm"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-srizoni-navy/10 text-srizoni-navy"><Icon size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold">{label}</span></Link>
         ))}
       </section>
-      <p className="text-[12px] text-srizoni-muted">Commission to Srizoni on current sales: {formatPrice(commission)}.</p>
+      <p className="text-[12px] text-dash-muted">Commission to Srizoni on current sales: {formatPrice(commission)}.</p>
     </div>
   );
 }

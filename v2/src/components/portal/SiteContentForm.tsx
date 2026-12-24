@@ -7,7 +7,7 @@ import { HERO_ARTWORK, HERO_THEMES, MAX_HERO_SLIDES, type FooterColumn, type Sit
 const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
 
 function Field({ label, value, onChange, max = 60 }: { label: string; value: string; onChange: (v: string) => void; max?: number }) {
-  return <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{label}</span><input className={input} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} required /></label>;
+  return <label><span className="mb-1 block text-xs font-semibold text-dash-muted">{label}</span><input className={input} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} required /></label>;
 }
 
 export default function SiteContentForm({ initial, defaults }: { initial: SiteContent; defaults: SiteContent }) {
@@ -60,8 +60,8 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
 
   return (
     <form onSubmit={save} className="space-y-5">
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-3 text-base font-extrabold text-srizoni-navy">Top announcement bar</h2>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-3 text-base font-extrabold text-dash-ink">Top announcement bar</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Offer 1 — bold part" value={a.shipBold} onChange={(v) => setA("shipBold", v)} max={40} />
           <Field label="Offer 1 — rest of the line" value={a.shipRest} onChange={(v) => setA("shipRest", v)} />
@@ -73,11 +73,11 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
             <Field label="Orange button" value={a.joinLabel} onChange={(v) => setA("joinLabel", v)} max={30} />
           </div>
         </div>
-        <p className="mt-3 text-xs text-srizoni-muted">The free-shipping amount in this text is only a label. The real threshold used in the cart is set in the code.</p>
+        <p className="mt-3 text-xs text-dash-muted">The free-shipping amount in this text is only a label. The real threshold used in the cart is set in the code.</p>
       </section>
 
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-3 text-base font-extrabold text-srizoni-navy">Green trust bar</h2>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-3 text-base font-extrabold text-dash-ink">Green trust bar</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Heading" value={c.trust.title} onChange={(v) => setC({ ...c, trust: { ...c.trust, title: v } })} max={40} />
           {c.trust.items.map((t, i) => (
@@ -86,8 +86,8 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-3 text-base font-extrabold text-srizoni-navy">Pay-later banner (home page)</h2>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-3 text-base font-extrabold text-dash-ink">Pay-later banner (home page)</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Title" value={c.payLater.title} onChange={(v) => setC({ ...c, payLater: { ...c.payLater, title: v } })} />
           <Field label="Payment chips (comma separated, up to 4)" value={c.payLater.methods.join(", ")} max={80}
@@ -95,31 +95,31 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Spin wheel</h2>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-1 text-base font-extrabold text-dash-ink">Spin wheel</h2>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={c.spinWheel.enabled} onChange={(e) => setC({ ...c, spinWheel: { enabled: e.target.checked } })} className="accent-[#1B3A7D]" /> Show the &quot;Spin to win&quot; popup to new shoppers</label>
-        <p className="mt-1 text-xs text-srizoni-muted">Prizes and chances are set in the code (5%, 10%, 20%, ৳50 off, free shipping, try again). Each email or phone can spin once; every code works once and lasts 72 hours.</p>
+        <p className="mt-1 text-xs text-dash-muted">Prizes and chances are set in the code (5%, 10%, 20%, ৳50 off, free shipping, try again). Each email or phone can spin once; every code works once and lasts 72 hours.</p>
       </section>
 
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Home page banner</h2>
-        <p className="mb-3 text-xs text-srizoni-muted">Up to {MAX_HERO_SLIDES} slides. Pictures look best wide (3:1, for example 1920 × 640) with the person or item on the right. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-1 text-base font-extrabold text-dash-ink">Home page banner</h2>
+        <p className="mb-3 text-xs text-dash-muted">Up to {MAX_HERO_SLIDES} slides. Pictures look best wide (3:1, for example 1920 × 640) with the person or item on the right. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
         <div className="space-y-4">
           {c.hero.map((s, i) => (
-            <div key={i} className="rounded-xl border border-[#eee] p-3">
+            <div key={i} className="rounded-xl border border-dash-line shadow-dash-xs p-3">
               <div className="mb-2 flex items-center justify-between"><strong className="text-sm">Slide {i + 1}</strong>{c.hero.length > 1 ? <button type="button" onClick={() => setC({ ...c, hero: c.hero.filter((_, j) => j !== i) })} className="text-xs font-semibold text-srizoni-pink underline">Remove slide</button> : null}</div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Headline" value={s.title} onChange={(v) => setSlide(i, "title", v)} />
-                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Sub-line (optional)</span><input className={input} value={s.subtitle} maxLength={120} onChange={(e) => setSlide(i, "subtitle", e.target.value)} /></label>
+                <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Sub-line (optional)</span><input className={input} value={s.subtitle} maxLength={120} onChange={(e) => setSlide(i, "subtitle", e.target.value)} /></label>
                 <Field label="Button text" value={s.cta} onChange={(v) => setSlide(i, "cta", v)} max={24} />
                 <Field label="Button link" value={s.href} onChange={(v) => setSlide(i, "href", v)} max={200} />
-                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Colour</span><select className={input} value={s.theme} onChange={(e) => setSlide(i, "theme", e.target.value)}>{HERO_THEMES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>
-                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Picture</span><select className={input} value={s.image} onChange={(e) => setSlide(i, "image", e.target.value)}>
+                <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Colour</span><select className={input} value={s.theme} onChange={(e) => setSlide(i, "theme", e.target.value)}>{HERO_THEMES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>
+                <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Picture</span><select className={input} value={s.image} onChange={(e) => setSlide(i, "image", e.target.value)}>
                   <option value="">None (colour only)</option>
                   {HERO_ARTWORK.map((a) => <option key={a} value={a}>{a.split("/").pop()!.replace(".webp", "")}</option>)}
                   {s.image && !HERO_ARTWORK.includes(s.image) ? <option value={s.image}>Uploaded picture</option> : null}
                 </select></label>
-                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Or upload (max 2 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="w-full text-xs" onChange={(e) => uploadPicture(i, e)} /></label>
+                <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Or upload (max 2 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="w-full text-xs" onChange={(e) => uploadPicture(i, e)} /></label>
               </div>
             </div>
           ))}
@@ -127,14 +127,14 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
         {c.hero.length < MAX_HERO_SLIDES ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink", image: "" }] })} className="mt-3 rounded-full border border-srizoni-navy px-4 py-1.5 text-xs font-bold text-srizoni-navy">+ Add slide</button> : null}
       </section>
 
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Footer links</h2>
-        <p className="mb-3 text-xs text-srizoni-muted">One link per line, written as <code>Label | /page</code>. Up to 8 links in each column.</p>
+      <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
+        <h2 className="mb-1 text-base font-extrabold text-dash-ink">Footer links</h2>
+        <p className="mb-3 text-xs text-dash-muted">One link per line, written as <code>Label | /page</code>. Up to 8 links in each column.</p>
         <div className="grid gap-4 lg:grid-cols-3">
           {c.footer.map((col, i) => (
             <div key={`${epoch}-${i}`} className="space-y-2">
               <Field label={`Column ${i + 1} heading`} value={col.title} max={40} onChange={(v) => setCol(i, (x) => ({ ...x, title: v }))} />
-              <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Links</span>
+              <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Links</span>
                 <textarea className={`${input} font-mono text-xs`} rows={6} defaultValue={toLines(col)} onChange={(e) => setCol(i, (x) => ({ ...x, links: fromLines(e.target.value) }))} />
               </label>
             </div>

@@ -36,10 +36,10 @@ export default function AdminForm({ endpoint, fields, kind, submitLabel }: { end
   }
 
   return (
-    <form onSubmit={submit} className="mb-5 grid gap-3 rounded-2xl bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <form onSubmit={submit} className="mb-5 grid gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 sm:grid-cols-2 lg:grid-cols-3">
       {fields.map((f) => (
         <label key={f.name}>
-          <span className="mb-1 block text-xs font-semibold text-srizoni-muted">{f.label}</span>
+          <span className="mb-1 block text-xs font-semibold text-dash-muted">{f.label}</span>
           {f.type === "select" ? (
             <select className={input} value={v[f.name]} onChange={(e) => setV({ ...v, [f.name]: e.target.value })}>{f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
           ) : (

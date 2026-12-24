@@ -26,9 +26,9 @@ export default async function ReturnsPage() {
     <div className="mx-auto max-w-4xl space-y-4">
       <h1 className="text-[24px] font-extrabold text-srizoni-ink">Returns &amp; refunds</h1>
       {list.length === 0 ? (
-        <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
+        <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-8 text-center">
           <p className="font-bold text-srizoni-ink">No returns yet</p>
-          <p className="mt-1 text-sm text-srizoni-muted">Open a delivered order and choose <b>Return item</b> next to the product.</p>
+          <p className="mt-1 text-sm text-dash-muted">Open a delivered order and choose <b>Return item</b> next to the product.</p>
           <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:text-white">See delivered orders</Link>
         </div>
       ) : (
@@ -38,25 +38,25 @@ export default async function ReturnsPage() {
             const img = r.orderItem.product.images[0]?.imageUrl;
             return (
               <li key={r.id}>
-                <Link href={`/account/returns/${r.rma}`} className="flex gap-3 rounded-2xl bg-white p-4 text-srizoni-ink shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
+                <Link href={`/account/returns/${r.rma}`} className="flex gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 text-srizoni-ink transition hover:shadow-dash-sm">
                   <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-srizoni-bg">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b className="text-[14px]">{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></span>
                     <span className="mt-0.5 line-clamp-1 block text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</span>
-                    <span className="block text-[12px] text-srizoni-muted">{reasonLabel(r.reason)} · Order {r.orderItem.order.orderNumber} · <LocalDate value={r.createdAt} /></span>
+                    <span className="block text-[12px] text-dash-muted">{reasonLabel(r.reason)} · Order {r.orderItem.order.orderNumber} · <LocalDate value={r.createdAt} /></span>
                   </span>
-                  <span className="hidden text-right sm:block"><span className="block text-[11px] text-srizoni-muted">{r.resolution === "refund" ? "Refund" : "Replacement"}</span><b className="text-srizoni-orange">{formatPrice(Number(r.refundAmount))}</b></span>
+                  <span className="hidden text-right sm:block"><span className="block text-[11px] text-dash-muted">{r.resolution === "refund" ? "Refund" : "Replacement"}</span><b className="text-srizoni-orange">{formatPrice(Number(r.refundAmount))}</b></span>
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
-      <section aria-label="How returns work" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+      <section aria-label="How returns work" className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
         <h2 className="mb-3 font-extrabold text-srizoni-ink">How returns work</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {HOW.map(({ icon: Icon, title, text }) => (
-            <li key={title}><span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-srizoni-navy/10 text-srizoni-navy"><Icon size={20} aria-hidden="true" /></span><p className="text-[14px] font-bold text-srizoni-ink">{title}</p><p className="text-[12px] text-srizoni-muted">{text}</p></li>
+            <li key={title}><span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-srizoni-navy/10 text-srizoni-navy"><Icon size={20} aria-hidden="true" /></span><p className="text-[14px] font-bold text-srizoni-ink">{title}</p><p className="text-[12px] text-dash-muted">{text}</p></li>
           ))}
         </ul>
       </section>

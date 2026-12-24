@@ -70,9 +70,9 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
     router.refresh();
   }
 
-  const lab = "mb-1 block text-xs font-semibold text-srizoni-muted";
+  const lab = "mb-1 block text-xs font-semibold text-dash-muted";
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-6">
+    <form onSubmit={submit} className="space-y-4 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6">
       {sellers ? <label className="block"><span className={lab}>Shop</span><select className={field} value={f.sellerId} onChange={set("sellerId")} required>{sellers.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label> : null}
       <label className="block"><span className={lab}>Title</span><input className={field} value={f.title} onChange={set("title")} required minLength={5} /></label>
       <label className="block"><span className={lab}>Category</span><select className={field} value={f.categoryId} onChange={set("categoryId")}>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
@@ -93,7 +93,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
             </div>
           ))}
           {images.length < 8 ? (
-            <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-[#ccc] text-center text-[11px] font-semibold text-srizoni-muted hover:border-srizoni-navy">
+            <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-[#ccc] text-center text-[11px] font-semibold text-dash-muted hover:border-srizoni-navy">
               {uploading ? "…" : "+ Upload"}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={upload} />
             </label>
@@ -103,11 +103,11 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
       <label className="block"><span className={lab}>Description</span><textarea className={field} rows={4} value={f.description} onChange={set("description")} maxLength={5000} /></label>
 
       <fieldset className="space-y-2"><legend className={lab}>Variants (type, value, price change, stock)</legend>
-        {variants.map((v, i) => <div key={v.id ?? `n${i}`} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">{(["a", "b", "c", "d"] as const).map((k, j) => <input key={k} aria-label={["Variant type", "Variant value", "Price change", "Variant stock"][j]} placeholder={["Color", "Black", "0", "10"][j]} className={field} value={v[k]} onChange={(e) => upd(variants, setVariants, i, k, e.target.value)} />)}<button type="button" aria-label={`Remove variant ${i + 1}`} onClick={() => setVariants(variants.filter((_, j) => j !== i))} className="px-2 text-lg text-srizoni-muted hover:text-srizoni-pink">×</button></div>)}
+        {variants.map((v, i) => <div key={v.id ?? `n${i}`} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">{(["a", "b", "c", "d"] as const).map((k, j) => <input key={k} aria-label={["Variant type", "Variant value", "Price change", "Variant stock"][j]} placeholder={["Color", "Black", "0", "10"][j]} className={field} value={v[k]} onChange={(e) => upd(variants, setVariants, i, k, e.target.value)} />)}<button type="button" aria-label={`Remove variant ${i + 1}`} onClick={() => setVariants(variants.filter((_, j) => j !== i))} className="px-2 text-lg text-dash-muted hover:text-srizoni-pink">×</button></div>)}
         <button type="button" onClick={() => setVariants([...variants, { a: "", b: "", c: "0", d: "10" }])} className="text-[13px] font-semibold">+ Add variant</button>
       </fieldset>
       <fieldset className="space-y-2"><legend className={lab}>Specifications</legend>
-        {specs.map((s, i) => <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">{(["a", "b"] as const).map((k, j) => <input key={k} aria-label={["Spec name", "Spec value"][j]} placeholder={["Brand", "SoundMax"][j]} className={field} value={s[k]} onChange={(e) => upd(specs, setSpecs, i, k, e.target.value)} />)}<button type="button" aria-label={`Remove specification ${i + 1}`} onClick={() => setSpecs(specs.filter((_, j) => j !== i))} className="px-2 text-lg text-srizoni-muted hover:text-srizoni-pink">×</button></div>)}
+        {specs.map((s, i) => <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">{(["a", "b"] as const).map((k, j) => <input key={k} aria-label={["Spec name", "Spec value"][j]} placeholder={["Brand", "SoundMax"][j]} className={field} value={s[k]} onChange={(e) => upd(specs, setSpecs, i, k, e.target.value)} />)}<button type="button" aria-label={`Remove specification ${i + 1}`} onClick={() => setSpecs(specs.filter((_, j) => j !== i))} className="px-2 text-lg text-dash-muted hover:text-srizoni-pink">×</button></div>)}
         <button type="button" onClick={() => setSpecs([...specs, { a: "", b: "", c: "", d: "" }])} className="text-[13px] font-semibold">+ Add specification</button>
       </fieldset>
       <button disabled={busy} className="rounded-full bg-srizoni-orange px-8 py-3 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : submitLabel}</button>

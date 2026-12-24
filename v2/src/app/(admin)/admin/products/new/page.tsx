@@ -14,8 +14,8 @@ export default async function AdminNewProduct() {
   return (
     <div className="max-w-3xl">
       <Link href="/admin/products" className="text-[13px] font-semibold text-srizoni-navy">← Products</Link>
-      <h1 className="mb-4 mt-1 text-[22px] font-extrabold text-srizoni-navy">Add product</h1>
-      {sellers.length === 0 ? <p className="rounded-2xl bg-white p-6 text-sm text-srizoni-muted">Add a shop first: every product belongs to a shop.</p> : (
+      <h1 className="mb-4 mt-1 text-[24px] font-extrabold tracking-tight text-dash-ink">Add product</h1>
+      {sellers.length === 0 ? <p className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 text-sm text-dash-muted">Add a shop first: every product belongs to a shop.</p> : (
         <NewProductForm
           categories={cats.filter((c) => c.parentId !== null).map((c) => ({ id: c.id, label: `${c.parent?.name} › ${c.name}` }))}
           sellers={sellers.map((s) => ({ id: s.id, label: s.status === "approved" ? s.shopName : `${s.shopName} (${s.status})` }))}

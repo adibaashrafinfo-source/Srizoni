@@ -33,7 +33,7 @@ export default function SellerReturnActions({ rma, status, resolution }: { rma: 
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); act(mode === "approve" ? { action: "approve", returnRequired: !noReturn, note: note || undefined } : { action: "reject", note }, mode === "approve" ? "Return approved" : "Return declined"); }} className="space-y-2 rounded-xl bg-srizoni-bg p-3">
           {mode === "approve" ? (
-            <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" checked={noReturn} onChange={(e) => setNoReturn(e.target.checked)} className="mt-0.5 accent-[#1B3A7D]" /><span><b>Refund without return</b><br /><span className="text-srizoni-muted">The customer keeps the item (good for cheap or damaged goods). The refund is paid straight away.</span></span></label>
+            <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" checked={noReturn} onChange={(e) => setNoReturn(e.target.checked)} className="mt-0.5 accent-[#1B3A7D]" /><span><b>Refund without return</b><br /><span className="text-dash-muted">The customer keeps the item (good for cheap or damaged goods). The refund is paid straight away.</span></span></label>
           ) : null}
           <textarea className={inp} rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} aria-label={mode === "approve" ? "Message to the customer (optional)" : "Why are you declining"} placeholder={mode === "approve" ? `Message to the customer (optional). They will ship it back${resolution === "replacement" ? " and you send a replacement" : ""}.` : "Explain why you are declining (the customer can ask Srizoni to review)."} />
           <div className="flex gap-2">

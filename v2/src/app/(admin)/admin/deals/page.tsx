@@ -16,7 +16,7 @@ export default async function AdminDeals() {
   const now = Date.now();
   return (
     <div>
-      <h1 className="mb-4 text-[22px] font-extrabold text-srizoni-navy">Flash deals</h1>
+      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight text-dash-ink">Flash deals</h1>
       <AdminForm
         endpoint="/api/admin/deals"
         submitLabel="Create deal"
@@ -29,15 +29,15 @@ export default async function AdminDeals() {
         ]}
         kind="deal"
       />
-      <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+      <div className="overflow-x-auto rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-srizoni-bg/80 text-[11px] uppercase tracking-wide text-srizoni-muted"><tr>{["Product", "Deal price", "Sold / stock", "Window", "State"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Product", "Deal price", "Sold / stock", "Window", "State"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>
             {deals.length === 0 ? <EmptyRows cols={5}>No flash deals yet. Create one above.</EmptyRows> : null}
             {deals.map((d) => {
               const live = d.isActive && d.startTime.getTime() <= now && d.endTime.getTime() > now;
               return (
-                <tr key={d.id} className="border-t border-[#eee] hover:bg-srizoni-bg/50">
+                <tr key={d.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
                   <td className="px-4 py-3 font-semibold">{d.product.title}</td>
                   <td className="px-4 py-3">{formatPrice(Number(d.dealPrice))} <span className="text-srizoni-faint line-through">{formatPrice(Number(d.originalPrice))}</span></td>
                   <td className="px-4 py-3">{d.soldStock} / {d.totalStock}</td>

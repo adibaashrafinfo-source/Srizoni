@@ -16,7 +16,7 @@ export type TimelineEvent = { status: string; createdAt: Date };
 
 export default function OrderTimeline({ status, events = [], placedAt }: { status: string; events?: TimelineEvent[]; placedAt?: Date }) {
   if (status === "cancelled" || status === "returned") {
-    return <div className="flex items-center gap-2 rounded-xl bg-[#c0262d]/10 p-4 text-sm font-bold capitalize text-[#c0262d]"><XCircle size={20} /><T k={`Order ${status}`} />{events.at(-1)?.status === status ? <span className="font-normal text-srizoni-muted"> · <LocalDate value={events.at(-1)!.createdAt} style="short" /></span> : null}</div>;
+    return <div className="flex items-center gap-2 rounded-xl bg-[#c0262d]/10 p-4 text-sm font-bold capitalize text-[#c0262d]"><XCircle size={20} /><T k={`Order ${status}`} />{events.at(-1)?.status === status ? <span className="font-normal text-dash-muted"> · <LocalDate value={events.at(-1)!.createdAt} style="short" /></span> : null}</div>;
   }
   const idx = Math.max(0, STEPS.findIndex((s) => s.key === status));
   return (
@@ -29,7 +29,7 @@ export default function OrderTimeline({ status, events = [], placedAt }: { statu
             {i > 0 ? <span className={`absolute right-1/2 top-5 h-0.5 w-full ${i <= idx ? "bg-srizoni-green" : "bg-[#ddd]"}`} aria-hidden /> : null}
             <span className={`relative mx-auto grid h-10 w-10 place-items-center rounded-full ${done ? "bg-srizoni-green text-white" : "bg-srizoni-bg text-srizoni-faint"}`}><Icon size={18} /></span>
             <span className={`mt-1.5 block text-[11px] leading-tight sm:text-[12px] ${done ? "font-bold text-srizoni-navy" : "text-srizoni-faint"}`}><T k={label} /></span>
-            {at ? <span className="block text-[10px] leading-tight text-srizoni-muted sm:text-[11px]"><LocalDate value={at} style="short" /></span> : null}
+            {at ? <span className="block text-[10px] leading-tight text-dash-muted sm:text-[11px]"><LocalDate value={at} style="short" /></span> : null}
           </li>
         );
       })}

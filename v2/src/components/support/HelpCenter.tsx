@@ -18,18 +18,18 @@ export default function HelpCenter({ initialTopic }: { initialTopic: HelpTopic }
   return (
     <div>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center overflow-hidden rounded-full border-[3px] border-srizoni-ink bg-white">
-        <Search size={18} className="ml-4 shrink-0 text-srizoni-muted" aria-hidden="true" />
+        <Search size={18} className="ml-4 shrink-0 text-dash-muted" aria-hidden="true" />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search help articles" placeholder="Have any questions? Ask them here!" className="min-w-0 flex-1 bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-srizoni-faint" />
         <button aria-label="Search" className="m-1 grid h-11 w-14 place-items-center rounded-full bg-srizoni-orange text-white hover:bg-srizoni-orange-dark"><Search size={22} aria-hidden="true" /></button>
       </form>
 
       <h2 className="mb-1 mt-6 text-[22px] font-extrabold text-srizoni-ink">Help articles</h2>
-      <div role="tablist" aria-label="Help topics" className="no-scrollbar -mx-4 flex gap-6 overflow-x-auto border-b border-[#eee] px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Help topics" className="no-scrollbar -mx-4 flex gap-6 overflow-x-auto border-b border-dash-line shadow-dash-xs px-4 sm:mx-0 sm:px-0">
         {HELP_TOPICS.map((t) => {
           const Icon = ICON[t.key];
           const on = !q.trim() && topic === t.key;
           return (
-            <button key={t.key} role="tab" aria-selected={on} onClick={() => { setTopic(t.key); setQ(""); }} className={`flex shrink-0 flex-col items-center pt-3 text-[15px] ${on ? "font-extrabold text-srizoni-ink" : "font-semibold text-srizoni-muted hover:text-srizoni-ink"}`}>
+            <button key={t.key} role="tab" aria-selected={on} onClick={() => { setTopic(t.key); setQ(""); }} className={`flex shrink-0 flex-col items-center pt-3 text-[15px] ${on ? "font-extrabold text-srizoni-ink" : "font-semibold text-dash-muted hover:text-srizoni-ink"}`}>
               <span className="flex items-center gap-2"><Icon size={17} aria-hidden="true" />{t.label}</span>
               <span className={`mt-2.5 h-1 w-9 rounded-full ${on ? "bg-srizoni-ink" : "bg-transparent"}`} aria-hidden="true" />
             </button>
@@ -37,9 +37,9 @@ export default function HelpCenter({ initialTopic }: { initialTopic: HelpTopic }
         })}
       </div>
 
-      {q.trim() ? <p className="mt-3 text-[13px] text-srizoni-muted" role="status">{results.length} {results.length === 1 ? "article" : "articles"} for &ldquo;{q.trim()}&rdquo;</p> : null}
+      {q.trim() ? <p className="mt-3 text-[13px] text-dash-muted" role="status">{results.length} {results.length === 1 ? "article" : "articles"} for &ldquo;{q.trim()}&rdquo;</p> : null}
       {results.length === 0 ? (
-        <div className="py-10 text-center"><p className="font-bold text-srizoni-ink">No articles found</p><p className="mt-1 text-sm text-srizoni-muted">Try different words, or <Link href="/account/support/contact" className="font-semibold">contact us</Link>.</p></div>
+        <div className="py-10 text-center"><p className="font-bold text-srizoni-ink">No articles found</p><p className="mt-1 text-sm text-dash-muted">Try different words, or <Link href="/account/support/contact" className="font-semibold">contact us</Link>.</p></div>
       ) : (
         <ul className="divide-y divide-[#eee]">
           {results.map((a) => (

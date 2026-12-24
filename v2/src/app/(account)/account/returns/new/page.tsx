@@ -27,14 +27,14 @@ export default async function NewReturnPage({ searchParams }: { searchParams: { 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div><Link href={back} className="inline-flex items-center gap-1 text-[13px] font-semibold"><ArrowLeft size={14} aria-hidden="true" /> Order {item.order.orderNumber}</Link><h1 className="mt-1 text-[24px] font-extrabold text-srizoni-ink">Return an item</h1></div>
-      <div className="flex gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+      <div className="flex gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4">
         <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-srizoni-bg">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
-        <div className="min-w-0"><p className="line-clamp-2 text-[14px] font-semibold">{item.product.title}</p><p className="text-[12px] text-srizoni-muted">Qty {item.quantity} · {formatPrice(Number(item.totalPrice))}</p>{!reason ? <p className="text-[12px] text-srizoni-muted">Return by <b><LocalDate value={deadline} /></b></p> : null}</div>
+        <div className="min-w-0"><p className="line-clamp-2 text-[14px] font-semibold">{item.product.title}</p><p className="text-[12px] text-dash-muted">Qty {item.quantity} · {formatPrice(Number(item.totalPrice))}</p>{!reason ? <p className="text-[12px] text-dash-muted">Return by <b><LocalDate value={deadline} /></b></p> : null}</div>
       </div>
       {reason ? (
-        <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5"><p className="font-bold text-srizoni-ink">{reason}</p><Link href={back} className="mt-3 inline-block text-[13px] font-semibold">Back to the order</Link></div>
+        <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 text-center"><p className="font-bold text-srizoni-ink">{reason}</p><Link href={back} className="mt-3 inline-block text-[13px] font-semibold">Back to the order</Link></div>
       ) : (
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"><ReturnForm orderItemId={item.id} max={left} /></div>
+        <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><ReturnForm orderItemId={item.id} max={left} /></div>
       )}
     </div>
   );

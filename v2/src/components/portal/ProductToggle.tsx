@@ -14,5 +14,5 @@ export default function ProductToggle({ id, active }: { id: number; active: bool
     if (!res.ok) return show("Could not update the product", "error");
     router.refresh();
   }
-  return <button onClick={toggle} disabled={busy} className={`rounded-full px-3 py-1 text-[12px] font-bold ${active ? "bg-srizoni-green/10 text-srizoni-green" : "bg-srizoni-bg text-srizoni-muted"}`}>{active ? "Live — hide" : "Hidden — show"}</button>;
+  return <button onClick={toggle} disabled={busy} className={`rounded-full px-3 py-1 text-[12px] font-bold ${active ? "bg-srizoni-green/10 text-srizoni-green" : "bg-srizoni-bg text-dash-muted"}`}>{active ? "Live — hide" : "Hidden — show"}</button>;
 }

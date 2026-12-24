@@ -36,7 +36,7 @@ export default function ReturnForm({ orderItemId, max }: { orderItemId: number; 
           {REASONS.map((r) => (
             <label key={r.key} className={`${card} ${f.reason === r.key ? "border-srizoni-navy bg-srizoni-navy/5" : "border-[#ddd] bg-white"}`}>
               <input type="radio" name="reason" value={r.key} checked={f.reason === r.key} onChange={() => setF({ ...f, reason: r.key })} className="mt-1 accent-[#1B3A7D]" />
-              <span><span className="block font-semibold">{r.label}</span><span className="text-[12px] text-srizoni-muted">{r.hint}</span></span>
+              <span><span className="block font-semibold">{r.label}</span><span className="text-[12px] text-dash-muted">{r.hint}</span></span>
             </label>
           ))}
         </div>
@@ -47,14 +47,14 @@ export default function ReturnForm({ orderItemId, max }: { orderItemId: number; 
           {RESOLUTIONS.map((r) => (
             <label key={r.key} className={`${card} ${f.resolution === r.key ? "border-srizoni-navy bg-srizoni-navy/5" : "border-[#ddd] bg-white"}`}>
               <input type="radio" name="resolution" value={r.key} checked={f.resolution === r.key} onChange={() => setF({ ...f, resolution: r.key })} className="mt-1 accent-[#1B3A7D]" />
-              <span><span className="block font-semibold">{r.label}</span><span className="text-[12px] text-srizoni-muted">{r.hint}</span></span>
+              <span><span className="block font-semibold">{r.label}</span><span className="text-[12px] text-dash-muted">{r.hint}</span></span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block"><span className="mb-1 block text-[13px] font-bold">Tell the seller more</span>
         <textarea value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} rows={4} maxLength={1000} placeholder="What is wrong with the item? The more detail, the faster the seller can decide." className="w-full rounded-xl border border-[#ddd] bg-white p-3 text-sm outline-none focus:border-srizoni-navy" />
-        <span className="text-[11px] text-srizoni-muted">{f.details.length}/1000</span>
+        <span className="text-[11px] text-dash-muted">{f.details.length}/1000</span>
       </label>
       {error ? <p role="alert" className="rounded-lg bg-srizoni-pink/10 px-3 py-2 text-[13px] font-semibold text-srizoni-pink">{error}</p> : null}
       <button disabled={busy} className="w-full rounded-full bg-srizoni-orange py-3.5 text-[15px] font-extrabold text-white hover:bg-srizoni-orange-dark disabled:opacity-60 sm:w-auto sm:px-10">{busy ? "Sending…" : "Send return request"}</button>
