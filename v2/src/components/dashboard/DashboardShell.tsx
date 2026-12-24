@@ -24,6 +24,7 @@ const ADMIN: Group[] = [
   ] },
   { title: "Catalogue", items: [
     { href: "/admin/products", label: "Products", icon: Package },
+    { href: "/admin/products/new", label: "Add product", icon: PackagePlus },
     { href: "/admin/categories", label: "Categories", icon: LayoutGrid },
   ] },
   { title: "People", items: [

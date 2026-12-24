@@ -6,10 +6,8 @@ import { randomBytes } from "node:crypto";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { limit } from "@/lib/rate-limit";
-import { DELETED_ADDRESS, DELETED_NAME, OPEN_ORDER_STATUSES, deleteAccountSchema, deletedEmail } from "@/lib/account-deletion";
-
-class OpenOrders extends Error {}
-class Changed extends Error {}
+import { deleteAccountSchema } from "@/lib/account-deletion";
+import { Changed, OpenOrders, eraseCustomer } from "@/lib/account-erase";
 
 // POST /api/account/delete { password | email, confirm: "DELETE" } — customers only; see src/lib/account-deletion.ts.
 export async function POST(req: Request) {
@@ -33,28 +31,7 @@ export async function POST(req: Request) {
 
   const newHash = await bcrypt.hash(randomBytes(32).toString("hex"), 10);
   try {
-    await db.$transaction(async (tx) => {
-      // Take the account first (only if nothing changed since the check), then look for open orders: one placed in between rolls this back.
-      const taken = await tx.user.updateMany({
-        where: { id: userId, role: "customer", passwordHash: user.passwordHash },
-        data: { name: DELETED_NAME, email: deletedEmail(userId), phone: null, passwordHash: newHash, avatarUrl: null, sessionVersion: { increment: 1 } },
-      });
-      if (taken.count === 0) throw new Changed();
-      if ((await tx.order.count({ where: { userId, status: { in: [...OPEN_ORDER_STATUSES] } } })) > 0) throw new OpenOrders();
-      await tx.order.updateMany({ where: { userId }, data: { shippingAddress: { fullName: DELETED_NAME, phone: "", district: "", address: DELETED_ADDRESS }, paymentSender: null } });
-      const reviewed = await tx.review.findMany({ where: { userId }, select: { productId: true }, distinct: ["productId"] });
-      await tx.review.deleteMany({ where: { userId } });
-      for (const { productId } of reviewed) {
-        const agg = await tx.review.aggregate({ where: { productId }, _avg: { rating: true }, _count: true });
-        await tx.product.update({ where: { id: productId }, data: { rating: Number((agg._avg.rating ?? 0).toFixed(2)), reviewCount: agg._count } });
-      }
-      await tx.address.deleteMany({ where: { userId } });
-      // Spin-wheel entries are keyed by the email / phone typed into the wheel, not the account.
-      await tx.spinEntry.deleteMany({ where: { contact: { in: [user.email.toLowerCase(), ...(user.phone ? [user.phone] : [])] } } });
-      await tx.cartItem.deleteMany({ where: { userId } });
-      await tx.passwordResetToken.deleteMany({ where: { userId } });
-      await tx.contactMessage.deleteMany({ where: { email: user.email } });
-    });
+    await eraseCustomer(userId, user, newHash);
   } catch (e) {
     if (e instanceof OpenOrders) return NextResponse.json({ error: "You still have an order in progress. Delete your account after it is delivered or cancelled." }, { status: 409 });
     if (e instanceof Changed) return NextResponse.json({ error: "Your account was just changed somewhere else. Try again." }, { status: 409 });

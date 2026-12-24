@@ -106,7 +106,7 @@ function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Numb
 
 function read(model: string, method: string, args: Row = {}): unknown {
   let rows = (tables[model] ?? []).filter((r) => matches(r, args.where as Row | undefined));
-  if (model === "product") rows = P.filter((p) => matches(p as unknown as Row, args.where as Row | undefined)).map((p) => ({ ...p, stockQuantity: p.stock, isActive: true, isFeatured: p.featured, sku: `SRZ-${1000 + p.seq}`, sellerId: p.sellerId, images: [{ imageUrl: p.image }], seller: { shopName: p.seller.shopName } })) as unknown as Row[];
+  if (model === "product") rows = P.filter((p) => matches(p as unknown as Row, args.where as Row | undefined)).map((p) => ({ ...p, stockQuantity: p.stock, isActive: true, isFeatured: p.featured, sku: `SRZ-${1000 + p.seq}`, sellerId: p.sellerId, images: p.images.map((imageUrl) => ({ imageUrl })), seller: { shopName: p.seller.shopName }, variants: p.variants.map((v) => ({ id: v.id, variantType: v.type, variantValue: v.value, priceAdjustment: v.priceAdjustment, stockQuantity: v.stock })), specs: p.specs.map((x, i) => ({ specKey: x.key, specValue: x.value, sortOrder: i })) })) as unknown as Row[];
   switch (method) {
     case "count": return rows.length;
     case "findMany": { const skip = Number(args.skip ?? 0); const take = args.take === undefined ? undefined : Number(args.take); return rows.slice(skip, take === undefined ? undefined : skip + take); }
