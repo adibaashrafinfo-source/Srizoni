@@ -74,14 +74,6 @@ export function demoProducts() { return products; }
 export function demoCategoriesAll() { return cats; }
 export function demoSellers() { return sellers; }
 
-export function demoProductsBySlugs(slugs: string[]) {
-  return slugs.flatMap((s) => products.filter((p) => p.slug === s).map(toCard));
-}
-
-export function demoProductOptions() {
-  return products.map((p) => ({ slug: p.slug, title: p.title })).sort((a, b) => a.title.localeCompare(b.title));
-}
-
 export function demoListProducts(q: ProductQuery) {
   let rows = products.slice();
   if (q.seller) { const sl = sellers.find((x) => x.slug === q.seller); rows = sl ? rows.filter((p) => p.sellerId === sl.id) : []; }

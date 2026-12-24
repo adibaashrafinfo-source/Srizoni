@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/demo/mode";
-import { MAX_HERO_SLIDES, MAX_SLIDE_PRODUCTS } from "@/lib/hero-limits";
 
 const line = (max: number) => z.string().trim().min(1, "Required").max(max);
 
@@ -9,9 +8,11 @@ const line = (max: number) => z.string().trim().min(1, "Required").max(max);
 const href = z.string().trim().max(200).regex(/^(\/(?!\/)|https:\/\/)\S*$/, "Use a path like /search or a full https:// link");
 
 export const HERO_THEMES = ["navy", "orange", "green", "pink"] as const;
-const slug = z.string().regex(/^[a-z0-9-]{1,200}$/, "Unknown product");
-// Slides saved before products existed still load: they simply show none.
-const slide = z.object({ title: line(60), subtitle: z.string().trim().max(120), cta: line(24), href, theme: z.enum(HERO_THEMES), products: z.array(slug).max(MAX_SLIDE_PRODUCTS).default([]) });
+export const MAX_HERO_SLIDES = 5;
+export const HERO_ARTWORK = ["deals", "women-fashion", "men-fashion", "electronics", "gadgets"].map((n) => `/images/banners/${n}.webp`);
+// Built-in artwork or a file uploaded through /api/uploads; "" keeps the plain colour. Older saved slides have none.
+const picture = z.string().max(100).regex(/^(\/images\/banners\/[a-z0-9-]+\.webp|\/uploads\/files\/[a-f0-9]{32}\.(jpg|png|webp))?$/, "Upload a picture or pick one from the list").default("");
+const slide = z.object({ title: line(60), subtitle: z.string().trim().max(120), cta: line(24), href, theme: z.enum(HERO_THEMES), image: picture });
 const footerLink = z.object({ label: line(40), href });
 const footerColumn = z.object({ title: line(40), links: z.array(footerLink).min(1).max(8) });
 
@@ -34,11 +35,11 @@ export type HeroSlide = SiteContent["hero"][number];
 export type FooterColumn = SiteContent["footer"][number];
 
 const DEFAULT_HERO: HeroSlide[] = [
-  { title: "Big deals, every day", subtitle: "Lightning prices from trusted Bangladeshi sellers", cta: "Shop deals", href: "/search?sort=best-selling", theme: "orange", products: ["wireless-bluetooth-earbuds-tws-with-charging-case", "smart-watch-fitness-tracker-amoled-display", "power-bank-20000mah-fast-charging-dual-usb"] },
-  { title: "Fresh fashion picks", subtitle: "Sarees, kurtis, sneakers and more for every day", cta: "Shop fashion", href: "/search?category=fashion", theme: "pink", products: ["womens-floral-georgette-saree", "womens-printed-cotton-kurti-set", "canvas-sneakers-lace-up-casual-shoes"] },
-  { title: "Kitchen made easy", subtitle: "Cookware and appliances from trusted sellers", cta: "Shop kitchen", href: "/search?category=kitchen", theme: "green", products: ["blender-juicer-600w-2-jars", "non-stick-cookware-set-5pcs", "electric-kettle-1-8l-stainless-steel"] },
-  { title: "Pay your way", subtitle: "bKash, Nagad or cash on delivery. Free shipping over ৳1,500", cta: "Start shopping", href: "/search", theme: "navy", products: ["gaming-wired-headphones-with-microphone", "premium-smartphone-128gb-dual-sim-6-6-inch-display", "bluetooth-party-speaker-20w-rgb-lights"] },
-  { title: "Sell on Srizoni", subtitle: "Open your shop in minutes and reach customers across Bangladesh", cta: "Become a seller", href: "/sell", theme: "green", products: ["artificial-indoor-plant-with-ceramic-pot", "womens-leather-crossbody-bag", "vitamin-c-face-serum-30ml-brightening"] },
+  { title: "Big deals, every day", subtitle: "Lightning prices from trusted Bangladeshi sellers", cta: "Shop deals", href: "/search?sort=best-selling", theme: "orange", image: "/images/banners/deals.webp" },
+  { title: "Fresh fashion for her", subtitle: "Salwar kameez, sarees, bags and more", cta: "Shop fashion", href: "/search?category=fashion", theme: "pink", image: "/images/banners/women-fashion.webp" },
+  { title: "Style for him", subtitle: "Jackets, shirts, sunglasses and everyday wear", cta: "Shop the look", href: "/search?category=fashion", theme: "navy", image: "/images/banners/men-fashion.webp" },
+  { title: "Electronics you will love", subtitle: "Phones, headphones and speakers. bKash, Nagad or cash on delivery", cta: "Shop electronics", href: "/search?category=electronics", theme: "navy", image: "/images/banners/electronics.webp" },
+  { title: "Smart gadgets, smart life", subtitle: "Watches, earbuds, chargers and power banks", cta: "Explore gadgets", href: "/search?category=electronics", theme: "green", image: "/images/banners/gadgets.webp" },
 ];
 const DEFAULT_FOOTER: FooterColumn[] = [
   { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]].map(([label, href]) => ({ label, href })) },

@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
-import { HERO_THEMES, type FooterColumn, type SiteContent } from "@/lib/site-content";
-import { MAX_HERO_SLIDES, MAX_SLIDE_PRODUCTS } from "@/lib/hero-limits";
+import { HERO_ARTWORK, HERO_THEMES, MAX_HERO_SLIDES, type FooterColumn, type SiteContent } from "@/lib/site-content";
 
 const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
 
@@ -11,7 +10,7 @@ function Field({ label, value, onChange, max = 60 }: { label: string; value: str
   return <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">{label}</span><input className={input} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} required /></label>;
 }
 
-export default function SiteContentForm({ initial, defaults, products }: { initial: SiteContent; defaults: SiteContent; products: { slug: string; title: string }[] }) {
+export default function SiteContentForm({ initial, defaults }: { initial: SiteContent; defaults: SiteContent }) {
   const router = useRouter();
   const show = useToast((s) => s.show);
   const [c, setC] = useState<SiteContent>(initial);
@@ -21,8 +20,18 @@ export default function SiteContentForm({ initial, defaults, products }: { initi
   const setA = (k: keyof SiteContent["announcement"], v: string) => setC({ ...c, announcement: { ...a, [k]: v } });
 
   const setSlide = (i: number, k: string, v: string) => setC({ ...c, hero: c.hero.map((s, j) => (j === i ? { ...s, [k]: v } : s)) });
-  // Three pickers per slide; empty choices are dropped so the saved list stays compact.
-  const setProduct = (i: number, k: number, slug: string) => setC({ ...c, hero: c.hero.map((s, j) => (j === i ? { ...s, products: Array.from({ length: MAX_SLIDE_PRODUCTS }, (_, n) => (n === k ? slug : s.products[n] ?? "")).filter(Boolean) } : s)) });
+  async function uploadPicture(i: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/uploads", { method: "POST", body: fd });
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !data.url) return show(data.error ?? "Upload failed", "error");
+    const url = data.url;
+    setC((p) => ({ ...p, hero: p.hero.map((s, j) => (j === i ? { ...s, image: url } : s)) }));
+  }
   const setCol = (i: number, f: (col: FooterColumn) => FooterColumn) => setC({ ...c, footer: c.footer.map((col, j) => (j === i ? f(col) : col)) });
   // One link per line: "Label | /path"
   const toLines = (col: FooterColumn) => col.links.map((l) => `${l.label} | ${l.href}`).join("\n");
@@ -94,7 +103,7 @@ export default function SiteContentForm({ initial, defaults, products }: { initi
 
       <section className="rounded-2xl bg-white p-5">
         <h2 className="mb-1 text-base font-extrabold text-srizoni-navy">Home page banner</h2>
-        <p className="mb-3 text-xs text-srizoni-muted">Up to {MAX_HERO_SLIDES} slides, each showing up to {MAX_SLIDE_PRODUCTS} products. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
+        <p className="mb-3 text-xs text-srizoni-muted">Up to {MAX_HERO_SLIDES} slides. Pictures look best wide (3:1, for example 1920 × 640) with the person or item on the right. Links are a page on this site (like /search?category=fashion) or a full https:// address.</p>
         <div className="space-y-4">
           {c.hero.map((s, i) => (
             <div key={i} className="rounded-xl border border-[#eee] p-3">
@@ -105,14 +114,17 @@ export default function SiteContentForm({ initial, defaults, products }: { initi
                 <Field label="Button text" value={s.cta} onChange={(v) => setSlide(i, "cta", v)} max={24} />
                 <Field label="Button link" value={s.href} onChange={(v) => setSlide(i, "href", v)} max={200} />
                 <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Colour</span><select className={input} value={s.theme} onChange={(e) => setSlide(i, "theme", e.target.value)}>{HERO_THEMES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>
-                {Array.from({ length: MAX_SLIDE_PRODUCTS }, (_, k) => (
-                  <label key={k}><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Product {k + 1}</span><select className={input} value={s.products[k] ?? ""} onChange={(e) => setProduct(i, k, e.target.value)}><option value="">None</option>{products.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label>
-                ))}
+                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Picture</span><select className={input} value={s.image} onChange={(e) => setSlide(i, "image", e.target.value)}>
+                  <option value="">None (colour only)</option>
+                  {HERO_ARTWORK.map((a) => <option key={a} value={a}>{a.split("/").pop()!.replace(".webp", "")}</option>)}
+                  {s.image && !HERO_ARTWORK.includes(s.image) ? <option value={s.image}>Uploaded picture</option> : null}
+                </select></label>
+                <label><span className="mb-1 block text-xs font-semibold text-srizoni-muted">Or upload (max 2 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" className="w-full text-xs" onChange={(e) => uploadPicture(i, e)} /></label>
               </div>
             </div>
           ))}
         </div>
-        {c.hero.length < MAX_HERO_SLIDES ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink", products: [] }] })} className="mt-3 rounded-full border border-srizoni-navy px-4 py-1.5 text-xs font-bold text-srizoni-navy">+ Add slide</button> : null}
+        {c.hero.length < MAX_HERO_SLIDES ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink", image: "" }] })} className="mt-3 rounded-full border border-srizoni-navy px-4 py-1.5 text-xs font-bold text-srizoni-navy">+ Add slide</button> : null}
       </section>
 
       <section className="rounded-2xl bg-white p-5">
