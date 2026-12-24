@@ -12,21 +12,22 @@ export const metadata = { title: "Products" };
 const PER = 25;
 const icon = "grid h-8 w-8 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-bg hover:text-srizoni-navy";
 
-export default async function AdminProducts({ searchParams }: { searchParams: { q?: string; page?: string } }) {
+export default async function AdminProducts({ searchParams }: { searchParams: { q?: string; page?: string; stock?: string } }) {
   await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const q = searchParams.q?.trim().slice(0, 100) || undefined;
   const page = Math.min(500, Math.max(1, Math.floor(Number(searchParams.page)) || 1));
-  const where = q ? { title: { contains: q } } : undefined;
+  const out = searchParams.stock === "out";
+  const where = { ...(q ? { title: { contains: q } } : {}), ...(out ? { stockQuantity: 0 } : {}) };
   const [products, total] = await Promise.all([
     db.product.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, include: { seller: { select: { shopName: true } }, images: { take: 1, orderBy: { sortOrder: "asc" }, select: { imageUrl: true } } } }),
     db.product.count({ where }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PER));
-  const href = (p: number) => `/admin/products?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
+  const href = (p: number) => `/admin/products?${new URLSearchParams({ ...(q ? { q } : {}), ...(out ? { stock: "out" } : {}), page: String(p) })}`;
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">Products <span className="text-[13px] font-medium text-dash-muted">({total})</span></h1>
+        <h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">{out ? "Out of stock" : "Products"} <span className="text-[13px] font-medium text-dash-muted">({total})</span></h1>
         <div className="flex flex-wrap gap-2">
           <form className="flex gap-2"><input name="q" defaultValue={q} placeholder="Search title" aria-label="Search products" className="w-44 rounded-full border border-[#ddd] px-4 py-2 text-sm sm:w-56" /><button className="rounded-full bg-srizoni-navy px-4 py-2 text-sm font-bold text-white">Search</button></form>
           <Link href="/admin/products/new" className="inline-flex items-center gap-1.5 rounded-full bg-srizoni-orange px-5 py-2 text-sm font-bold text-white hover:bg-srizoni-orange-dark"><Plus aria-hidden="true" className="h-4 w-4" />Add product</Link>
@@ -36,7 +37,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
         <table className="w-full min-w-[820px] text-left text-[13px]">
           <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Product", "Shop", "Price", "Stock", "Visible", "Featured", "Actions"].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Actions" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
           <tbody>
-            {products.length === 0 ? <EmptyRows cols={7}>{q ? "No products match that search." : "No products yet."}</EmptyRows> : null}
+            {products.length === 0 ? <EmptyRows cols={7}>{out ? "Nothing is out of stock." : q ? "No products match that search." : "No products yet."}</EmptyRows> : null}
             {products.map((p) => (
               <tr key={p.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
                 <td className="px-4 py-3">

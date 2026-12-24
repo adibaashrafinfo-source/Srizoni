@@ -2,7 +2,7 @@ import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { Stat } from "@/components/portal/Stat";
-import { DailyBars } from "@/components/portal/Charts";
+import AreaChart from "@/components/dash/AreaChart";
 
 export const metadata = { title: "Sales analytics" };
 const DAYS = 30;
@@ -46,13 +46,13 @@ export default async function SellerAnalytics() {
       </div>
       <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
         <h2 className="mb-3 font-extrabold text-dash-ink">Daily sales</h2>
-        <DailyBars days={days} label={`Daily sales for the last ${DAYS} days`} />
+        <AreaChart points={days.map(([d, v]) => ({ label: `${Number(d.slice(8))} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(d.slice(5, 7)) - 1]}`, value: v }))} summary={`Daily sales for the last ${DAYS} days: ${formatPrice(revenue)} in total.`} />
       </section>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
           <h2 className="mb-3 font-extrabold text-dash-ink">Top products</h2>
           {top.length === 0 ? <p className="text-sm text-dash-muted">No sales in this period yet.</p> : (
-            <ol className="space-y-2 text-[13px]">{top.map((p, i) => <li key={p.title} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-srizoni-navy text-[11px] font-bold text-white">{i + 1}</span><span className="min-w-0 flex-1 truncate">{p.title}</span><span className="text-dash-muted">×{p.qty}</span><b>{formatPrice(p.revenue)}</b></li>)}</ol>
+            <ol className="space-y-2 text-[13px]">{top.map((p, i) => <li key={p.title} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-dash-accent text-[11px] font-bold text-white">{i + 1}</span><span className="min-w-0 flex-1 truncate">{p.title}</span><span className="text-dash-muted">×{p.qty}</span><b>{formatPrice(p.revenue)}</b></li>)}</ol>
           )}
         </section>
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">

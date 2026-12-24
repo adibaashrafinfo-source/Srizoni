@@ -106,7 +106,10 @@ function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Numb
 
 function read(model: string, method: string, args: Row = {}): unknown {
   let rows = (tables[model] ?? []).filter((r) => matches(r, args.where as Row | undefined));
-  if (model === "product") rows = P.filter((p) => matches(p as unknown as Row, args.where as Row | undefined)).map((p) => ({ ...p, stockQuantity: p.stock, isActive: true, isFeatured: p.featured, sku: `SRZ-${1000 + p.seq}`, sellerId: p.sellerId, images: p.images.map((imageUrl) => ({ imageUrl })), seller: { shopName: p.seller.shopName }, variants: p.variants.map((v) => ({ id: v.id, variantType: v.type, variantValue: v.value, priceAdjustment: v.priceAdjustment, stockQuantity: v.stock })), specs: p.specs.map((x, i) => ({ specKey: x.key, specValue: x.value, sortOrder: i })) })) as unknown as Row[];
+  if (model === "product") rows = (P.map((p) => ({ ...p, stockQuantity: p.stock, isActive: true, isFeatured: p.featured, sku: `SRZ-${1000 + p.seq}`, sellerId: p.sellerId, images: p.images.map((imageUrl) => ({ imageUrl })), seller: { shopName: p.seller.shopName }, variants: p.variants.map((v) => ({ id: v.id, variantType: v.type, variantValue: v.value, priceAdjustment: v.priceAdjustment, stockQuantity: v.stock })), specs: p.specs.map((x, i) => ({ specKey: x.key, specValue: x.value, sortOrder: i })) })) as unknown as Row[]).filter((r) => matches(r, args.where as Row | undefined));
+  // orderBy on plain top-level fields ({ soldCount: "desc" } or a list of them); relation orderings are ignored.
+  const order = (Array.isArray(args.orderBy) ? args.orderBy : args.orderBy ? [args.orderBy] : []) as Row[];
+  if (order.length) rows = [...rows].sort((x, y) => { for (const o of order) { const [k, dir] = Object.entries(o)[0] ?? []; if (typeof dir !== "string") continue; const a = x[k] as number | string | Date, b = y[k] as number | string | Date; if (a === b) continue; const r = a > b ? 1 : -1; return dir === "desc" ? -r : r; } return 0; });
   switch (method) {
     case "count": return rows.length;
     case "findMany": { const skip = Number(args.skip ?? 0); const take = args.take === undefined ? undefined : Number(args.take); return rows.slice(skip, take === undefined ? undefined : skip + take); }
