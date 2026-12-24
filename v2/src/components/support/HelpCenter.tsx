@@ -17,10 +17,10 @@ export default function HelpCenter({ initialTopic }: { initialTopic: HelpTopic }
   }, [q, topic]);
   return (
     <div>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center overflow-hidden rounded-full border-[3px] border-srizoni-ink bg-white">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center overflow-hidden rounded-full border-[3px] border-dash-ink bg-dash-surface">
         <Search size={18} className="ml-4 shrink-0 text-dash-muted" aria-hidden="true" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search help articles" placeholder="Have any questions? Ask them here!" className="min-w-0 flex-1 bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-srizoni-faint" />
-        <button aria-label="Search" className="m-1 grid h-11 w-14 place-items-center rounded-full bg-dash-cta text-white hover:bg-dash-cta-dark"><Search size={22} aria-hidden="true" /></button>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search help articles" placeholder="Have any questions? Ask them here!" className="min-w-0 flex-1 bg-transparent px-3 py-3.5 text-[15px] outline-none placeholder:text-dash-muted" />
+        <button aria-label="Search" className="m-1 grid h-11 w-14 place-items-center rounded-full bg-dash-cta text-dash-on-fill hover:bg-dash-cta-dark"><Search size={22} aria-hidden="true" /></button>
       </form>
 
       <h2 className="mb-1 mt-6 text-[22px] font-extrabold text-dash-ink">Help articles</h2>
@@ -43,7 +43,7 @@ export default function HelpCenter({ initialTopic }: { initialTopic: HelpTopic }
       ) : (
         <ul className="divide-y divide-[#eee]">
           {results.map((a) => (
-            <li key={a.slug}><Link href={`/account/support/${a.slug}`} className="flex items-center justify-between gap-3 py-4 text-[16px] leading-snug text-dash-ink hover:text-dash-accent"><span>{a.title}</span><ChevronRight size={18} className="shrink-0 text-srizoni-faint" aria-hidden="true" /></Link></li>
+            <li key={a.slug}><Link href={`/account/support/${a.slug}`} className="flex items-center justify-between gap-3 py-4 text-[16px] leading-snug text-dash-ink hover:text-dash-accent"><span>{a.title}</span><ChevronRight size={18} className="shrink-0 text-dash-muted" aria-hidden="true" /></Link></li>
           ))}
         </ul>
       )}
@@ -55,14 +55,14 @@ export function SupportShortcuts({ unread }: { unread: number }) {
   const row = "flex items-center justify-between gap-3 px-1 py-4 text-[16px] font-semibold text-dash-ink hover:text-dash-accent";
   return (
     <>
-      <ul className="mt-2 divide-y divide-[#eee] border-y-8 border-srizoni-bg">
-        <li><Link href="/account/support/records" className={row}><span className="flex items-center gap-3"><ClipboardList size={20} aria-hidden="true" /> Customer support records</span><ChevronRight size={18} className="text-srizoni-faint" aria-hidden="true" /></Link></li>
-        <li><Link href="/account/support/request" className={row}><span className="flex items-center gap-3"><PackageSearch size={20} aria-hidden="true" /> Request an item</span><ChevronRight size={18} className="text-srizoni-faint" aria-hidden="true" /></Link></li>
+      <ul className="mt-2 divide-y divide-[#eee] border-y-8 border-dash-line">
+        <li><Link href="/account/support/records" className={row}><span className="flex items-center gap-3"><ClipboardList size={20} aria-hidden="true" /> Customer support records</span><ChevronRight size={18} className="text-dash-muted" aria-hidden="true" /></Link></li>
+        <li><Link href="/account/support/request" className={row}><span className="flex items-center gap-3"><PackageSearch size={20} aria-hidden="true" /> Request an item</span><ChevronRight size={18} className="text-dash-muted" aria-hidden="true" /></Link></li>
       </ul>
       <section className="py-6 text-center" aria-label="Delivery help">
         <h2 className="text-[18px] font-extrabold text-dash-ink">Having delivery issues?</h2>
-        <Link href="/account/support/courier" className="mx-auto mt-4 block max-w-md rounded-full border border-srizoni-ink py-3.5 text-[16px] font-semibold text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">Get help from the courier</Link>
-        <p className="mt-5 text-[15px] font-semibold text-dash-ink">Still can&apos;t solve the problem? <Link href="/account/support/contact" className="ml-1 inline-flex items-center gap-1.5 font-bold text-srizoni-orange">Contact us{unread > 0 ? <span className="grid h-5 min-w-[20px] place-items-center rounded-full bg-dash-cta px-1 text-[11px] font-extrabold text-white" aria-label={`${unread} open`}>{unread}</span> : null}<ChevronRight size={16} aria-hidden="true" /></Link></p>
+        <Link href="/account/support/courier" className="mx-auto mt-4 block max-w-md rounded-full border border-dash-ink py-3.5 text-[16px] font-semibold text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">Get help from the courier</Link>
+        <p className="mt-5 text-[15px] font-semibold text-dash-ink">Still can&apos;t solve the problem? <Link href="/account/support/contact" className="ml-1 inline-flex items-center gap-1.5 font-bold text-dash-warning">Contact us{unread > 0 ? <span className="grid h-5 min-w-[20px] place-items-center rounded-full bg-dash-cta px-1 text-[11px] font-extrabold text-dash-on-fill" aria-label={`${unread} open`}>{unread}</span> : null}<ChevronRight size={16} aria-hidden="true" /></Link></p>
       </section>
     </>
   );

@@ -55,7 +55,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { tab
                 </ul>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dash-line bg-dash-subtle/40 px-5 py-3">
-                <Link href={`/account/orders/${o.orderNumber}`} className={btn("accent", "sm")}>{o.status === "shipped" ? <span className="relative flex h-2 w-2" aria-hidden="true"><span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-white" /></span> : null}{o.status === "shipped" ? "Track live" : o.status === "delivered" ? "Details & returns" : "Track order"}</Link>
+                <Link href={`/account/orders/${o.orderNumber}`} className={btn("accent", "sm")}>{o.status === "shipped" ? <span className="relative flex h-2 w-2" aria-hidden="true"><span className="absolute inline-flex h-full w-full rounded-full bg-dash-surface opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-dash-surface" /></span> : null}{o.status === "shipped" ? "Track live" : o.status === "delivered" ? "Details & returns" : "Track order"}</Link>
                 <span className="text-[14px]"><span className="text-dash-muted"><T k="Total" /> </span><b className="text-[16px]">{formatPrice(Number(o.totalAmount))}</b></span>
               </div>
             </li>

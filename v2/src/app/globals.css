@@ -79,16 +79,28 @@
   --dash-warning: 146 64 14; --dash-warning-soft: 254 243 199;
   --dash-danger: 185 28 28; --dash-danger-soft: 253 236 236;
   --dash-info: 29 78 216; --dash-info-soft: 219 234 254;
+  --dash-on-fill: 255 255 255;
 }
 .dash[data-role="seller"] { --dash-accent: 20 115 58; --dash-accent-soft: 231 245 236; }
 .dash[data-role="customer"] { --dash-accent: 194 65 12; --dash-accent-soft: 254 243 236; }
-/* Dark values, kept ready for a later dark mode (not switched on yet). */
+/* Dark theme (switch in the dashboard top bar). Fills turn light, so text on a fill uses --dash-on-fill (dark here,
+   white in the light theme); every pair is chosen for WCAG AA on the dark surface. */
 .dash[data-theme="dark"] {
-  --dash-canvas: 13 20 36; --dash-surface: 20 29 49; --dash-subtle: 28 38 62; --dash-line: 38 48 74;
-  --dash-ink: 233 237 245; --dash-muted: 169 177 194;
-  --dash-accent: 157 184 245; --dash-accent-soft: 30 44 82;
-  --dash-success-soft: 16 52 33; --dash-warning-soft: 66 44 10; --dash-danger-soft: 72 22 22; --dash-info-soft: 22 38 84;
+  color-scheme: dark;
+  --dash-canvas: 11 17 31; --dash-surface: 20 29 49; --dash-subtle: 30 41 66; --dash-line: 45 57 86;
+  --dash-ink: 233 237 245; --dash-muted: 169 177 194; --dash-on-fill: 13 20 36;
+  --dash-accent: 157 184 245; --dash-accent-soft: 31 46 86;
+  --dash-cta: 251 146 60; --dash-cta-dark: 253 186 116;
+  --dash-success: 74 222 128; --dash-success-soft: 18 56 36;
+  --dash-warning: 251 191 36; --dash-warning-soft: 66 46 10;
+  --dash-danger: 248 113 113; --dash-danger-soft: 76 24 28;
+  --dash-info: 96 165 250; --dash-info-soft: 23 42 84;
 }
+.dash[data-theme="dark"][data-role="seller"] { --dash-accent: 110 231 160; --dash-accent-soft: 18 56 36; }
+.dash[data-theme="dark"][data-role="customer"] { --dash-accent: 253 164 113; --dash-accent-soft: 70 34 18; }
+/* Plain links inside dashboards follow the role accent (lower specificity than any text-* utility). */
+:where(.dash) a { color: rgb(var(--dash-accent)); }
+:where(.dash) a:hover { color: rgb(var(--dash-accent)); }
 @media (prefers-reduced-motion: no-preference) {
   .dash-pop { animation: menu-pop 0.14s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
 }
@@ -106,3 +118,7 @@
   .dash-table tr.dash-empty td { display: block; text-align: center !important; }
   .dash-table tr.dash-empty td::before { content: none; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-drawer { animation: dash-slide 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes dash-slide { from { transform: translateX(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }

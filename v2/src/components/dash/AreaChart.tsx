@@ -50,7 +50,7 @@ export default function AreaChart({ points, previous, height = 220, summary }: {
         </svg>
       ) : null}
       {at != null && w > 0 ? (
-        <div className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-dash-ink px-2.5 py-1.5 text-[12px] text-white shadow-dash-lg" style={{ left: Math.min(w - 70, Math.max(70, x(at))) }} aria-live="polite">
+        <div className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-dash-ink px-2.5 py-1.5 text-[12px] text-dash-surface shadow-dash-lg" style={{ left: Math.min(w - 70, Math.max(70, x(at))) }} aria-live="polite">
           <b>{taka(vals[at])}</b> · {points[at].label}{previous && previous.length === n ? <span className="text-white/75"> · before {taka(previous[at])}</span> : null}
         </div>
       ) : null}

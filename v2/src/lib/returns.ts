@@ -29,15 +29,16 @@ export const RESOLUTIONS = [
   { key: "replacement", label: "Replacement", hint: "The seller sends a new one" },
 ] as const;
 
+// Tones use the dashboard tokens: these labels only appear inside the dashboards (light and dark).
 export const STATUS_INFO: Record<ReturnStatusKey, { label: string; tone: string; customer: string }> = {
-  requested: { label: "Waiting for seller", tone: "bg-srizoni-gold/15 text-srizoni-gold-aa", customer: "The seller has your request and usually replies within 2 days." },
-  approved: { label: "Approved: ship it back", tone: "bg-srizoni-blue/10 text-srizoni-blue", customer: "Pack the item, send it with any courier and add the tracking number here." },
-  rejected: { label: "Declined by seller", tone: "bg-srizoni-pink/10 text-srizoni-pink", customer: "The seller declined. If you disagree you can ask Srizoni to review it." },
-  escalated: { label: "Srizoni is reviewing", tone: "bg-srizoni-gold/15 text-srizoni-gold-aa", customer: "Our team is looking at both sides and will decide within 3 days." },
-  shipped_back: { label: "On its way back", tone: "bg-srizoni-blue/10 text-srizoni-blue", customer: "The seller will confirm when it arrives." },
-  received: { label: "Refund processing", tone: "bg-srizoni-green/10 text-srizoni-green", customer: "The return is accepted. Srizoni is sending your refund." },
-  refunded: { label: "Refunded", tone: "bg-srizoni-green/10 text-srizoni-green", customer: "Your refund was sent." },
-  closed: { label: "Closed", tone: "bg-srizoni-bg text-srizoni-muted", customer: "This request is closed." },
+  requested: { label: "Waiting for seller", tone: "bg-dash-warning-soft text-dash-warning", customer: "The seller has your request and usually replies within 2 days." },
+  approved: { label: "Approved: ship it back", tone: "bg-dash-info-soft text-dash-info", customer: "Pack the item, send it with any courier and add the tracking number here." },
+  rejected: { label: "Declined by seller", tone: "bg-dash-danger-soft text-dash-danger", customer: "The seller declined. If you disagree you can ask Srizoni to review it." },
+  escalated: { label: "Srizoni is reviewing", tone: "bg-dash-warning-soft text-dash-warning", customer: "Our team is looking at both sides and will decide within 3 days." },
+  shipped_back: { label: "On its way back", tone: "bg-dash-info-soft text-dash-info", customer: "The seller will confirm when it arrives." },
+  received: { label: "Refund processing", tone: "bg-dash-success-soft text-dash-success", customer: "The return is accepted. Srizoni is sending your refund." },
+  refunded: { label: "Refunded", tone: "bg-dash-success-soft text-dash-success", customer: "Your refund was sent." },
+  closed: { label: "Closed", tone: "bg-dash-subtle text-dash-muted", customer: "This request is closed." },
 };
 
 export function rmaNumber() {

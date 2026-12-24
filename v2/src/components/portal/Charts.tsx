@@ -13,7 +13,7 @@ export function DailyBars({ days, label, money = true }: { days: [string, number
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-srizoni-faint"><span>{days[0]?.[0]}</span><span>{days[days.length - 1]?.[0]}</span></div>
+      <div className="mt-1 flex justify-between text-[11px] text-dash-muted"><span>{days[0]?.[0]}</span><span>{days[days.length - 1]?.[0]}</span></div>
     </div>
   );
 }

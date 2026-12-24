@@ -25,7 +25,7 @@ const config: Config = {
         },
         // Dashboard tokens (admin, seller, account). Values live in globals.css as RGB channels on .dash, so each role
         // can set its own accent and a dark theme can swap them all; opacity modifiers (bg-dash-accent/10) still work.
-        dash: Object.fromEntries(["canvas", "surface", "subtle", "line", "ink", "muted", "accent", "accent-soft", "cta", "cta-dark", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "info", "info-soft"].map((k) => [k, `rgb(var(--dash-${k}) / <alpha-value>)`])),
+        dash: Object.fromEntries(["canvas", "surface", "subtle", "line", "ink", "muted", "accent", "accent-soft", "cta", "cta-dark", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "info", "info-soft", "on-fill"].map((k) => [k, `rgb(var(--dash-${k}) / <alpha-value>)`])),
       },
       fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
       maxWidth: { page: "1360px" },

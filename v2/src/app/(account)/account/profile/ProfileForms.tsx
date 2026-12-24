@@ -38,20 +38,20 @@ export default function ProfileForms({ name, phone, email, hasPassword }: { name
   }
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <form onSubmit={saveProfile} className="space-y-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6">
-        <h2 className="text-lg font-extrabold text-dash-ink">{t("Profile")}</h2>
-        <label className="block"><span className={label}>{t("Email (cannot be changed)")}</span><input className={`${input} bg-srizoni-bg`} value={email} readOnly /></label>
+        <h2 className="text-[16px] font-bold text-dash-ink">{t("Profile")}</h2>
+        <label className="block"><span className={label}>{t("Email (cannot be changed)")}</span><input className={`${input} bg-dash-subtle text-dash-muted`} value={email} readOnly /></label>
         <label className="block"><span className={label}>{t("Full name")}</span><input className={input} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} required minLength={2} maxLength={100} /></label>
         <label className="block"><span className={label}>{t("Mobile")}</span><input className={input} value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} placeholder="01XXXXXXXXX" inputMode="tel" /></label>
-        <button disabled={busy} className="rounded-full bg-dash-cta px-8 py-2.5 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{t("Save profile")}</button>
+        <button disabled={busy} className="h-11 rounded-xl bg-dash-cta px-8 text-sm font-bold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-60">{t("Save profile")}</button>
       </form>
       {hasPassword ? (
         <form id="security" onSubmit={changePassword} className="scroll-mt-24 space-y-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6">
-          <h2 className="text-lg font-extrabold text-dash-ink">{t("Change password")}</h2>
+          <h2 className="text-[16px] font-bold text-dash-ink">{t("Change password")}</h2>
           <label className="block"><span className={label}>{t("Current password")}</span><input className={input} type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required /></label>
           <label className="block"><span className={label}>{t("New password (8+ characters)")}</span><input className={input} type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required minLength={8} /></label>
-          <button disabled={busy} className="rounded-full bg-dash-accent px-8 py-2.5 text-sm font-bold text-white hover:bg-dash-accent/90 disabled:opacity-60">{t("Change password")}</button>
+          <button disabled={busy} className="h-11 rounded-xl bg-dash-accent px-8 text-sm font-bold text-dash-on-fill hover:bg-dash-accent/90 disabled:opacity-60">{t("Change password")}</button>
           <p className="text-[12px] text-dash-muted">{t("You will be signed out everywhere and asked to sign in again.")}</p>
         </form>
       ) : null}

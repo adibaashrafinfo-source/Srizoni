@@ -26,7 +26,7 @@ export default function PaymentForm({ id, sender, reference }: { id: number; sen
       <span className="text-[12px] font-semibold text-dash-muted">{reference ? t("Wrong details? Fix them:") : t("Add your payment details:")}</span>
       <input aria-label={t("Number you paid from")} value={s} onChange={(e) => setS(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className={input} />
       <input aria-label={t("Transaction ID")} value={r} onChange={(e) => setR(e.target.value)} placeholder="TrxID" maxLength={40} className={`${input} uppercase`} />
-      <button disabled={busy || r.trim().length < 6 || s.trim().length < 11} onClick={go} className="rounded-full bg-dash-cta px-3 py-1 text-[12px] font-bold text-white disabled:opacity-50">{t("Save")}</button>
+      <button disabled={busy || r.trim().length < 6 || s.trim().length < 11} onClick={go} className="rounded-full bg-dash-cta px-3 py-1 text-[12px] font-bold text-dash-on-fill disabled:opacity-50">{t("Save")}</button>
     </div>
   );
 }

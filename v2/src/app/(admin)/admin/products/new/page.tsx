@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import NewProductForm from "@/components/portal/NewProductForm";
+import PageHeader from "@/components/dash/PageHeader";
 
 export const metadata = { title: "Add product" };
 

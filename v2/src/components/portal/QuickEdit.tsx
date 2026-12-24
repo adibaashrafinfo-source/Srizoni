@@ -28,7 +28,7 @@ export default function QuickEdit({ id, title, price, stock, original }: { id: n
     <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
       <label className="flex items-center gap-1 text-[13px] font-semibold text-dash-muted">৳<input aria-label={`Price of ${title}`} type="number" min={1} max={original} step="0.01" value={p} onChange={(e) => setP(e.target.value)} className={`${inp} w-24`} /></label>
       <label className="flex items-center gap-1 text-[12px] text-dash-muted">Stock<input aria-label={`Stock of ${title}`} type="number" min={0} step={1} value={s} onChange={(e) => setS(e.target.value)} className={`${inp} w-20 ${Number(s) === 0 ? "border-dash-danger/50" : ""}`} /></label>
-      {dirty ? <><button type="button" onClick={save} disabled={busy || !p || s === ""} className="inline-flex h-9 items-center rounded-xl bg-dash-accent px-3 text-[13px] font-bold text-white disabled:opacity-50 max-md:h-11">{busy ? "Saving…" : "Save"}</button><button type="button" onClick={() => { setP(String(price)); setS(String(stock)); }} className="h-9 rounded-xl px-2 text-[13px] font-semibold text-dash-muted hover:bg-dash-subtle max-md:h-11">Cancel</button></> : null}
+      {dirty ? <><button type="button" onClick={save} disabled={busy || !p || s === ""} className="inline-flex h-9 items-center rounded-xl bg-dash-accent px-3 text-[13px] font-bold text-dash-on-fill disabled:opacity-50 max-md:h-11">{busy ? "Saving…" : "Save"}</button><button type="button" onClick={() => { setP(String(price)); setS(String(stock)); }} className="h-9 rounded-xl px-2 text-[13px] font-semibold text-dash-muted hover:bg-dash-subtle max-md:h-11">Cancel</button></> : null}
     </div>
   );
 }

@@ -47,12 +47,12 @@ export default async function SellerHome({ searchParams }: { searchParams: { day
   return (
     <div className="space-y-5">
       <section className={`${card} flex flex-wrap items-center gap-4 p-5`}>
-        <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-dash-accent text-[18px] font-extrabold text-white">{initials}</span>
+        <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-dash-accent text-[18px] font-extrabold text-dash-on-fill">{initials}</span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-dash-muted">Seller Centre</p>
           <h1 className="truncate text-[24px] font-extrabold leading-tight tracking-tight md:text-[26px]">{seller.shopName}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-dash-muted">
-            {rating ? <span className="inline-flex items-center gap-1 font-semibold text-dash-ink"><Star size={14} aria-hidden="true" className="fill-srizoni-gold text-srizoni-gold" />{rating.toFixed(1)}<span className="sr-only"> out of 5</span></span> : null}
+            {rating ? <span className="inline-flex items-center gap-1 font-semibold text-dash-ink"><Star size={14} aria-hidden="true" className="fill-srizoni-gold text-dash-warning" />{rating.toFixed(1)}<span className="sr-only"> out of 5</span></span> : null}
             <span>{products} products</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-dash-success-soft px-2 py-0.5 text-[12px] font-bold text-dash-success">Approved</span>
             <span>{Number(seller.commissionRate)}% commission</span>

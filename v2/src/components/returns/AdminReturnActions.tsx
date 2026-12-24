@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 
-const inp = "w-full rounded-lg border border-dash-line bg-white px-3 py-2 text-[13px] outline-none focus:border-dash-accent";
+const inp = "w-full rounded-lg border border-dash-line bg-dash-surface px-3 py-2 text-[13px] outline-none focus:border-dash-accent";
 
 export default function AdminReturnActions({ rma, status }: { rma: string; status: string }) {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function AdminReturnActions({ rma, status }: { rma: string; statu
       <textarea className={inp} rows={2} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="Decision note for both sides" placeholder="Decision note (shown to the customer and the seller)" />
       <div className="flex flex-wrap gap-2">
         <button disabled={busy || text.trim().length < 5} onClick={() => act({ action: "approve", note: text }, "Return approved: the customer will ship it back")} className="rounded-full bg-srizoni-green px-5 py-2 text-[13px] font-bold text-white disabled:opacity-50">Side with the customer</button>
-        <button disabled={busy || text.trim().length < 5} onClick={() => act({ action: "uphold", note: text }, "Seller's decision upheld")} className="rounded-full border border-srizoni-pink px-5 py-2 text-[13px] font-bold text-srizoni-pink hover:bg-srizoni-pink hover:text-white disabled:opacity-50">Uphold the seller</button>
+        <button disabled={busy || text.trim().length < 5} onClick={() => act({ action: "uphold", note: text }, "Seller's decision upheld")} className="rounded-full border border-srizoni-pink px-5 py-2 text-[13px] font-bold text-dash-danger hover:bg-srizoni-pink hover:text-white disabled:opacity-50">Uphold the seller</button>
       </div>
     </div>
   );

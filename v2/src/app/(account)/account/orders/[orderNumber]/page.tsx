@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import PageHeader from "@/components/dash/PageHeader";
+import StatusPill from "@/components/portal/StatusPill";
+import { btn } from "@/components/dash/ui";
+
 import { notFound } from "next/navigation";
-import { ArrowLeft, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
@@ -34,13 +38,10 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
   const returnOpen = o.status === "delivered" && deadline.getTime() >= Date.now();
   const help = `/contact?subject=${encodeURIComponent(`Question about order ${o.orderNumber}`)}`;
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <div>
-        <Link href="/account/orders" className="inline-flex items-center gap-1 text-[13px] font-semibold"><ArrowLeft size={14} aria-hidden="true" /> Your orders</Link>
-        <h1 className="mt-1 text-[24px] font-extrabold text-dash-ink">Order {o.orderNumber}</h1>
-        <p className="text-[13px] text-dash-muted">Placed <LocalDate value={o.createdAt} style="datetime" /> · {o.paymentMethod.toUpperCase()} · payment {o.paymentStatus}</p>
-      </div>
-
+    <div>
+      <PageHeader back={{ href: "/account/orders", label: "Your orders" }} title={<span className="flex flex-wrap items-center gap-3">Order {o.orderNumber}<StatusPill status={o.status} /></span>} description={<>Placed <LocalDate value={o.createdAt} style="datetime" /> · {o.paymentMethod.toUpperCase()} · payment {o.paymentStatus}</>} actions={<Link href={help} className={btn("secondary", "sm")}>Need help?</Link>} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-4">
       <LiveTracking orderNumber={o.orderNumber} initial={toTracking(o)} />
 
       {canCancel ? <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><p className="mb-2 text-[13px] text-dash-muted">Changed your mind? You can cancel until we start packing your order.</p><CancelOrderButton id={o.id} /></section> : null}
@@ -49,7 +50,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
       <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
         <h2 className="mb-1 font-extrabold text-dash-ink">Items</h2>
         {o.status === "delivered" ? <p className="mb-3 text-[12px] text-dash-muted">{returnOpen ? <>Return window open until <b><LocalDate value={deadline} /></b> ({RETURN_WINDOW_DAYS} days after delivery). Your request goes to the seller; Srizoni steps in if you disagree.</> : "The return window for this order has ended."}</p> : null}
-        <ul className="divide-y divide-[#eee]">
+        <ul className="divide-y divide-dash-line">
           {o.items.map((i) => {
             const left = returnableQty(i.quantity, i.returns);
             return (
@@ -69,17 +70,20 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
         </ul>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      </div>
+      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><h2 className="mb-2 font-extrabold text-dash-ink">Delivery address</h2><p className="text-[14px] font-semibold">{a.fullName}</p><p className="text-[13px] text-dash-muted">{a.phone}</p><p className="mt-1 text-[13px]">{addr || "—"}</p></section>
         <section className="space-y-2 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><h2 className="mb-2 font-extrabold text-dash-ink">Payment summary</h2>
           <div className={row}><span className="text-dash-muted">Subtotal</span><span>{formatPrice(Number(o.subtotal))}</span></div>
           <div className={row}><span className="text-dash-muted">Shipping</span><span>{Number(o.shippingFee) === 0 ? "Free" : formatPrice(Number(o.shippingFee))}</span></div>
-          {Number(o.discountAmount) > 0 ? <div className={row}><span className="text-dash-muted">Discount</span><span className="text-srizoni-green">-{formatPrice(Number(o.discountAmount))}</span></div> : null}
-          <div className={`${row} border-t border-dash-line pt-2 font-bold`}><span>Total</span><span className="text-srizoni-orange">{formatPrice(Number(o.totalAmount))}</span></div>
+          {Number(o.discountAmount) > 0 ? <div className={row}><span className="text-dash-muted">Discount</span><span className="text-dash-success">-{formatPrice(Number(o.discountAmount))}</span></div> : null}
+          <div className={`${row} border-t border-dash-line pt-2 font-bold`}><span>Total</span><span className="text-dash-ink">{formatPrice(Number(o.totalAmount))}</span></div>
           {o.paymentReference ? <p className="text-[12px] text-dash-muted">TrxID {o.paymentReference} from {o.paymentSender ?? ""}</p> : null}
         </section>
+      
+              <p className="rounded-2xl border border-dash-line bg-dash-surface p-4 text-[13px] text-dash-muted shadow-dash-xs">Need help with this order? <Link href="/account/support" className="font-semibold">Help &amp; support</Link> · <Link href={help} className="font-semibold">Contact us</Link></p>
+      </aside>
       </div>
-      <p className="text-center text-[13px] text-dash-muted">Need help with this order? <Link href="/account/support" className="font-semibold">Help &amp; support</Link> · <Link href={help} className="font-semibold">Contact us</Link></p>
     </div>
   );
 }

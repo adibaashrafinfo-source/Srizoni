@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import OrderActions from "@/components/portal/OrderActions";
 import StatusPill from "@/components/portal/StatusPill";
+import Drawer from "@/components/dash/Drawer";
 
 export const metadata = { title: "Orders" };
 const PER = 20;
@@ -29,7 +30,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
   const where: Prisma.OrderWhereInput = { ...search, ...(tab === "payment" ? AWAITING : tab === "all" ? {} : { status: tab }) };
 
   const [orders, total, counts, awaiting, all, revenue] = await Promise.all([
-    db.order.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, include: { user: { select: { name: true, email: true } }, items: { include: { product: { select: { title: true, slug: true, images: { take: 1, orderBy: { sortOrder: "asc" }, select: { imageUrl: true } } } } } } } }),
+    db.order.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, include: { user: { select: { id: true, name: true, email: true, phone: true } }, events: { orderBy: { createdAt: "asc" }, select: { status: true, note: true, createdAt: true } }, items: { include: { product: { select: { title: true, slug: true, images: { take: 1, orderBy: { sortOrder: "asc" }, select: { imageUrl: true } } } } } } } }),
     db.order.count({ where }),
     Promise.all(STATUSES.map((s) => db.order.count({ where: { ...search, status: s } }))),
     db.order.count({ where: { ...search, ...AWAITING } }),
@@ -72,8 +73,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
         {TABS.map((t) => {
           const on = t.key === tab;
           return (
-            <Link key={t.key} href={href({ status: t.key })} aria-current={on ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition-colors ${on ? "bg-dash-accent text-white ring-srizoni-navy" : "bg-white text-dash-ink ring-black/10 hover:ring-srizoni-navy"}`}>
-              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-white/20" : t.key === "payment" && count(t.key) > 0 ? "bg-dash-cta text-white" : "bg-dash-subtle text-dash-muted"}`}>{count(t.key)}</span>
+            <Link key={t.key} href={href({ status: t.key })} aria-current={on ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition-colors ${on ? "bg-dash-accent text-dash-on-fill ring-srizoni-navy" : "bg-dash-surface text-dash-ink ring-black/10 hover:ring-srizoni-navy"}`}>
+              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-dash-surface/20" : t.key === "payment" && count(t.key) > 0 ? "bg-dash-cta text-dash-on-fill" : "bg-dash-subtle text-dash-muted"}`}>{count(t.key)}</span>
             </Link>
           );
         })}
@@ -123,33 +124,49 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                   </div>
                   <div className="text-[13px]">
                     <p className="font-semibold">{METHOD[o.paymentMethod] ?? o.paymentMethod}</p>
-                    {o.paymentReference ? <p><span className="text-dash-muted">TrxID</span> <b className="font-mono">{o.paymentReference}</b><br /><span className="text-dash-muted">from</span> {o.paymentSender}</p> : o.paymentMethod !== "cod" ? <p className="font-semibold text-srizoni-orange">No TrxID sent yet</p> : <p className="text-dash-muted">Collect on delivery</p>}
+                    {o.paymentReference ? <p><span className="text-dash-muted">TrxID</span> <b className="font-mono">{o.paymentReference}</b><br /><span className="text-dash-muted">from</span> {o.paymentSender}</p> : o.paymentMethod !== "cod" ? <p className="font-semibold text-dash-warning">No TrxID sent yet</p> : <p className="text-dash-muted">Collect on delivery</p>}
                     {o.trackingNumber ? <p className="mt-1"><span className="text-dash-muted">{o.courier ?? "Courier"}</span> <b className="font-mono">{o.trackingNumber}</b></p> : null}
                   </div>
                 </div>
 
                 <div className="space-y-3 border-t border-dash-line bg-dash-subtle/60 px-5 py-3">
                   <OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} courier={o.courier} trackingNumber={o.trackingNumber} estimatedDelivery={o.estimatedDelivery ? o.estimatedDelivery.toISOString() : null} />
-                  <details className="group text-[13px]">
-                    <summary className="cursor-pointer select-none font-semibold text-dash-accent">Order details</summary>
-                    <div className="mt-3 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-                      <table className="w-full text-left">
-                        <thead className="text-[11px] uppercase text-dash-muted"><tr><th className="py-1 font-semibold">Item</th><th className="py-1 text-right font-semibold">Qty</th><th className="py-1 text-right font-semibold">Total</th></tr></thead>
-                        <tbody>
-                          {o.items.map((i) => <tr key={i.id} className="border-t border-dash-line"><td className="py-1.5 pr-2"><Link href={`/product/${i.product.slug}`} target="_blank" className="hover:text-dash-accent">{i.product.title}</Link></td><td className="py-1.5 text-right">{i.quantity}</td><td className="py-1.5 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}
-                          <tr className="border-t border-dash-line text-dash-muted"><td className="py-1" colSpan={2}>Delivery</td><td className="py-1 text-right">{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</td></tr>
-                          {Number(o.discountAmount) ? <tr className="text-dash-muted"><td className="py-1" colSpan={2}>Discount</td><td className="py-1 text-right">−{formatPrice(Number(o.discountAmount))}</td></tr> : null}
-                          <tr className="font-bold"><td className="py-1" colSpan={2}>Total</td><td className="py-1 text-right">{formatPrice(Number(o.totalAmount))}</td></tr>
-                        </tbody>
-                      </table>
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase text-dash-muted">Deliver to</p>
-                        <p className="mt-1 font-semibold">{addr.fullName}</p>
-                        <p>{addr.phone}</p>
-                        <p className="text-dash-muted">{[addr.address, addr.district, addr.division].filter(Boolean).join(", ")}</p>
-                      </div>
+                  <Drawer label="Order details" title={o.orderNumber} subtitle={`${when(o.createdAt)} · ${METHOD[o.paymentMethod] ?? o.paymentMethod}`}>
+                    <div className="space-y-5 text-[13px]">
+                      <div className="flex flex-wrap gap-2"><StatusPill status={o.status} /><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${PAY[o.paymentStatus] ?? "bg-dash-subtle"}`}>Payment {o.paymentStatus}</span></div>
+                      <section>
+                        <h3 className="mb-2 text-[12px] font-semibold text-dash-muted">Items</h3>
+                        <ul className="space-y-2.5">{o.items.map((i) => (
+                          <li key={i.id} className="flex items-center gap-3">
+                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                            <Link href={`/product/${i.product.slug}`} target="_blank" className="min-w-0 flex-1 text-dash-ink hover:text-dash-accent"><span className="line-clamp-2 font-medium">{i.product.title}</span><span className="text-[12px] text-dash-muted">Qty {i.quantity}</span></Link>
+                            <b>{formatPrice(Number(i.totalPrice))}</b>
+                          </li>
+                        ))}</ul>
+                        <dl className="mt-3 space-y-1 border-t border-dash-line pt-3">
+                          <div className="flex justify-between text-dash-muted"><dt>Items</dt><dd>{formatPrice(Number(o.subtotal))}</dd></div>
+                          <div className="flex justify-between text-dash-muted"><dt>Delivery</dt><dd>{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</dd></div>
+                          {Number(o.discountAmount) ? <div className="flex justify-between text-dash-muted"><dt>Discount</dt><dd>−{formatPrice(Number(o.discountAmount))}</dd></div> : null}
+                          <div className="flex justify-between text-[15px] font-extrabold"><dt>Total</dt><dd>{formatPrice(Number(o.totalAmount))}</dd></div>
+                        </dl>
+                      </section>
+                      <section className="grid gap-4 sm:grid-cols-2">
+                        <div><h3 className="mb-1 text-[12px] font-semibold text-dash-muted">Deliver to</h3><p className="font-semibold">{addr.fullName}</p><p>{addr.phone}</p><p className="text-dash-muted">{[addr.address, addr.district, addr.division].filter(Boolean).join(", ")}</p></div>
+                        <div><h3 className="mb-1 text-[12px] font-semibold text-dash-muted">Customer</h3><Link href={`/admin/users/${o.user.id}`} className="font-semibold text-dash-accent">{o.user.name}</Link><p className="break-all text-dash-muted">{o.user.email}</p>{o.user.phone ? <p className="text-dash-muted">{o.user.phone}</p> : null}</div>
+                      </section>
+                      <section>
+                        <h3 className="mb-1 text-[12px] font-semibold text-dash-muted">Payment</h3>
+                        <p>{METHOD[o.paymentMethod] ?? o.paymentMethod}{o.paymentReference ? <> · TrxID <b className="font-mono">{o.paymentReference}</b> from {o.paymentSender}</> : o.paymentMethod !== "cod" ? <span className="font-semibold text-dash-cta"> · no TrxID sent yet</span> : null}</p>
+                      </section>
+                      <section>
+                        <h3 className="mb-2 text-[12px] font-semibold text-dash-muted">Delivery and history</h3>
+                        {o.trackingNumber ? <p className="mb-2">{o.courier ?? "Courier"} · <b className="font-mono">{o.trackingNumber}</b>{o.estimatedDelivery ? <span className="text-dash-muted"> · expected {o.estimatedDelivery.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" })}</span> : null}</p> : <p className="mb-2 text-dash-muted">No courier details yet: add them with Tracking.</p>}
+                        <ol className="space-y-2 border-l-2 border-dash-line pl-4">{(o.events ?? []).map((e, k) => (
+                          <li key={k} className="relative"><span aria-hidden="true" className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-dash-accent" /><span className="font-semibold capitalize">{e.status}</span>{e.note ? <span> · {e.note}</span> : null}<span className="block text-[12px] text-dash-muted">{when(e.createdAt)}</span></li>
+                        ))}</ol>
+                      </section>
                     </div>
-                  </details>
+                  </Drawer>
                 </div>
               </li>
             );

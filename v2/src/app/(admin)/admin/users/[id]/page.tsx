@@ -40,15 +40,15 @@ export default async function AdminUser({ params }: { params: { id: string } }) 
         </div>
         {deleted ? null : (
           <div className="flex gap-2">
-            <Link href={`/admin/users/${u.id}/edit`} className="inline-flex items-center gap-1.5 rounded-full bg-dash-accent px-4 py-2 text-[13px] font-bold text-white hover:bg-dash-accent/90"><Pencil aria-hidden="true" className="h-4 w-4" />Edit</Link>
+            <Link href={`/admin/users/${u.id}/edit`} className="inline-flex items-center gap-1.5 rounded-full bg-dash-accent px-4 py-2 text-[13px] font-bold text-dash-on-fill hover:bg-dash-accent/90"><Pencil aria-hidden="true" className="h-4 w-4" />Edit</Link>
             {u.role === "customer" && !u.seller ? <ConfirmDelete endpoint={`/api/admin/users/${u.id}`} name={u.name} title="Delete this customer?" message="Their name, email, mobile, addresses, reviews and cart are removed for good. Past orders stay for the shop's records, without their personal details." done="Customer deleted" afterHref="/admin/users" /> : null}
           </div>
         )}
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-blue/10 text-srizoni-blue"><ShoppingBag aria-hidden="true" className="h-5 w-5" /></span><div><p className="text-[12px] text-dash-muted">Orders</p><p className="text-xl font-extrabold">{orderCount}</p></div></div>
-        <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-green/10 text-srizoni-green"><Wallet aria-hidden="true" className="h-5 w-5" /></span><div><p className="text-[12px] text-dash-muted">Total spent</p><p className="text-xl font-extrabold">{formatPrice(Number(spent._sum.totalAmount ?? 0))}</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-blue/10 text-dash-info"><ShoppingBag aria-hidden="true" className="h-5 w-5" /></span><div><p className="text-[12px] text-dash-muted">Orders</p><p className="text-xl font-extrabold">{orderCount}</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-srizoni-green/10 text-dash-success"><Wallet aria-hidden="true" className="h-5 w-5" /></span><div><p className="text-[12px] text-dash-muted">Total spent</p><p className="text-xl font-extrabold">{formatPrice(Number(spent._sum.totalAmount ?? 0))}</p></div></div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
@@ -72,7 +72,7 @@ export default async function AdminUser({ params }: { params: { id: string } }) 
               {addresses.map((a) => (
                 <li key={a.id} className="flex gap-2 border-t border-dash-line px-5 py-3 text-[13px] first:border-t-0">
                   <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-dash-muted" />
-                  <div><p className="font-semibold">{a.label ?? "Address"}{a.isDefault ? <span className="ml-2 rounded-full bg-srizoni-green/10 px-2 py-0.5 text-[10px] font-bold text-srizoni-green">Default</span> : null}</p><p>{a.fullName} · {a.phone}</p><p className="text-dash-muted">{a.address}, {a.district}{a.division ? `, ${a.division}` : ""}</p></div>
+                  <div><p className="font-semibold">{a.label ?? "Address"}{a.isDefault ? <span className="ml-2 rounded-full bg-srizoni-green/10 px-2 py-0.5 text-[10px] font-bold text-dash-success">Default</span> : null}</p><p>{a.fullName} · {a.phone}</p><p className="text-dash-muted">{a.address}, {a.district}{a.division ? `, ${a.division}` : ""}</p></div>
                 </li>
               ))}
             </ul>

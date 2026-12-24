@@ -19,7 +19,7 @@ export default function SellerActions({ id, status, commission }: { id: number; 
   const btn = "inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-bold disabled:opacity-50 max-md:h-11";
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
-      {status !== "approved" ? <button disabled={busy} onClick={() => patch({ status: "approved" })} className={`${btn} bg-dash-success text-white`}>Approve</button> : null}
+      {status !== "approved" ? <button disabled={busy} onClick={() => patch({ status: "approved" })} className={`${btn} bg-dash-success text-dash-on-fill`}>Approve</button> : null}
       {status !== "suspended" ? <button disabled={busy} onClick={() => patch({ status: "suspended" })} className={`${btn} border border-dash-danger/30 text-dash-danger hover:bg-dash-danger-soft`}>Suspend</button> : null}
       <span className="flex items-center gap-1">
         <input aria-label="Commission percent" type="number" min="0" max="50" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} className="h-9 w-16 rounded-xl border border-dash-line px-2 text-[13px] max-md:h-11" />

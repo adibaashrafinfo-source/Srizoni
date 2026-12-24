@@ -40,13 +40,13 @@ export default function ConfirmDelete({ endpoint, name, title, message, done = "
   return (
     <>
       <button ref={opener} type="button" onClick={() => setOpen(true)} aria-label={`Delete ${name}`} title="Delete"
-        className={compact ? "grid h-9 w-9 max-md:h-11 max-md:w-11 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-pink/10 hover:text-srizoni-pink" : "inline-flex items-center gap-1.5 rounded-full border border-srizoni-pink/40 px-4 py-2 text-[13px] font-bold text-srizoni-pink hover:bg-srizoni-pink/5"}>
+        className={compact ? "grid h-9 w-9 max-md:h-11 max-md:w-11 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-pink/10 hover:text-dash-danger" : "inline-flex h-11 items-center gap-1.5 rounded-xl border border-dash-danger/30 bg-dash-surface px-4 text-[14px] font-bold text-dash-danger hover:bg-dash-danger-soft sm:h-10"}>
         <Trash2 aria-hidden="true" className="h-4 w-4" />{compact ? null : "Delete"}
       </button>
       {open ? (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-black/40 p-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-msg" className="w-full max-w-sm rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 shadow-2xl">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-srizoni-pink/10 text-srizoni-pink"><Trash2 aria-hidden="true" className="h-5 w-5" /></span>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-srizoni-pink/10 text-dash-danger"><Trash2 aria-hidden="true" className="h-5 w-5" /></span>
             <h2 id="del-title" className="mt-3 text-lg font-extrabold text-dash-ink">{title}</h2>
             <p id="del-msg" className="mt-1 text-[13px] text-dash-muted">{message}</p>
             <div className="mt-5 flex justify-end gap-2">

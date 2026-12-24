@@ -18,7 +18,7 @@ export function CreatePayoutButton({ sellerId }: { sellerId: number }) {
     show("Payout created");
     router.refresh();
   }
-  return <button disabled={busy} onClick={go} className="inline-flex h-9 items-center rounded-xl bg-dash-cta px-4 text-[13px] font-bold text-white hover:bg-dash-cta-dark disabled:opacity-50 max-md:h-11">Create payout</button>;
+  return <button disabled={busy} onClick={go} className="inline-flex h-9 items-center rounded-xl bg-dash-cta px-4 text-[13px] font-bold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-50 max-md:h-11">Create payout</button>;
 }
 
 export function MarkPaidForm({ id }: { id: number }) {
@@ -40,7 +40,7 @@ export function MarkPaidForm({ id }: { id: number }) {
     <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
       <select aria-label="Payment method" value={method} onChange={(e) => setMethod(e.target.value)} className="h-9 rounded-xl border border-dash-line bg-dash-surface px-2 text-[13px] max-md:h-11">{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
       <input aria-label="Transaction reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Transaction ID" maxLength={191} className="h-9 w-40 rounded-xl border border-dash-line px-2 text-[13px] max-md:h-11" />
-      <button disabled={busy || reference.trim().length < 3} onClick={go} className="inline-flex h-9 items-center rounded-xl bg-dash-success px-3 text-[13px] font-bold text-white disabled:opacity-50 max-md:h-11">Mark paid</button>
+      <button disabled={busy || reference.trim().length < 3} onClick={go} className="inline-flex h-9 items-center rounded-xl bg-dash-success px-3 text-[13px] font-bold text-dash-on-fill disabled:opacity-50 max-md:h-11">Mark paid</button>
     </div>
   );
 }

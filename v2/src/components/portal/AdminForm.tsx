@@ -48,7 +48,7 @@ export default function AdminForm({ endpoint, fields, kind, submitLabel, title }
           )}
         </label>
       ))}
-      <div className="flex items-end"><button disabled={busy} className="inline-flex h-11 items-center rounded-xl bg-dash-cta px-6 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60 sm:h-10">{busy ? "Saving…" : submitLabel}</button></div>
+      <div className="flex items-end"><button disabled={busy} className="inline-flex h-11 items-center rounded-xl bg-dash-cta px-6 text-sm font-bold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-60 sm:h-10">{busy ? "Saving…" : submitLabel}</button></div>
     </form>
   );
 }

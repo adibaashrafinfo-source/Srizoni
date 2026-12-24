@@ -59,7 +59,8 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
   }
 
   return (
-    <form onSubmit={save} className="space-y-5">
+    <form onSubmit={save} className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="min-w-0 space-y-5">
       <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
         <h2 className="mb-3 text-base font-extrabold text-dash-ink">Top announcement bar</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -107,7 +108,7 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
         <div className="space-y-4">
           {c.hero.map((s, i) => (
             <div key={i} className="rounded-xl border border-dash-line shadow-dash-xs p-3">
-              <div className="mb-2 flex items-center justify-between"><strong className="text-sm">Slide {i + 1}</strong>{c.hero.length > 1 ? <button type="button" onClick={() => setC({ ...c, hero: c.hero.filter((_, j) => j !== i) })} className="text-xs font-semibold text-srizoni-pink underline">Remove slide</button> : null}</div>
+              <div className="mb-2 flex items-center justify-between"><strong className="text-sm">Slide {i + 1}</strong>{c.hero.length > 1 ? <button type="button" onClick={() => setC({ ...c, hero: c.hero.filter((_, j) => j !== i) })} className="text-xs font-semibold text-dash-danger underline">Remove slide</button> : null}</div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Headline" value={s.title} onChange={(v) => setSlide(i, "title", v)} />
                 <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Sub-line (optional)</span><input className={input} value={s.subtitle} maxLength={120} onChange={(e) => setSlide(i, "subtitle", e.target.value)} /></label>
@@ -142,10 +143,50 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
         </div>
       </section>
 
-      <div className="flex gap-3">
-        <button disabled={busy} className="rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
-        <button type="button" disabled={busy} onClick={reset} className="rounded-full border border-dash-accent px-6 py-2.5 text-sm font-bold text-dash-accent hover:bg-dash-subtle disabled:opacity-60">Reset to defaults</button>
+      <div className="sticky bottom-3 z-10 flex flex-wrap gap-3 rounded-2xl border border-dash-line bg-dash-surface/95 p-3 shadow-dash-lg backdrop-blur">
+        <button disabled={busy} className="h-11 rounded-xl bg-dash-cta px-6 text-sm font-bold text-dash-on-fill hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
+        <button type="button" disabled={busy} onClick={reset} className="h-11 rounded-xl border border-dash-line px-6 text-sm font-bold text-dash-accent hover:bg-dash-subtle disabled:opacity-60">Reset to defaults</button>
       </div>
+      </div>
+      <Preview c={c} />
     </form>
+  );
+}
+
+const THEME: Record<string, string> = { navy: "from-srizoni-navy to-srizoni-blue", orange: "from-srizoni-orange to-srizoni-pink", green: "from-srizoni-green to-srizoni-navy", pink: "from-srizoni-pink to-srizoni-orange" };
+
+/** A small live picture of the shop's top area, redrawn as the admin types (nothing is saved until Save). */
+function Preview({ c }: { c: SiteContent }) {
+  const [i, setI] = useState(0);
+  const n = Math.min(i, c.hero.length - 1);
+  const s = c.hero[n];
+  const a = c.announcement;
+  return (
+    <aside aria-label="Live preview" className="hidden xl:block">
+      <div className="sticky top-24 space-y-2">
+        <p className="text-[13px] font-semibold text-dash-muted">Live preview · not saved yet</p>
+        <div className="overflow-hidden rounded-2xl border border-dash-line bg-srizoni-bg text-srizoni-ink shadow-dash-sm" aria-hidden="true">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-srizoni-navy px-3 py-2 text-[10px] text-white">
+            <span><b className="text-srizoni-mint">{a.shipBold}</b> {a.shipRest}</span><span><b className="text-srizoni-gold">{a.adjustBold}</b> {a.adjustRest}</span>
+            <span className="ml-auto flex gap-1"><span className="rounded-full border border-white/60 px-2 py-0.5">{a.sellLabel}</span><span className="rounded-full bg-srizoni-orange px-2 py-0.5 font-bold">{a.joinLabel}</span></span>
+          </div>
+          <div className="flex items-center gap-2 bg-white px-3 py-2"><span className="text-[13px] font-extrabold text-srizoni-navy">Srizoni</span><span className="h-6 flex-1 rounded-full border border-srizoni-navy/40" /></div>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 bg-srizoni-green px-3 py-1.5 text-[10px] font-semibold text-white"><span>{c.trust.title}</span>{c.trust.items.map((t, k) => <span key={k}>· {t}</span>)}</div>
+          <div className="p-3">
+            {s ? (
+              <div className={`relative flex min-h-[120px] overflow-hidden rounded-xl bg-gradient-to-r text-white ${THEME[s.theme] ?? THEME.navy}`}>
+                {s.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover object-right" /> : null}
+                {s.image ? <span className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent" /> : null}
+                <div className="relative max-w-[60%] p-3"><p className="text-[15px] font-extrabold leading-tight">{s.title}</p>{s.subtitle ? <p className="mt-0.5 text-[10px]">{s.subtitle}</p> : null}<span className="mt-2 inline-block rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-srizoni-navy">{s.cta}</span></div>
+              </div>
+            ) : null}
+            <div className="mt-3 rounded-xl bg-white p-2.5 text-[11px]"><b>{c.payLater.title}</b> <span className="ml-1 inline-flex gap-1">{c.payLater.methods.map((m) => <span key={m} className="rounded bg-srizoni-bg px-1.5">{m}</span>)}</span></div>
+          </div>
+        </div>
+        {c.hero.length > 1 ? (
+          <div className="flex flex-wrap gap-1.5">{c.hero.map((h, k) => <button key={k} type="button" onClick={() => setI(k)} aria-pressed={k === n} className={`h-9 rounded-xl px-3 text-[12px] font-semibold ${k === n ? "bg-dash-accent text-dash-on-fill" : "border border-dash-line hover:bg-dash-subtle"}`}>Slide {k + 1}</button>)}</div>
+        ) : null}
+      </div>
+    </aside>
   );
 }

@@ -31,7 +31,7 @@ export default async function AdminReturns({ searchParams }: { searchParams: { s
               <li key={r.id} className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 md:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2"><b>{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></div>
-                  <b className="text-srizoni-orange">{r.resolution === "refund" ? formatPrice(Number(r.refundAmount)) : "Replacement"}</b>
+                  <b className="text-dash-warning">{r.resolution === "refund" ? formatPrice(Number(r.refundAmount)) : "Replacement"}</b>
                 </div>
                 <p className="mt-1 text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</p>
                 <p className="text-[12px] text-dash-muted">{r.user.name} ({r.user.email}) → {r.seller.shopName} · Order {r.orderItem.order.orderNumber} ({r.orderItem.order.paymentMethod.toUpperCase()}) · <LocalDate value={r.createdAt} /></p>

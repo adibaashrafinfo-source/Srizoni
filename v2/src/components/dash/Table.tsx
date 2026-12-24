@@ -47,11 +47,11 @@ export function ListCard({ toolbar, children, footer }: { toolbar?: React.ReactN
 /** Filter links with counts (status, role ...). The current one carries aria-current. */
 export function FilterTabs({ label, items }: { label: string; items: { key: string; label: string; href: string; count?: number; active: boolean; alert?: boolean }[] }) {
   return (
-    <nav aria-label={label} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+    <nav aria-label={label} className="no-scrollbar relative -mx-1 flex gap-1.5 overflow-x-auto px-1">
       {items.map((t) => (
-        <Link key={t.key} href={t.href} aria-current={t.active ? "page" : undefined} className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition-colors max-sm:h-11 ${t.active ? "bg-dash-accent text-white hover:text-white" : "text-dash-ink hover:bg-dash-subtle hover:text-dash-ink"}`}>
+        <Link key={t.key} href={t.href} aria-current={t.active ? "page" : undefined} className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition-colors max-sm:h-11 ${t.active ? "bg-dash-accent text-dash-on-fill hover:text-dash-on-fill" : "text-dash-ink hover:bg-dash-subtle hover:text-dash-ink"}`}>
           {t.label}
-          {t.count !== undefined ? <span className={`rounded-full px-1.5 text-[11px] font-bold ${t.active ? "bg-white text-dash-accent" : t.alert && t.count > 0 ? "bg-dash-cta text-white" : "bg-dash-subtle text-dash-muted"}`}>{t.count}</span> : null}
+          {t.count !== undefined ? <span className={`rounded-full px-1.5 text-[11px] font-bold ${t.active ? "bg-dash-surface text-dash-accent" : t.alert && t.count > 0 ? "bg-dash-cta text-dash-on-fill" : "bg-dash-subtle text-dash-muted"}`}>{t.count}</span> : null}
         </Link>
       ))}
     </nav>

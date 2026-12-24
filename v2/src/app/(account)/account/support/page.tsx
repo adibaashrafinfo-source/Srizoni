@@ -11,7 +11,7 @@ export default async function SupportPage({ searchParams }: { searchParams: { to
   // The badge on "Contact us" counts messages this shopper sent that nobody has answered yet.
   const open = me ? await db.contactMessage.count({ where: { email: me.email, handledAt: null } }) : 0;
   return (
-    <div className="mx-auto max-w-3xl rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-7">
+    <div className="mx-auto max-w-3xl rounded-3xl bg-dash-surface p-4 shadow-sm ring-1 ring-black/5 sm:p-7">
       <h1 className="sr-only">Help &amp; support</h1>
       <HelpCenter initialTopic={topicOf(typeof searchParams.topic === "string" ? searchParams.topic : undefined)} />
       <SupportShortcuts unread={open} />

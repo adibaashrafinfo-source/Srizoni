@@ -30,7 +30,7 @@ export default async function ReturnsPage() {
         <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-8 text-center">
           <p className="font-bold text-dash-ink">No returns yet</p>
           <p className="mt-1 text-sm text-dash-muted">Open a delivered order and choose <b>Return item</b> next to the product.</p>
-          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-white hover:text-white">See delivered orders</Link>
+          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-dash-on-fill hover:text-dash-on-fill">See delivered orders</Link>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -46,7 +46,7 @@ export default async function ReturnsPage() {
                     <span className="mt-0.5 line-clamp-1 block text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</span>
                     <span className="block text-[12px] text-dash-muted">{reasonLabel(r.reason)} · Order {r.orderItem.order.orderNumber} · <LocalDate value={r.createdAt} /></span>
                   </span>
-                  <span className="hidden text-right sm:block"><span className="block text-[11px] text-dash-muted">{r.resolution === "refund" ? "Refund" : "Replacement"}</span><b className="text-srizoni-orange">{formatPrice(Number(r.refundAmount))}</b></span>
+                  <span className="hidden text-right sm:block"><span className="block text-[11px] text-dash-muted">{r.resolution === "refund" ? "Refund" : "Replacement"}</span><b className="text-dash-warning">{formatPrice(Number(r.refundAmount))}</b></span>
                 </Link>
               </li>
             );

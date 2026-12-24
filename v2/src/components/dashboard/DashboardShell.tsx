@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { btn } from "@/components/dash/ui";
 import { signOut } from "next-auth/react";
 import {
-  Bell, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
+  Bell, Monitor, Moon, Sun, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
 } from "lucide-react";
 
 export type Variant = "admin" | "seller" | "customer";
@@ -116,6 +116,8 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
   const all = groups.flatMap((g) => g.items);
   const [open, setOpen] = useState(false);
   const [mini, setMini] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark" | "system">("light");
+  const [dark, setDark] = useState(false);
   const [findOpen, setFindOpen] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
@@ -129,7 +131,22 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
   const alerts = ALERTS[variant].map((a) => ({ ...a, n: counts[a.key] ?? 0 })).filter((a) => a.n > 0);
   const alertTotal = alerts.reduce((n, a) => n + a.n, 0);
 
-  useEffect(() => { try { setMini(localStorage.getItem("srz_dash_mini") === "1"); } catch { /* storage off */ } }, []);
+  useEffect(() => {
+    try {
+      setMini(localStorage.getItem("srz_dash_mini") === "1");
+      const t = localStorage.getItem("srz_dash_theme");
+      if (t === "dark" || t === "system") setTheme(t);
+    } catch { /* storage off */ }
+  }, []);
+  // "System" follows the device setting and changes with it.
+  useEffect(() => {
+    if (theme !== "system") { setDark(theme === "dark"); return; }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const on = () => setDark(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [theme]);
+  function pickTheme(t: "light" | "dark" | "system") { setTheme(t); try { localStorage.setItem("srz_dash_theme", t); } catch { /* storage off */ } }
   useEffect(() => { setOpen(false); setFindOpen(false); }, [path]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -159,8 +176,8 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
   const search = SEARCH[variant];
   const iconBtn = "relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-dash-line bg-dash-surface text-dash-ink hover:bg-dash-subtle";
   return (
-    <div data-role={variant} className={`dash min-h-screen bg-dash-canvas text-dash-ink ${mini ? "lg:pl-[84px]" : "lg:pl-[264px]"}`}>
-      {open ? <div className="fixed inset-0 z-40 bg-dash-ink/50 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
+    <div data-role={variant} data-theme={dark ? "dark" : "light"} className={`dash min-h-screen bg-dash-canvas text-dash-ink ${mini ? "lg:pl-[84px]" : "lg:pl-[264px]"}`}>
+      {open ? <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
       <aside
         id="dash-nav"
         aria-label={meta.name}
@@ -188,7 +205,7 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
                       <Link ref={i.href === meta.home ? firstLink : undefined} href={i.href} title={mini ? i.label : undefined} aria-current={on ? "page" : undefined} className={`group relative flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] transition-colors lg:h-10 ${mini ? "lg:justify-center lg:px-0" : ""} ${on ? "bg-dash-accent-soft font-bold text-dash-accent hover:text-dash-accent" : "font-medium text-dash-ink/85 hover:bg-dash-subtle hover:text-dash-ink"}`}>
                         <Icon size={18} className={on ? "text-dash-accent" : "text-dash-muted group-hover:text-dash-ink"} aria-hidden="true" />
                         <span className={`flex-1 truncate ${hide}`}>{i.label}</span>
-                        {n > 0 ? <span className={`min-w-[22px] rounded-full bg-dash-cta px-1.5 py-0.5 text-center text-[11px] font-extrabold text-white ${mini ? "lg:absolute lg:right-1.5 lg:top-1 lg:min-w-[18px] lg:px-1 lg:text-[10px]" : ""}`} aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
+                        {n > 0 ? <span className={`min-w-[22px] rounded-full bg-dash-cta px-1.5 py-0.5 text-center text-[11px] font-extrabold text-dash-on-fill ${mini ? "lg:absolute lg:right-1.5 lg:top-1 lg:min-w-[18px] lg:px-1 lg:text-[10px]" : ""}`} aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
                       </Link>
                     </li>
                   );
@@ -205,6 +222,11 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
           <div className={`mt-2 grid gap-2 text-[13px] font-semibold ${mini ? "lg:grid-cols-1" : "grid-cols-2"}`}>
             <a href="/" title={variant === "admin" ? "View shop" : "Back to shop"} {...(variant === "admin" ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-dash-line text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">{variant === "admin" ? <ExternalLink size={15} aria-hidden="true" /> : <Store size={15} aria-hidden="true" />}<span className={hide}>{variant === "admin" ? "View shop" : "Back to shop"}</span></a>
             <button type="button" title="Sign out" onClick={() => signOut({ callbackUrl: "/" })} className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-dash-line hover:bg-dash-subtle"><LogOut size={15} aria-hidden="true" /><span className={hide}>Sign out</span></button>
+          </div>
+          <div role="radiogroup" aria-label="Theme" className={`mt-2 flex rounded-xl border border-dash-line p-1 ${mini ? "lg:flex-col" : ""}`}>
+            {([["light", Sun, "Light"], ["dark", Moon, "Dark"], ["system", Monitor, "System"]] as const).map(([k, Icon, label]) => (
+              <button key={k} type="button" role="radio" aria-checked={theme === k} title={label} onClick={() => pickTheme(k)} className={`flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold ${theme === k ? "bg-dash-accent-soft text-dash-accent" : "text-dash-muted hover:bg-dash-subtle hover:text-dash-ink"}`}><Icon size={14} aria-hidden="true" /><span className={hide}>{label}</span></button>
+            ))}
           </div>
           <button type="button" onClick={toggleMini} aria-label={mini ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={mini} className="mt-2 hidden h-9 w-full items-center justify-center gap-1.5 rounded-xl text-[12px] font-semibold text-dash-muted hover:bg-dash-subtle hover:text-dash-ink lg:flex">
             {mini ? <ChevronsRight size={16} aria-hidden="true" /> : <><ChevronsLeft size={16} aria-hidden="true" />Collapse</>}

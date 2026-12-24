@@ -44,14 +44,14 @@ export default async function AccountPage() {
         <section aria-label="Parcels on the way" className="overflow-hidden rounded-2xl bg-gradient-to-br from-srizoni-orange-dark to-srizoni-orange text-white shadow-dash-sm">
           {shipped.map((o, k) => (
             <Link key={o.orderNumber} href={`/account/orders/${o.orderNumber}`} className={`flex flex-wrap items-center gap-4 p-5 text-white hover:text-white ${k ? "border-t border-white/20" : ""}`}>
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><Truck size={22} aria-hidden="true" /></span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-dash-surface/15"><Truck size={22} aria-hidden="true" /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-semibold text-white/90">{k === 0 ? "On its way to you" : "Also on the way"}</p>
                 <p className="text-[18px] font-extrabold leading-tight">{o.estimatedDelivery ? <>Arriving <LocalDate value={o.estimatedDelivery} /></> : "Shipped"}</p>
                 <p className="truncate text-[13px] text-white/90">{o.orderNumber} · {o.courier ?? "Courier"}{o.trackingNumber ? ` · ${o.trackingNumber}` : ""}</p>
-                <ol aria-label="Progress" className="mt-3 flex max-w-md gap-1.5">{STEPS.map((st, i) => <li key={st} className="flex-1"><span className={`block h-1.5 rounded-full ${i < 3 ? "bg-white" : "bg-white/30"}`} /><span className="mt-1 block text-[11px] text-white/90">{st}</span></li>)}</ol>
+                <ol aria-label="Progress" className="mt-3 flex max-w-md gap-1.5">{STEPS.map((st, i) => <li key={st} className="flex-1"><span className={`block h-1.5 rounded-full ${i < 3 ? "bg-dash-surface" : "bg-dash-surface/30"}`} /><span className="mt-1 block text-[11px] text-white/90">{st}</span></li>)}</ol>
               </div>
-              <span className="inline-flex h-10 items-center gap-1 rounded-xl bg-white px-4 text-[13px] font-bold text-srizoni-orange-dark">Track live<ChevronRight size={15} aria-hidden="true" /></span>
+              <span className="inline-flex h-10 items-center gap-1 rounded-xl bg-dash-surface px-4 text-[13px] font-bold text-dash-warning">Track live<ChevronRight size={15} aria-hidden="true" /></span>
             </Link>
           ))}
         </section>
@@ -72,7 +72,7 @@ export default async function AccountPage() {
             const n = t.key === "all" ? orders.length : orders.filter((o) => tabOf(o.status) === t.key).length;
             return (
               <li key={t.key}><Link href={t.key === "all" ? "/account/orders" : `/account/orders?tab=${t.key}`} className="relative flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-dash-ink hover:bg-dash-subtle hover:text-dash-accent">
-                <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-dash-accent-soft text-dash-accent"><Icon size={22} aria-hidden="true" />{n > 0 && t.key !== "all" ? <span className="absolute -right-2 -top-2 min-w-[18px] rounded-full bg-dash-ink px-1 text-[10px] font-extrabold leading-[18px] text-white">{n}</span> : null}</span>
+                <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-dash-accent-soft text-dash-accent"><Icon size={22} aria-hidden="true" />{n > 0 && t.key !== "all" ? <span className="absolute -right-2 -top-2 min-w-[18px] rounded-full bg-dash-cta px-1 text-[10px] font-extrabold leading-[18px] text-dash-on-fill">{n}</span> : null}</span>
                 <span className="text-[11px] font-semibold leading-tight sm:text-[13px]">{t.label}</span>
               </Link></li>
             );
@@ -109,10 +109,10 @@ export default async function AccountPage() {
         <Link href="/account/support" className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 text-dash-ink hover:shadow-dash-sm"><span className="grid h-10 w-10 place-items-center rounded-xl bg-dash-info-soft text-dash-info"><CircleHelp size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold">Help &amp; support</span></Link>
         <Link href="/account/wishlist" className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 text-dash-ink hover:shadow-dash-sm"><span className="grid h-10 w-10 place-items-center rounded-xl bg-dash-danger-soft text-dash-danger"><Heart size={20} aria-hidden="true" /></span><span className="text-[14px] font-semibold"><T k="My wishlist" /></span></Link>
         <div className="flex items-center gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-dash-success-soft text-dash-success"><PackageCheck size={20} aria-hidden="true" /></span>
-          {seller ? <span className="text-[13px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold"><T k="Seller dashboard" /></Link> : <span className="font-semibold text-srizoni-orange"><T k={seller.status === "pending" ? "awaiting approval" : "suspended"} /></span>}</span> : <Link href="/sell" className="text-[14px] font-semibold"><T k="Open your shop" /></Link>}
+          {seller ? <span className="text-[13px]"><b>{seller.shopName}</b> — {seller.status === "approved" ? <Link href="/seller" className="font-semibold"><T k="Seller dashboard" /></Link> : <span className="font-semibold text-dash-warning"><T k={seller.status === "pending" ? "awaiting approval" : "suspended"} /></span>}</span> : <Link href="/sell" className="text-[14px] font-semibold"><T k="Open your shop" /></Link>}
         </div>
       </section>
-      <p className="text-center text-[13px] text-dash-muted"><Link href="/privacy" className="font-semibold"><T k="Privacy policy" /></Link> · <Link href="/account/delete" className="font-semibold text-srizoni-pink"><T k="Delete my account" /></Link></p>
+      <p className="text-center text-[13px] text-dash-muted"><Link href="/privacy" className="font-semibold"><T k="Privacy policy" /></Link> · <Link href="/account/delete" className="font-semibold text-dash-danger"><T k="Delete my account" /></Link></p>
     </div>
   );
 }

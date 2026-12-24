@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import NewProductForm from "@/components/portal/NewProductForm";
 import ConfirmDelete from "@/components/portal/ConfirmDelete";
+import PageHeader from "@/components/dash/PageHeader";
+import { btn } from "@/components/dash/ui";
 
 export const metadata = { title: "Edit product" };
 
@@ -17,15 +19,11 @@ export default async function AdminEditProduct({ params }: { params: { id: strin
   ]);
   if (!p) notFound();
   return (
-    <div className="max-w-3xl">
-      <Link href="/admin/products" className="text-[13px] font-semibold text-dash-accent">← Products</Link>
-      <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">Edit product</h1><p className="text-[13px] text-dash-muted">{p.seller.shopName} · ID {p.id}</p></div>
-        <div className="flex gap-2">
-          <Link href={`/product/${p.slug}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-full border border-dash-accent px-4 py-2 text-[13px] font-bold text-dash-accent hover:bg-srizoni-navy/5"><Eye aria-hidden="true" className="h-4 w-4" />View in shop</Link>
-          <ConfirmDelete endpoint={`/api/admin/products/${p.id}`} name={p.title} title="Delete this product?" message={`"${p.title}" will be removed from the shop for good. A product that has orders can't be deleted; hide it instead.`} done="Product deleted" afterHref="/admin/products" />
-        </div>
-      </div>
+    <div>
+      <PageHeader back={{ href: "/admin/products", label: "Products" }} title="Edit product" description={`${p.seller.shopName} · ID ${p.id}`} actions={<>
+        <Link href={`/product/${p.slug}`} target="_blank" className={btn("secondary")}><Eye aria-hidden="true" className="h-4 w-4" />View in shop</Link>
+        <ConfirmDelete endpoint={`/api/admin/products/${p.id}`} name={p.title} title="Delete this product?" message={`"${p.title}" will be removed from the shop for good. A product that has orders can't be deleted; hide it instead.`} done="Product deleted" afterHref="/admin/products" />
+      </>} />
       <NewProductForm
         categories={cats.filter((c) => c.parentId !== null).map((c) => ({ id: c.id, label: `${c.parent?.name} › ${c.name}` }))}
         initial={{

@@ -7,13 +7,13 @@ const WHO: Record<string, string> = { customer: "Customer", seller: "Seller", ad
 export default function ReturnTimeline({ events }: { events: Ev[] }) {
   const list = [...events].reverse();
   return (
-    <ol className="relative space-y-4 border-l-2 border-[#e5e7eb] pl-5" aria-label="Return history">
+    <ol className="relative space-y-4 border-l-2 border-dash-line pl-5" aria-label="Return history">
       {list.map((e, i) => (
         <li key={`${e.createdAt.toISOString()}-${i}`} className="relative">
-          <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white ${i === 0 ? "bg-srizoni-green" : "bg-[#cbd5e1]"}`} aria-hidden="true" />
+          <span className={`absolute -left-[27px] top-1 h-3 w-3 rounded-full ring-4 ring-white ${i === 0 ? "bg-srizoni-green" : "bg-dash-line"}`} aria-hidden="true" />
           <p className="text-[14px] font-semibold text-dash-ink">{STATUS_INFO[e.status as ReturnStatusKey]?.label ?? e.status} <span className="text-[12px] font-normal text-dash-muted">· {WHO[e.actor] ?? e.actor}</span></p>
           {e.note ? <p className="mt-0.5 text-[13px] text-dash-muted">{e.note}</p> : null}
-          <p className="text-[12px] text-srizoni-faint">{e.createdAt.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" })}</p>
+          <p className="text-[12px] text-dash-muted">{e.createdAt.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" })}</p>
         </li>
       ))}
     </ol>
@@ -35,8 +35,8 @@ export function ReturnSteps({ status, returnRequired = true }: { status: string;
         const now = status !== "closed" && i === cur;
         return (
           <li key={s} className="relative text-center" aria-current={now ? "step" : undefined}>
-            {i > 0 ? <span className={`absolute right-1/2 top-4 h-1 w-full ${done || now ? "bg-srizoni-green" : "bg-[#e5e7eb]"}`} aria-hidden="true" /> : null}
-            <span className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-[12px] font-extrabold ring-4 ring-white ${done ? "bg-srizoni-green text-white" : now ? "bg-dash-accent text-white" : "bg-dash-subtle text-srizoni-faint"}`}>{done ? "✓" : i + 1}</span>
+            {i > 0 ? <span className={`absolute right-1/2 top-4 h-1 w-full ${done || now ? "bg-srizoni-green" : "bg-dash-line"}`} aria-hidden="true" /> : null}
+            <span className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-[12px] font-extrabold ring-4 ring-white ${done ? "bg-srizoni-green text-dash-on-fill" : now ? "bg-dash-accent text-dash-on-fill" : "bg-dash-subtle text-dash-muted"}`}>{done ? "✓" : i + 1}</span>
             <span className={`mt-1 block text-[11px] leading-tight sm:text-[12px] ${done || now ? "font-bold text-dash-ink" : "text-dash-muted"}`}>{s}</span>
           </li>
         );
