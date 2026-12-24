@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 
-const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
+const input = "w-full rounded-lg border border-dash-line px-3 py-2 text-sm outline-none focus:border-dash-accent";
 
 export default function CategoryForm({ parents }: { parents: { id: number; name: string }[] }) {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function CategoryForm({ parents }: { parents: { id: number; name:
       <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Name</span><input className={input} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} required minLength={2} /></label>
       <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Parent (blank = top level)</span><select className={input} value={v.parentId} onChange={(e) => setV({ ...v, parentId: e.target.value })}><option value="">— Top level —</option>{parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label><span className="mb-1 block text-xs font-semibold text-dash-muted">Icon</span><select className={input} value={v.icon} onChange={(e) => setV({ ...v, icon: e.target.value })}><option value="">— Default —</option>{CATEGORY_ICON_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
-      <div className="flex items-end gap-3"><label className="w-24"><span className="mb-1 block text-xs font-semibold text-dash-muted">Order</span><input className={input} type="number" min={0} value={v.sortOrder} onChange={(e) => setV({ ...v, sortOrder: e.target.value })} /></label><button disabled={busy} className="rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : "Add"}</button></div>
+      <div className="flex items-end gap-3"><label className="w-24"><span className="mb-1 block text-xs font-semibold text-dash-muted">Order</span><input className={input} type="number" min={0} value={v.sortOrder} onChange={(e) => setV({ ...v, sortOrder: e.target.value })} /></label><button disabled={busy} className="rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : "Add"}</button></div>
     </form>
   );
 }

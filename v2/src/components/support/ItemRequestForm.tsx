@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-const field = "w-full rounded-xl border border-[#ddd] bg-white px-3.5 py-3 text-[14px] outline-none focus:border-srizoni-navy";
+const field = "w-full rounded-xl border border-dash-line bg-white px-3.5 py-3 text-[14px] outline-none focus:border-dash-accent";
 
 /** "Request an item": tell us a product you could not find. It reaches the team through the same inbox as the Contact form. */
 export default function ItemRequestForm({ name, email, phone }: { name: string; email: string; phone: string }) {
@@ -24,7 +24,7 @@ export default function ItemRequestForm({ name, email, phone }: { name: string; 
       <label className="block"><span className="mb-1 block text-[13px] font-bold">Details</span><textarea className={field} rows={4} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} maxLength={1500} required minLength={10} placeholder="Brand, size, colour, how many, your budget…" /></label>
       <label className="block"><span className="mb-1 block text-[13px] font-bold">Link to a similar product (optional)</span><input className={field} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} maxLength={300} inputMode="url" /></label>
       {error ? <p role="alert" className="text-[13px] font-semibold text-srizoni-pink">{error}</p> : null}
-      <button disabled={state === "busy"} className="rounded-full bg-srizoni-orange px-8 py-3 text-sm font-extrabold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{state === "busy" ? "Sending…" : "Send request"}</button>
+      <button disabled={state === "busy"} className="rounded-full bg-dash-cta px-8 py-3 text-sm font-extrabold text-white hover:bg-dash-cta-dark disabled:opacity-60">{state === "busy" ? "Sending…" : "Send request"}</button>
     </form>
   );
 }

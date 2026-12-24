@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 import { DIVISIONS, MAX_ADDRESSES, type SavedAddress } from "@/lib/address";
 
-const field = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-[14px] outline-none focus:border-srizoni-navy";
+const field = "w-full rounded-lg border border-dash-line px-3 py-2 text-[14px] outline-none focus:border-dash-accent";
 const blank = { label: "Home", fullName: "", phone: "", division: "Dhaka", district: "", address: "", isDefault: false };
 
 export default function AddressBook({ initial }: { initial: SavedAddress[] }) {
@@ -38,20 +38,20 @@ export default function AddressBook({ initial }: { initial: SavedAddress[] }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {initial.map((a) => (
           <li key={a.id} className="rounded-2xl border border-dash-line shadow-dash-xs bg-white p-4 text-[13px]">
-            <div className="mb-1 flex items-center gap-2"><strong className="text-[14px] text-srizoni-navy">{a.label}</strong>{a.isDefault ? <span className="rounded-full bg-srizoni-green/10 px-2 py-0.5 text-[11px] font-bold text-srizoni-green">Default</span> : null}</div>
+            <div className="mb-1 flex items-center gap-2"><strong className="text-[14px] text-dash-accent">{a.label}</strong>{a.isDefault ? <span className="rounded-full bg-srizoni-green/10 px-2 py-0.5 text-[11px] font-bold text-srizoni-green">Default</span> : null}</div>
             <p className="font-semibold">{a.fullName}</p>
             <p className="text-dash-muted">{a.phone}</p>
             <p className="mt-1">{[a.address, a.district, a.division].join(", ")}</p>
             <div className="mt-3 flex flex-wrap gap-3 font-semibold">
-              <button type="button" onClick={() => open(a)} className="text-srizoni-navy underline">Edit</button>
-              {!a.isDefault ? <button type="button" disabled={busy} onClick={() => call(`/api/account/addresses/${a.id}`, "PATCH", { isDefault: true }, "Default address changed")} className="text-srizoni-navy underline">Make default</button> : null}
+              <button type="button" onClick={() => open(a)} className="text-dash-accent underline">Edit</button>
+              {!a.isDefault ? <button type="button" disabled={busy} onClick={() => call(`/api/account/addresses/${a.id}`, "PATCH", { isDefault: true }, "Default address changed")} className="text-dash-accent underline">Make default</button> : null}
               <button type="button" disabled={busy} onClick={() => { if (window.confirm(`Delete the address "${a.label}"?`)) call(`/api/account/addresses/${a.id}`, "DELETE", undefined, "Address deleted"); }} className="text-srizoni-pink underline">Delete</button>
             </div>
           </li>
         ))}
       </ul>
       {editing === null ? (
-        initial.length < MAX_ADDRESSES ? <button type="button" onClick={() => open()} className="rounded-full bg-srizoni-orange px-5 py-2 text-[13px] font-bold text-white">+ Add new address</button> : <p className="text-[13px] text-dash-muted">You have saved {MAX_ADDRESSES} addresses, the maximum. Delete one to add another.</p>
+        initial.length < MAX_ADDRESSES ? <button type="button" onClick={() => open()} className="rounded-full bg-dash-cta px-5 py-2 text-[13px] font-bold text-white">+ Add new address</button> : <p className="text-[13px] text-dash-muted">You have saved {MAX_ADDRESSES} addresses, the maximum. Delete one to add another.</p>
       ) : (
         <form onSubmit={save} className="space-y-3 rounded-2xl border border-dash-line shadow-dash-xs bg-white p-5">
           <h2 className="font-bold">{editing === "new" ? "New address" : "Edit address"}</h2>
@@ -65,7 +65,7 @@ export default function AddressBook({ initial }: { initial: SavedAddress[] }) {
           <label className="block"><span className="mb-1 block text-xs font-semibold text-dash-muted">Full address</span><textarea className={field} rows={2} value={f.address} onChange={set("address")} placeholder="House, road, area" /></label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={f.isDefault} onChange={set("isDefault")} className="accent-[#1B3A7D]" /> Use as my default address</label>
           <div className="flex gap-2">
-            <button disabled={busy} className="rounded-full bg-srizoni-orange px-5 py-2 text-[13px] font-bold text-white disabled:opacity-60">Save address</button>
+            <button disabled={busy} className="rounded-full bg-dash-cta px-5 py-2 text-[13px] font-bold text-white disabled:opacity-60">Save address</button>
             <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-[#ccc] px-5 py-2 text-[13px] font-semibold">Cancel</button>
           </div>
         </form>

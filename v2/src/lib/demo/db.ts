@@ -19,7 +19,13 @@ function matches(row: Row, where: Row | undefined): boolean {
     const cell = row[k];
     if (v === null || typeof v !== "object" || v instanceof Date) { if (cell !== v) return false; continue; }
     const o = v as Row;
-    if (!("contains" in o || "equals" in o || "in" in o || "notIn" in o || "not" in o || "gte" in o || "lte" in o || "gt" in o || "lt" in o)) continue; // relation filter: ignored
+    if (!("contains" in o || "equals" in o || "in" in o || "notIn" in o || "not" in o || "gte" in o || "lte" in o || "gt" in o || "lt" in o)) {
+      // Relation filter: applied only when the sample row carries every field it names (e.g. order.status on an
+      // order line); otherwise ignored, so pages keep showing sample data.
+      const nested = cell && typeof cell === "object" && !Array.isArray(cell) ? (cell as Row) : null;
+      if (nested && Object.keys(o).every((key) => key === "OR" || key === "AND" || key in nested) && !matches(nested, o)) return false;
+      continue;
+    }
     if ("contains" in o && !String(cell ?? "").toLowerCase().includes(String(o.contains).toLowerCase())) return false;
     if ("equals" in o && cell !== o.equals) return false;
     if ("in" in o && !(o.in as unknown[]).includes(cell)) return false;
@@ -65,7 +71,7 @@ const sellerItems = Array.from({ length: 22 }, (_, i) => {
   const p = P.filter((x) => x.sellerId === 1)[i % 7];
   const day = (i * 7) % 29;
   const status = day > 8 ? "delivered" : day > 4 ? "shipped" : i % 2 ? "processing" : "pending";
-  return { id: 100 + i, sellerId: 1, quantity: 1 + (i % 3), totalPrice: p.price * (1 + (i % 3)), commissionRate: 3, payoutId: null, product: { id: p.id, title: p.title }, order: { orderNumber: `SRZ-PV${2000 + i}`, createdAt: ago(day), status, shippingAddress: addr } };
+  return { id: 100 + i, sellerId: 1, quantity: 1 + (i % 3), totalPrice: p.price * (1 + (i % 3)), commissionRate: 3, payoutId: null, product: { id: p.id, title: p.title, images: [{ imageUrl: p.image }] }, variant: null, order: { orderNumber: `SRZ-PV${2000 + i}`, createdAt: ago(day), status, paymentMethod: i % 3 ? "cod" : "bkash", paymentStatus: i % 3 ? "pending" : "paid", shippingAddress: addr } };
 });
 
 const users: Row[] = [

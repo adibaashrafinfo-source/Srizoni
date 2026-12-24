@@ -58,7 +58,7 @@ export default async function SellerAnalytics() {
         <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
           <h2 className="mb-3 font-extrabold text-dash-ink">Order status</h2>
           {byStatus.size === 0 ? <p className="text-sm text-dash-muted">No orders in this period yet.</p> : (
-            <ul className="space-y-2 text-[13px]">{Array.from(byStatus.entries()).map(([s, n]) => <li key={s} className="flex items-center gap-3"><span className="w-24 capitalize">{s}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-srizoni-bg"><span className="block h-full rounded-full bg-srizoni-green" style={{ width: `${(n / items.length) * 100}%` }} /></span><b>{n}</b></li>)}</ul>
+            <ul className="space-y-2 text-[13px]">{Array.from(byStatus.entries()).map(([s, n]) => <li key={s} className="flex items-center gap-3"><span className="w-24 capitalize">{s}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-dash-subtle"><span className="block h-full rounded-full bg-srizoni-green" style={{ width: `${(n / items.length) * 100}%` }} /></span><b>{n}</b></li>)}</ul>
           )}
         </section>
       </div>

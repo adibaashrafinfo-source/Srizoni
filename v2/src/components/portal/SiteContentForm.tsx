@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 import { HERO_ARTWORK, HERO_THEMES, MAX_HERO_SLIDES, type FooterColumn, type SiteContent } from "@/lib/site-content";
 
-const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
+const input = "w-full rounded-lg border border-dash-line px-3 py-2 text-sm outline-none focus:border-dash-accent";
 
 function Field({ label, value, onChange, max = 60 }: { label: string; value: string; onChange: (v: string) => void; max?: number }) {
   return <label><span className="mb-1 block text-xs font-semibold text-dash-muted">{label}</span><input className={input} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} required /></label>;
@@ -124,7 +124,7 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
             </div>
           ))}
         </div>
-        {c.hero.length < MAX_HERO_SLIDES ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink", image: "" }] })} className="mt-3 rounded-full border border-srizoni-navy px-4 py-1.5 text-xs font-bold text-srizoni-navy">+ Add slide</button> : null}
+        {c.hero.length < MAX_HERO_SLIDES ? <button type="button" onClick={() => setC({ ...c, hero: [...c.hero, { title: "New offer", subtitle: "", cta: "Shop now", href: "/search", theme: "pink", image: "" }] })} className="mt-3 rounded-full border border-dash-accent px-4 py-1.5 text-xs font-bold text-dash-accent">+ Add slide</button> : null}
       </section>
 
       <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
@@ -143,8 +143,8 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
       </section>
 
       <div className="flex gap-3">
-        <button disabled={busy} className="rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
-        <button type="button" disabled={busy} onClick={reset} className="rounded-full border border-srizoni-navy px-6 py-2.5 text-sm font-bold text-srizoni-navy hover:bg-srizoni-bg disabled:opacity-60">Reset to defaults</button>
+        <button disabled={busy} className="rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
+        <button type="button" disabled={busy} onClick={reset} className="rounded-full border border-dash-accent px-6 py-2.5 text-sm font-bold text-dash-accent hover:bg-dash-subtle disabled:opacity-60">Reset to defaults</button>
       </div>
     </form>
   );

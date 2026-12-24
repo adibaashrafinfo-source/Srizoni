@@ -3,6 +3,9 @@ import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import LocalDate from "@/components/layout/LocalDate";
+import PageHeader from "@/components/dash/PageHeader";
+import { EmptyState, FilterTabs } from "@/components/dash/Table";
+import { Undo2 } from "lucide-react";
 import AdminReturnActions from "@/components/returns/AdminReturnActions";
 import { STATUS_INFO, reasonLabel, type ReturnStatusKey } from "@/lib/returns";
 
@@ -16,12 +19,11 @@ export default async function AdminReturns({ searchParams }: { searchParams: { s
   });
   const todo = all.filter((r) => r.status === "escalated" || r.status === "received");
   const list = searchParams.show === "all" ? all : todo;
-  const tab = (on: boolean) => `rounded-full px-4 py-1.5 text-[13px] font-bold ${on ? "bg-srizoni-navy text-white hover:text-white" : "bg-white text-srizoni-ink ring-1 ring-black/10"}`;
   return (
     <div className="space-y-4">
-      <div><h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">Returns</h1><p className="text-[13px] text-dash-muted">Decide disputes the shopper escalated, and pay refunds once the seller has the item back (or approved a refund without return).</p></div>
-      <div className="flex gap-2"><Link href="/admin/returns" className={tab(searchParams.show !== "all")}>Needs you ({todo.length})</Link><Link href="/admin/returns?show=all" className={tab(searchParams.show === "all")}>All ({all.length})</Link></div>
-      {list.length === 0 ? <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-10 text-center text-sm text-dash-muted">{searchParams.show === "all" ? "No returns yet." : "No disputes or refunds waiting."}</div> : (
+      <PageHeader title="Returns" description="Decide disputes the shopper escalated, and pay refunds once the seller has the item back (or approved a refund without return)." />
+      <FilterTabs label="Filter returns" items={[{ key: "todo", label: "Needs you", href: "/admin/returns", count: todo.length, active: searchParams.show !== "all", alert: true }, { key: "all", label: "All", href: "/admin/returns?show=all", count: all.length, active: searchParams.show === "all" }]} />
+      {list.length === 0 ? <div className="rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs"><EmptyState icon={Undo2} title={searchParams.show === "all" ? "No returns yet" : "No disputes or refunds waiting"} text={searchParams.show === "all" ? undefined : "You will see a return here when a shopper escalates it or a seller confirms the item came back."} /></div> : (
         <ul className="space-y-3">
           {list.map((r) => {
             const info = STATUS_INFO[r.status as ReturnStatusKey];

@@ -18,8 +18,8 @@ export default function CategoryIconSelect({ id, value, name }: { id: number; va
   }
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-srizoni-bg text-srizoni-navy"><CategoryIcon name={v} size={16} /></span>
-      <select aria-label={`Icon for ${name}`} value={v} onChange={(e) => change(e.target.value)} className="rounded-lg border border-[#ddd] px-2 py-1 text-[12px]">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-dash-subtle text-dash-accent"><CategoryIcon name={v} size={16} /></span>
+      <select aria-label={`Icon for ${name}`} value={v} onChange={(e) => change(e.target.value)} className="rounded-lg border border-dash-line px-2 py-1 text-[12px]">
         <option value="">Default</option>
         {CATEGORY_ICON_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>

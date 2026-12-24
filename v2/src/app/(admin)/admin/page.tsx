@@ -81,7 +81,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { days
             { n: sellersPending, label: `seller${sellersPending === 1 ? "" : "s"} waiting for approval`, href: "/admin/sellers", cta: "Open", icon: Store, tone: "info" },
             { n: returnsOpen, label: `return${returnsOpen === 1 ? "" : "s"} to decide or refund`, href: "/admin/returns", cta: "Decide", icon: Undo2, tone: "danger" },
             { n: unread, label: `unanswered message${unread === 1 ? "" : "s"}`, href: "/admin/messages", cta: "Reply", icon: Mail, tone: "info" },
-            { n: outOfStock, label: `product${outOfStock === 1 ? "" : "s"} out of stock`, href: "/admin/products?stock=out", cta: "See", icon: PackageX, tone: "danger" },
+            { n: outOfStock, label: `product${outOfStock === 1 ? "" : "s"} out of stock`, href: "/admin/products?view=out", cta: "See", icon: PackageX, tone: "danger" },
           ]} />
         </section>
       </div>

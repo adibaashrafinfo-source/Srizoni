@@ -8,7 +8,7 @@ export default function UserEditForm({ id, initial }: { id: number; initial: { n
   const show = useToast((s) => s.show);
   const [f, setF] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const field = "w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy";
+  const field = "w-full rounded-lg border border-dash-line px-3 py-2.5 text-sm outline-none focus:border-dash-accent";
   const lab = "mb-1 block text-xs font-semibold text-dash-muted";
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,8 +28,8 @@ export default function UserEditForm({ id, initial }: { id: number; initial: { n
       <label className="block"><span className={lab}>Mobile (optional)</span><input type="tel" className={field} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} maxLength={20} placeholder="01712345678" /></label>
       <p className="text-[12px] text-dash-muted">The customer signs in with this email. Their password is not changed.</p>
       <div className="flex gap-2">
-        <button disabled={busy} className="rounded-full bg-srizoni-orange px-8 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
-        <button type="button" onClick={() => router.back()} className="rounded-full border border-[#ddd] px-6 py-2.5 text-sm font-bold">Cancel</button>
+        <button disabled={busy} className="rounded-full bg-dash-cta px-8 py-2.5 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : "Save changes"}</button>
+        <button type="button" onClick={() => router.back()} className="rounded-full border border-dash-line px-6 py-2.5 text-sm font-bold">Cancel</button>
       </div>
     </form>
   );

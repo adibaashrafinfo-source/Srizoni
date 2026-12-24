@@ -14,14 +14,14 @@ const BUILDERS: Record<"promo" | "deal", (v: Record<string, string>) => object> 
 };
 
 /** Small generic create-form for admin pages; `kind` picks how the raw strings become the API's JSON. */
-export default function AdminForm({ endpoint, fields, kind, submitLabel }: { endpoint: string; fields: FieldDef[]; kind: "promo" | "deal"; submitLabel: string }) {
+export default function AdminForm({ endpoint, fields, kind, submitLabel, title }: { endpoint: string; fields: FieldDef[]; kind: "promo" | "deal"; submitLabel: string; title?: string }) {
   const router = useRouter();
   const show = useToast((s) => s.show);
   // A <select> shows its first option, so the state must start on it too or the form would submit an empty value.
   const initial = () => Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? (f.type === "select" ? f.options?.[0]?.value ?? "" : "")]));
   const [v, setV] = useState<Record<string, string>>(initial);
   const [busy, setBusy] = useState(false);
-  const input = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-sm outline-none focus:border-srizoni-navy";
+  const input = "h-11 w-full rounded-xl border border-dash-line bg-dash-surface px-3 text-sm outline-none focus:border-dash-accent sm:h-10";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,7 +36,8 @@ export default function AdminForm({ endpoint, fields, kind, submitLabel }: { end
   }
 
   return (
-    <form onSubmit={submit} className="mb-5 grid gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <form onSubmit={submit} className="mb-5 grid gap-3 rounded-2xl border border-dash-line bg-dash-surface p-5 shadow-dash-xs sm:grid-cols-2 lg:grid-cols-3">
+      {title ? <h2 className="text-[16px] font-bold sm:col-span-2 lg:col-span-3">{title}</h2> : null}
       {fields.map((f) => (
         <label key={f.name}>
           <span className="mb-1 block text-xs font-semibold text-dash-muted">{f.label}</span>
@@ -47,7 +48,7 @@ export default function AdminForm({ endpoint, fields, kind, submitLabel }: { end
           )}
         </label>
       ))}
-      <div className="flex items-end"><button disabled={busy} className="rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : submitLabel}</button></div>
+      <div className="flex items-end"><button disabled={busy} className="inline-flex h-11 items-center rounded-xl bg-dash-cta px-6 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60 sm:h-10">{busy ? "Saving…" : submitLabel}</button></div>
     </form>
   );
 }

@@ -40,7 +40,7 @@ export default function ConfirmDelete({ endpoint, name, title, message, done = "
   return (
     <>
       <button ref={opener} type="button" onClick={() => setOpen(true)} aria-label={`Delete ${name}`} title="Delete"
-        className={compact ? "grid h-8 w-8 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-pink/10 hover:text-srizoni-pink" : "inline-flex items-center gap-1.5 rounded-full border border-srizoni-pink/40 px-4 py-2 text-[13px] font-bold text-srizoni-pink hover:bg-srizoni-pink/5"}>
+        className={compact ? "grid h-9 w-9 max-md:h-11 max-md:w-11 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-pink/10 hover:text-srizoni-pink" : "inline-flex items-center gap-1.5 rounded-full border border-srizoni-pink/40 px-4 py-2 text-[13px] font-bold text-srizoni-pink hover:bg-srizoni-pink/5"}>
         <Trash2 aria-hidden="true" className="h-4 w-4" />{compact ? null : "Delete"}
       </button>
       {open ? (
@@ -50,7 +50,7 @@ export default function ConfirmDelete({ endpoint, name, title, message, done = "
             <h2 id="del-title" className="mt-3 text-lg font-extrabold text-dash-ink">{title}</h2>
             <p id="del-msg" className="mt-1 text-[13px] text-dash-muted">{message}</p>
             <div className="mt-5 flex justify-end gap-2">
-              <button ref={cancelRef} type="button" onClick={close} className="rounded-full border border-[#ddd] px-5 py-2 text-[13px] font-bold text-srizoni-ink hover:bg-srizoni-bg">Cancel</button>
+              <button ref={cancelRef} type="button" onClick={close} className="rounded-full border border-dash-line px-5 py-2 text-[13px] font-bold text-dash-ink hover:bg-dash-subtle">Cancel</button>
               <button type="button" onClick={run} disabled={busy} className="rounded-full bg-srizoni-pink px-5 py-2 text-[13px] font-bold text-white hover:opacity-90 disabled:opacity-60">{busy ? "Deleting…" : "Yes, delete"}</button>
             </div>
           </div>

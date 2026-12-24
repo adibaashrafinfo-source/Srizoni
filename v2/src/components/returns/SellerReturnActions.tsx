@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 
-const inp = "w-full rounded-lg border border-[#ddd] bg-white px-3 py-2 text-[13px] outline-none focus:border-srizoni-navy";
+const inp = "w-full rounded-lg border border-dash-line bg-white px-3 py-2 text-[13px] outline-none focus:border-dash-accent";
 
 export default function SellerReturnActions({ rma, status, resolution }: { rma: string; status: string; resolution: string }) {
   const router = useRouter();
@@ -31,7 +31,7 @@ export default function SellerReturnActions({ rma, status, resolution }: { rma: 
           <button type="button" onClick={() => setMode("reject")} className="rounded-full border border-srizoni-pink px-5 py-2 text-[13px] font-bold text-srizoni-pink hover:bg-srizoni-pink hover:text-white">Decline</button>
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); act(mode === "approve" ? { action: "approve", returnRequired: !noReturn, note: note || undefined } : { action: "reject", note }, mode === "approve" ? "Return approved" : "Return declined"); }} className="space-y-2 rounded-xl bg-srizoni-bg p-3">
+        <form onSubmit={(e) => { e.preventDefault(); act(mode === "approve" ? { action: "approve", returnRequired: !noReturn, note: note || undefined } : { action: "reject", note }, mode === "approve" ? "Return approved" : "Return declined"); }} className="space-y-2 rounded-xl bg-dash-subtle p-3">
           {mode === "approve" ? (
             <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" checked={noReturn} onChange={(e) => setNoReturn(e.target.checked)} className="mt-0.5 accent-[#1B3A7D]" /><span><b>Refund without return</b><br /><span className="text-dash-muted">The customer keeps the item (good for cheap or damaged goods). The refund is paid straight away.</span></span></label>
           ) : null}

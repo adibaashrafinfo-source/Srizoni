@@ -32,7 +32,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
   const [busy, setBusy] = useState(false);
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [uploading, setUploading] = useState(false);
-  const field = "w-full rounded-lg border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-srizoni-navy";
+  const field = "w-full rounded-lg border border-dash-line px-3 py-2.5 text-sm outline-none focus:border-dash-accent";
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const upd = (list: Row[], setList: (r: Row[]) => void, i: number, k: keyof Row, v: string) => setList(list.map((r, idx) => (idx === i ? { ...r, [k]: v } : r)));
 
@@ -86,7 +86,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
         <span className={lab}>Images (first one is the cover, up to 8, JPEG/PNG/WebP, 2 MB each)</span>
         <div className="flex flex-wrap gap-2">
           {images.map((u) => (
-            <div key={u} className="relative h-20 w-20 overflow-hidden rounded-lg border border-[#ddd]">
+            <div key={u} className="relative h-20 w-20 overflow-hidden rounded-lg border border-dash-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={u} alt="" className="h-full w-full object-cover" />
               <button type="button" aria-label="Remove image" onClick={() => setImages(images.filter((x) => x !== u))} className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-[11px] text-white">×</button>
@@ -110,7 +110,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
         {specs.map((s, i) => <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">{(["a", "b"] as const).map((k, j) => <input key={k} aria-label={["Spec name", "Spec value"][j]} placeholder={["Brand", "SoundMax"][j]} className={field} value={s[k]} onChange={(e) => upd(specs, setSpecs, i, k, e.target.value)} />)}<button type="button" aria-label={`Remove specification ${i + 1}`} onClick={() => setSpecs(specs.filter((_, j) => j !== i))} className="px-2 text-lg text-dash-muted hover:text-srizoni-pink">×</button></div>)}
         <button type="button" onClick={() => setSpecs([...specs, { a: "", b: "", c: "", d: "" }])} className="text-[13px] font-semibold">+ Add specification</button>
       </fieldset>
-      <button disabled={busy} className="rounded-full bg-srizoni-orange px-8 py-3 text-sm font-bold text-white hover:bg-srizoni-orange-dark disabled:opacity-60">{busy ? "Saving…" : submitLabel}</button>
+      <button disabled={busy} className="rounded-full bg-dash-cta px-8 py-3 text-sm font-bold text-white hover:bg-dash-cta-dark disabled:opacity-60">{busy ? "Saving…" : submitLabel}</button>
     </form>
   );
 }

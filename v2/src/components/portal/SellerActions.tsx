@@ -16,18 +16,15 @@ export default function SellerActions({ id, status, commission }: { id: number; 
     show("Saved");
     router.refresh();
   }
-  const btn = "rounded-full px-3 py-1 text-[12px] font-bold disabled:opacity-50";
+  const btn = "inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-bold disabled:opacity-50 max-md:h-11";
   return (
-    <div className="space-y-2">
-      <div className="font-bold capitalize">{status}</div>
-      <div className="flex flex-wrap gap-2">
-        {status !== "approved" ? <button disabled={busy} onClick={() => patch({ status: "approved" })} className={`${btn} bg-srizoni-green text-white`}>Approve</button> : null}
-        {status !== "suspended" ? <button disabled={busy} onClick={() => patch({ status: "suspended" })} className={`${btn} bg-[#c0262d] text-white`}>Suspend</button> : null}
-      </div>
-      <div className="flex items-center gap-2">
-        <input aria-label="Commission percent" type="number" min="0" max="50" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} className="w-20 rounded-lg border border-[#ddd] px-2 py-1 text-[12px]" />
-        <button disabled={busy} onClick={() => patch({ commissionRate: Number(rate) })} className={`${btn} border border-srizoni-navy text-srizoni-navy`}>Set %</button>
-      </div>
+    <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+      {status !== "approved" ? <button disabled={busy} onClick={() => patch({ status: "approved" })} className={`${btn} bg-dash-success text-white`}>Approve</button> : null}
+      {status !== "suspended" ? <button disabled={busy} onClick={() => patch({ status: "suspended" })} className={`${btn} border border-dash-danger/30 text-dash-danger hover:bg-dash-danger-soft`}>Suspend</button> : null}
+      <span className="flex items-center gap-1">
+        <input aria-label="Commission percent" type="number" min="0" max="50" step="0.5" value={rate} onChange={(e) => setRate(e.target.value)} className="h-9 w-16 rounded-xl border border-dash-line px-2 text-[13px] max-md:h-11" />
+        <button disabled={busy} onClick={() => patch({ commissionRate: Number(rate) })} className={`${btn} border border-dash-line text-dash-ink hover:bg-dash-subtle`}>Set %</button>
+      </span>
     </div>
   );
 }

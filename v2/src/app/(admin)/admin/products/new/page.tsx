@@ -13,7 +13,7 @@ export default async function AdminNewProduct() {
   ]);
   return (
     <div className="max-w-3xl">
-      <Link href="/admin/products" className="text-[13px] font-semibold text-srizoni-navy">← Products</Link>
+      <Link href="/admin/products" className="text-[13px] font-semibold text-dash-accent">← Products</Link>
       <h1 className="mb-4 mt-1 text-[24px] font-extrabold tracking-tight text-dash-ink">Add product</h1>
       {sellers.length === 0 ? <p className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 text-sm text-dash-muted">Add a shop first: every product belongs to a shop.</p> : (
         <NewProductForm

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
 
-const inp = "w-full rounded-lg border border-[#ddd] bg-white px-3 py-2 text-[13px] outline-none focus:border-srizoni-navy";
+const inp = "w-full rounded-lg border border-dash-line bg-white px-3 py-2 text-[13px] outline-none focus:border-dash-accent";
 
 export default function AdminReturnActions({ rma, status }: { rma: string; status: string }) {
   const router = useRouter();

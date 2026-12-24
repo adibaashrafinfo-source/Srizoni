@@ -11,5 +11,5 @@ const STYLE: Record<string, string> = {
 const DOT: Record<string, string> = { pending: "bg-amber-500", confirmed: "bg-sky-500", processing: "bg-indigo-500", shipped: "bg-blue-600", delivered: "bg-green-600", cancelled: "bg-gray-500", returned: "bg-pink-600" };
 
 export default function StatusPill({ status }: { status: string }) {
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${STYLE[status] ?? "bg-srizoni-bg text-srizoni-ink"}`}><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${DOT[status] ?? "bg-gray-400"}`} />{status}</span>;
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${STYLE[status] ?? "bg-dash-subtle text-dash-ink"}`}><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${DOT[status] ?? "bg-gray-400"}`} />{status}</span>;
 }

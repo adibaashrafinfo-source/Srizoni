@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { signOut } from "next-auth/react";
 
-const field = "w-full rounded-lg border border-[#ddd] px-3 py-2 text-[14px] outline-none focus:border-srizoni-navy";
+const field = "w-full rounded-lg border border-dash-line px-3 py-2 text-[14px] outline-none focus:border-dash-accent";
 
 export default function DeleteForm({ needsPassword }: { needsPassword: boolean }) {
   const [secret, setSecret] = useState("");

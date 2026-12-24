@@ -4,6 +4,7 @@ import { ClipboardCheck, Package, Send, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
+import PageHeader from "@/components/dash/PageHeader";
 import LocalDate from "@/components/layout/LocalDate";
 import { STATUS_INFO, RETURN_WINDOW_DAYS, reasonLabel, type ReturnStatusKey } from "@/lib/returns";
 
@@ -24,12 +25,12 @@ export default async function ReturnsPage() {
   });
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-[24px] font-extrabold text-srizoni-ink">Returns &amp; refunds</h1>
+      <PageHeader title="Returns & refunds" description={`Return an item within ${RETURN_WINDOW_DAYS} days of delivery. Follow each request here until your money is back.`} />
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-8 text-center">
-          <p className="font-bold text-srizoni-ink">No returns yet</p>
+          <p className="font-bold text-dash-ink">No returns yet</p>
           <p className="mt-1 text-sm text-dash-muted">Open a delivered order and choose <b>Return item</b> next to the product.</p>
-          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-srizoni-orange px-6 py-2.5 text-sm font-bold text-white hover:text-white">See delivered orders</Link>
+          <Link href="/account/orders?tab=delivered" className="mt-4 inline-block rounded-full bg-dash-cta px-6 py-2.5 text-sm font-bold text-white hover:text-white">See delivered orders</Link>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -38,8 +39,8 @@ export default async function ReturnsPage() {
             const img = r.orderItem.product.images[0]?.imageUrl;
             return (
               <li key={r.id}>
-                <Link href={`/account/returns/${r.rma}`} className="flex gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 text-srizoni-ink transition hover:shadow-dash-sm">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-srizoni-bg">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
+                <Link href={`/account/returns/${r.rma}`} className="flex gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 text-dash-ink transition hover:shadow-dash-sm">
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b className="text-[14px]">{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></span>
                     <span className="mt-0.5 line-clamp-1 block text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</span>
@@ -53,10 +54,10 @@ export default async function ReturnsPage() {
         </ul>
       )}
       <section aria-label="How returns work" className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
-        <h2 className="mb-3 font-extrabold text-srizoni-ink">How returns work</h2>
+        <h2 className="mb-3 font-extrabold text-dash-ink">How returns work</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {HOW.map(({ icon: Icon, title, text }) => (
-            <li key={title}><span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-srizoni-navy/10 text-srizoni-navy"><Icon size={20} aria-hidden="true" /></span><p className="text-[14px] font-bold text-srizoni-ink">{title}</p><p className="text-[12px] text-dash-muted">{text}</p></li>
+            <li key={title}><span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-srizoni-navy/10 text-dash-accent"><Icon size={20} aria-hidden="true" /></span><p className="text-[14px] font-bold text-dash-ink">{title}</p><p className="text-[12px] text-dash-muted">{text}</p></li>
           ))}
         </ul>
       </section>

@@ -20,13 +20,13 @@ export default function PaymentForm({ id, sender, reference }: { id: number; sen
     show(t("Payment details saved"));
     router.refresh();
   }
-  const input = "rounded-lg border border-[#ddd] px-2 py-1.5 text-[13px]";
+  const input = "rounded-lg border border-dash-line px-2 py-1.5 text-[13px]";
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-srizoni-bg p-3">
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-dash-subtle p-3">
       <span className="text-[12px] font-semibold text-dash-muted">{reference ? t("Wrong details? Fix them:") : t("Add your payment details:")}</span>
       <input aria-label={t("Number you paid from")} value={s} onChange={(e) => setS(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" className={input} />
       <input aria-label={t("Transaction ID")} value={r} onChange={(e) => setR(e.target.value)} placeholder="TrxID" maxLength={40} className={`${input} uppercase`} />
-      <button disabled={busy || r.trim().length < 6 || s.trim().length < 11} onClick={go} className="rounded-full bg-srizoni-orange px-3 py-1 text-[12px] font-bold text-white disabled:opacity-50">{t("Save")}</button>
+      <button disabled={busy || r.trim().length < 6 || s.trim().length < 11} onClick={go} className="rounded-full bg-dash-cta px-3 py-1 text-[12px] font-bold text-white disabled:opacity-50">{t("Save")}</button>
     </div>
   );
 }

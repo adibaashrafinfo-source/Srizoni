@@ -14,5 +14,5 @@ export default function MessageActions({ id, handled }: { id: number; handled: b
     if (!res.ok) return show("Update failed", "error");
     router.refresh();
   }
-  return <button disabled={busy} onClick={toggle} className="rounded-full border border-[#ddd] px-3 py-1 text-[12px] font-semibold disabled:opacity-50">{handled ? "Mark unread" : "Mark handled"}</button>;
+  return <button disabled={busy} onClick={toggle} className="inline-flex h-9 items-center rounded-xl border border-dash-line px-3 text-[13px] font-semibold hover:bg-dash-subtle disabled:opacity-50 max-md:h-11">{handled ? "Mark unread" : "Mark handled"}</button>;
 }

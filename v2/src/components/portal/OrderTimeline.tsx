@@ -27,8 +27,8 @@ export default function OrderTimeline({ status, events = [], placedAt }: { statu
         return (
           <li key={key} className="relative text-center" aria-current={i === idx ? "step" : undefined}>
             {i > 0 ? <span className={`absolute right-1/2 top-5 h-0.5 w-full ${i <= idx ? "bg-srizoni-green" : "bg-[#ddd]"}`} aria-hidden /> : null}
-            <span className={`relative mx-auto grid h-10 w-10 place-items-center rounded-full ${done ? "bg-srizoni-green text-white" : "bg-srizoni-bg text-srizoni-faint"}`}><Icon size={18} /></span>
-            <span className={`mt-1.5 block text-[11px] leading-tight sm:text-[12px] ${done ? "font-bold text-srizoni-navy" : "text-srizoni-faint"}`}><T k={label} /></span>
+            <span className={`relative mx-auto grid h-10 w-10 place-items-center rounded-full ${done ? "bg-srizoni-green text-white" : "bg-dash-subtle text-srizoni-faint"}`}><Icon size={18} /></span>
+            <span className={`mt-1.5 block text-[11px] leading-tight sm:text-[12px] ${done ? "font-bold text-dash-accent" : "text-srizoni-faint"}`}><T k={label} /></span>
             {at ? <span className="block text-[10px] leading-tight text-dash-muted sm:text-[11px]"><LocalDate value={at} style="short" /></span> : null}
           </li>
         );

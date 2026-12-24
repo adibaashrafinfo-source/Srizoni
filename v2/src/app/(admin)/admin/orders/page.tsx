@@ -72,8 +72,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
         {TABS.map((t) => {
           const on = t.key === tab;
           return (
-            <Link key={t.key} href={href({ status: t.key })} aria-current={on ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition-colors ${on ? "bg-srizoni-navy text-white ring-srizoni-navy" : "bg-white text-srizoni-ink ring-black/10 hover:ring-srizoni-navy"}`}>
-              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-white/20" : t.key === "payment" && count(t.key) > 0 ? "bg-srizoni-orange text-white" : "bg-srizoni-bg text-dash-muted"}`}>{count(t.key)}</span>
+            <Link key={t.key} href={href({ status: t.key })} aria-current={on ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold ring-1 transition-colors ${on ? "bg-dash-accent text-white ring-srizoni-navy" : "bg-white text-dash-ink ring-black/10 hover:ring-srizoni-navy"}`}>
+              {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${on ? "bg-white/20" : t.key === "payment" && count(t.key) > 0 ? "bg-dash-cta text-white" : "bg-dash-subtle text-dash-muted"}`}>{count(t.key)}</span>
             </Link>
           );
         })}
@@ -83,7 +83,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
         <div className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface px-6 py-14 text-center">
           <PackageCheck aria-hidden="true" className="mx-auto h-10 w-10 text-dash-muted" />
           <p className="mt-2 font-semibold">{q ? "No orders match that search." : tab === "all" ? "No orders yet." : "Nothing here right now."}</p>
-          {q || tab !== "all" ? <Link href="/admin/orders" className="mt-2 inline-block text-[13px] font-semibold text-srizoni-navy">Show all orders</Link> : null}
+          {q || tab !== "all" ? <Link href="/admin/orders" className="mt-2 inline-block text-[13px] font-semibold text-dash-accent">Show all orders</Link> : null}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -92,10 +92,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
             const qty = o.items.reduce((n, i) => n + i.quantity, 0);
             return (
               <li key={o.id} className="overflow-hidden rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs transition-shadow hover:shadow-dash-sm">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-dash-line shadow-dash-xs px-5 py-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-dash-line px-5 py-3">
                   <h2 className="font-mono text-[15px] font-extrabold text-dash-ink">{o.orderNumber}</h2>
                   <StatusPill status={o.status} />
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${PAY[o.paymentStatus] ?? "bg-srizoni-bg"}`}>Payment {o.paymentStatus}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${PAY[o.paymentStatus] ?? "bg-dash-subtle"}`}>Payment {o.paymentStatus}</span>
                   <span className="text-[12px] text-dash-muted">{when(o.createdAt)}</span>
                   <span className="ml-auto text-lg font-extrabold">{formatPrice(Number(o.totalAmount))}</span>
                 </div>
@@ -106,9 +106,9 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                     <div className="flex items-center gap-3">
                       <div className="flex -space-x-3">
                         {o.items.slice(0, 3).map((i) => (
-                          <span key={i.id} className="relative h-12 w-12 overflow-hidden rounded-xl bg-srizoni-bg ring-2 ring-white">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                          <span key={i.id} className="relative h-12 w-12 overflow-hidden rounded-xl bg-dash-subtle ring-2 ring-white">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
                         ))}
-                        {o.items.length > 3 ? <span className="grid h-12 w-12 place-items-center rounded-xl bg-srizoni-bg text-[12px] font-bold ring-2 ring-white">+{o.items.length - 3}</span> : null}
+                        {o.items.length > 3 ? <span className="grid h-12 w-12 place-items-center rounded-xl bg-dash-subtle text-[12px] font-bold ring-2 ring-white">+{o.items.length - 3}</span> : null}
                       </div>
                       <p className="line-clamp-2 min-w-0 text-[13px]">{o.items.map((i) => `${i.product.title}${i.quantity > 1 ? ` ×${i.quantity}` : ""}`).join(", ")}</p>
                     </div>
@@ -128,16 +128,16 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                   </div>
                 </div>
 
-                <div className="space-y-3 border-t border-dash-line shadow-dash-xs bg-srizoni-bg/50 px-5 py-3">
+                <div className="space-y-3 border-t border-dash-line bg-dash-subtle/60 px-5 py-3">
                   <OrderActions id={o.id} status={o.status} paymentStatus={o.paymentStatus} courier={o.courier} trackingNumber={o.trackingNumber} estimatedDelivery={o.estimatedDelivery ? o.estimatedDelivery.toISOString() : null} />
                   <details className="group text-[13px]">
-                    <summary className="cursor-pointer select-none font-semibold text-srizoni-navy">Order details</summary>
+                    <summary className="cursor-pointer select-none font-semibold text-dash-accent">Order details</summary>
                     <div className="mt-3 grid gap-4 md:grid-cols-[1.4fr_1fr]">
                       <table className="w-full text-left">
                         <thead className="text-[11px] uppercase text-dash-muted"><tr><th className="py-1 font-semibold">Item</th><th className="py-1 text-right font-semibold">Qty</th><th className="py-1 text-right font-semibold">Total</th></tr></thead>
                         <tbody>
-                          {o.items.map((i) => <tr key={i.id} className="border-t border-[#e5e5e5]"><td className="py-1.5 pr-2"><Link href={`/product/${i.product.slug}`} target="_blank" className="hover:text-srizoni-navy">{i.product.title}</Link></td><td className="py-1.5 text-right">{i.quantity}</td><td className="py-1.5 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}
-                          <tr className="border-t border-[#e5e5e5] text-dash-muted"><td className="py-1" colSpan={2}>Delivery</td><td className="py-1 text-right">{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</td></tr>
+                          {o.items.map((i) => <tr key={i.id} className="border-t border-dash-line"><td className="py-1.5 pr-2"><Link href={`/product/${i.product.slug}`} target="_blank" className="hover:text-dash-accent">{i.product.title}</Link></td><td className="py-1.5 text-right">{i.quantity}</td><td className="py-1.5 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}
+                          <tr className="border-t border-dash-line text-dash-muted"><td className="py-1" colSpan={2}>Delivery</td><td className="py-1 text-right">{Number(o.shippingFee) ? formatPrice(Number(o.shippingFee)) : "Free"}</td></tr>
                           {Number(o.discountAmount) ? <tr className="text-dash-muted"><td className="py-1" colSpan={2}>Discount</td><td className="py-1 text-right">−{formatPrice(Number(o.discountAmount))}</td></tr> : null}
                           <tr className="font-bold"><td className="py-1" colSpan={2}>Total</td><td className="py-1 text-right">{formatPrice(Number(o.totalAmount))}</td></tr>
                         </tbody>

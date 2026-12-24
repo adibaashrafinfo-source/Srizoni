@@ -1,60 +1,73 @@
-import { requireAdmin } from "@/lib/guard";
 import Link from "next/link";
-import { Eye, Pencil } from "lucide-react";
+import { Eye, Pencil, UserSearch } from "lucide-react";
+import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import ConfirmDelete from "@/components/portal/ConfirmDelete";
-
-const icon = "grid h-8 w-8 place-items-center rounded-lg text-dash-muted hover:bg-srizoni-bg hover:text-srizoni-navy";
+import PageHeader from "@/components/dash/PageHeader";
+import { Badge, DataTable, EmptyState, FilterTabs, ListCard, Pager, SearchBox, pageOf, urlWith } from "@/components/dash/Table";
 
 export const metadata = { title: "Users" };
 const PER = 25;
 const ROLES = ["customer", "seller", "admin"] as const;
+const icon = "grid h-9 w-9 place-items-center rounded-lg text-dash-muted hover:bg-dash-subtle hover:text-dash-accent max-md:h-11 max-md:w-11";
+const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 export default async function AdminUsers({ searchParams }: { searchParams: { q?: string; role?: string; page?: string } }) {
   const me = await requireAdmin(); // layouts are not a security boundary: an RSC request can render this page without the layout
   const q = searchParams.q?.trim().slice(0, 100) || undefined;
   const role = (ROLES as readonly string[]).includes(searchParams.role ?? "") ? (searchParams.role as (typeof ROLES)[number]) : undefined;
-  const page = Math.min(500, Math.max(1, Math.floor(Number(searchParams.page)) || 1));
-  const where = { ...(role ? { role } : {}), ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {}) };
-  const [rows, total] = await Promise.all([
-    db.user.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true, seller: { select: { id: true } }, _count: { select: { orders: true } } } }),
+  const page = pageOf(searchParams.page);
+  const search = q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {};
+  const where = { ...(role ? { role } : {}), ...search };
+  const [rows, total, counts] = await Promise.all([
+    db.user.findMany({ where, orderBy: { id: "desc" }, skip: (page - 1) * PER, take: PER, select: { id: true, name: true, email: true, phone: true, role: true, createdAt: true, seller: { select: { id: true, shopName: true } }, _count: { select: { orders: true } } } }),
     db.user.count({ where }),
+    Promise.all([db.user.count({ where: search }), ...ROLES.map((r) => db.user.count({ where: { ...search, role: r } }))]),
   ]);
-  const href = (o: Record<string, string | undefined>) => { const p = new URLSearchParams(); const m = { q, role, ...o }; for (const [k, v] of Object.entries(m)) if (v) p.set(k, v); const s = p.toString(); return `/admin/users${s ? `?${s}` : ""}`; };
   const pages = Math.max(1, Math.ceil(total / PER));
+  const link = (o: { role?: string | null; page?: number }) => urlWith("/admin/users", { role: o.role === null ? undefined : o.role ?? role, q, page: o.page });
   return (
     <div>
-      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight text-dash-ink">Users <span className="text-[13px] font-medium text-dash-muted">({total})</span></h1>
-      <form className="mb-4 flex flex-wrap gap-2 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4">
-        <input name="q" defaultValue={q} placeholder="Name, email or mobile" className="min-w-0 flex-1 rounded-lg border border-[#ddd] px-3 py-2 text-sm" />
-        <select name="role" defaultValue={role ?? ""} className="rounded-lg border border-[#ddd] px-3 py-2 text-sm"><option value="">All roles</option>{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}</select>
-        <button className="rounded-full bg-srizoni-navy px-6 py-2 text-sm font-bold text-white hover:bg-srizoni-navy-dark">Filter</button>
-      </form>
-      <div className="overflow-x-auto rounded-2xl border border-dash-line bg-dash-surface shadow-dash-xs">
-        <table className="w-full min-w-[760px] text-left text-[13px]">
-          <thead className="bg-dash-subtle text-[11px] uppercase tracking-wide text-dash-muted"><tr>{["Name", "Email", "Mobile", "Role", "Orders", "Joined", "Actions"].map((h) => <th key={h} className={`px-4 py-3 font-semibold ${h === "Actions" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
-          <tbody>
-            {rows.map((u) => (
-              <tr key={u.id} className="border-t border-dash-line shadow-dash-xs hover:bg-dash-subtle/60">
-                <td className="px-4 py-3 font-semibold"><Link href={`/admin/users/${u.id}`} className="hover:text-srizoni-navy">{u.name}</Link></td><td className="px-4 py-3">{u.email}</td><td className="px-4 py-3">{u.phone ?? "—"}</td>
-                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${u.role === "admin" ? "bg-srizoni-pink/10 text-srizoni-pink" : u.role === "seller" ? "bg-srizoni-blue/10 text-srizoni-blue" : "bg-srizoni-bg text-dash-muted"}`}>{u.role}</span></td>
-                <td className="px-4 py-3">{u._count.orders}</td><td className="px-4 py-3">{u.createdAt.toLocaleDateString("en-GB")}</td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-1">
-                    <Link href={`/admin/users/${u.id}`} aria-label={`View ${u.name}`} title="View" className={icon}><Eye aria-hidden="true" className="h-4 w-4" /></Link>
-                    {u.email.endsWith("@deleted.invalid") ? null : <Link href={`/admin/users/${u.id}/edit`} aria-label={`Edit ${u.name}`} title="Edit" className={icon}><Pencil aria-hidden="true" className="h-4 w-4" /></Link>}
-                    {u.role === "customer" && !u.seller && u.id !== Number(me.id) && !u.email.endsWith("@deleted.invalid")
-                      ? <ConfirmDelete compact endpoint={`/api/admin/users/${u.id}`} name={u.name} title="Delete this customer?" message="Their name, email, mobile, addresses, reviews and cart are removed for good. Past orders stay for the shop's records, without their personal details." done="Customer deleted" />
-                      : <span className="w-8" aria-hidden="true" />}
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-8 text-center text-dash-muted">No users found.</td></tr> : null}
-          </tbody>
-        </table>
-      </div>
-      {pages > 1 ? <div className="mt-4 flex items-center justify-center gap-3 text-[13px]">{page > 1 ? <Link href={href({ page: String(page - 1) })}>← Previous</Link> : null}<span>Page {page} of {pages}</span>{page < pages ? <Link href={href({ page: String(page + 1) })}>Next →</Link> : null}</div> : null}
+      <PageHeader title="Users" description="Customers, sellers and admins. Open someone to see their orders and addresses, or edit their details." />
+      <ListCard
+        toolbar={<>
+          <FilterTabs label="Filter by role" items={[{ key: "all", label: "Everyone", href: link({ role: null }), count: counts[0], active: !role }, ...ROLES.map((r, i) => ({ key: r, label: `${r[0].toUpperCase()}${r.slice(1)}s`, href: link({ role: r }), count: counts[i + 1], active: role === r }))]} />
+          <SearchBox action="/admin/users" value={q} label="Search users" placeholder="Name, email or mobile" keep={{ role }} />
+        </>}
+        footer={<Pager page={page} pages={pages} total={total} unit="people" href={(p) => link({ page: p })} />}
+      >
+        <DataTable
+          minWidth={860}
+          caption="Users"
+          cols={[{ label: "Name", main: true }, { label: "Mobile" }, { label: "Role" }, { label: "Orders", align: "right" }, { label: "Joined" }, { label: "Actions", align: "right" }]}
+          empty={<EmptyState icon={UserSearch} title={q ? "Nobody matches that search" : "No users yet"} text={q ? "Search by name, email or mobile number." : undefined} />}
+          rows={rows.map((u) => {
+            const gone = u.email.endsWith("@deleted.invalid");
+            return {
+              key: u.id,
+              className: gone ? "opacity-60" : "",
+              cells: [
+                <Link key="n" href={`/admin/users/${u.id}`} className="flex items-center gap-3 text-dash-ink hover:text-dash-accent">
+                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-dash-accent-soft text-[12px] font-extrabold text-dash-accent">{initials(u.name)}</span>
+                  <span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-[12px] text-dash-muted">{u.email}</span></span>
+                </Link>,
+                u.phone ?? <span key="p" className="text-dash-muted">—</span>,
+                <span key="r" className="inline-flex flex-col items-end gap-0.5 md:items-start"><Badge tone={gone ? "muted" : u.role === "admin" ? "danger" : u.role === "seller" ? "info" : "accent"}>{gone ? "Deleted" : u.role[0].toUpperCase() + u.role.slice(1)}</Badge>{u.seller ? <span className="text-[11px] text-dash-muted">{u.seller.shopName}</span> : null}</span>,
+                u._count.orders,
+                day(u.createdAt),
+                <div key="a" className="flex justify-end gap-0.5">
+                  <Link href={`/admin/users/${u.id}`} aria-label={`View ${u.name}`} title="View" className={icon}><Eye aria-hidden="true" className="h-4 w-4" /></Link>
+                  {gone ? null : <Link href={`/admin/users/${u.id}/edit`} aria-label={`Edit ${u.name}`} title="Edit" className={icon}><Pencil aria-hidden="true" className="h-4 w-4" /></Link>}
+                  {u.role === "customer" && !u.seller && u.id !== Number(me.id) && !gone
+                    ? <ConfirmDelete compact endpoint={`/api/admin/users/${u.id}`} name={u.name} title="Delete this customer?" message="Their name, email, mobile, addresses, reviews and cart are removed for good. Past orders stay for the shop's records, without their personal details." done="Customer deleted" />
+                    : <span className="w-9" aria-hidden="true" />}
+                </div>,
+              ],
+            };
+          })}
+        />
+      </ListCard>
     </div>
   );
 }
