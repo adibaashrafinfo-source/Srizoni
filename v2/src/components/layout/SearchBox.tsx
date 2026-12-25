@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -57,7 +57,7 @@ export default function SearchBox({ compact }: { compact: boolean }) {
           ))}
           {data!.products.map((p) => (
             <Link key={p.slug} href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2 hover:bg-srizoni-bg">
-              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-srizoni-bg"><Image src={p.image} alt="" fill sizes="40px" className="object-cover" unoptimized /></span>
+              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-srizoni-bg"><ProductImage src={p.image} alt="" sizes="40px" className="object-cover" /></span>
               <span className="min-w-0 flex-1 truncate text-[13px]">{p.title}</span>
               <span className="text-[13px] font-bold text-srizoni-orange">{formatPrice(p.price)}</span>
             </Link>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { Eye, PackageSearch, Pencil, Plus } from "lucide-react";
 import type { Prisma } from "@prisma/client";
@@ -52,7 +52,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
             key: p.id,
             cells: [
               <div key="p" className="flex items-center gap-3">
-                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{p.images[0] ? <ProductImage src={p.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
                 <span className="min-w-0"><span className="line-clamp-1 font-semibold text-dash-ink">{p.title}</span><span className="text-[12px] text-dash-muted">{p.category?.name ?? "No category"} · ID {p.id}{p.sku ? ` · ${p.sku}` : ""}</span></span>
               </div>,
               p.seller.shopName,

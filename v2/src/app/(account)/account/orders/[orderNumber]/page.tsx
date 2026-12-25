@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import PageHeader from "@/components/dash/PageHeader";
 import StatusPill from "@/components/portal/StatusPill";
@@ -55,7 +55,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
             const left = returnableQty(i.quantity, i.returns);
             return (
               <li key={i.id} className="flex gap-3 py-3">
-                <Link href={`/product/${i.product.slug}`} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</Link>
+                <Link href={`/product/${i.product.slug}`} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="64px" className="object-cover" /> : null}</Link>
                 <div className="min-w-0 flex-1">
                   <Link href={`/product/${i.product.slug}`} className="line-clamp-2 text-[14px] font-semibold text-dash-ink">{i.product.title}</Link>
                   <p className="text-[12px] text-dash-muted">Qty {i.quantity} · {formatPrice(Number(i.totalPrice))}</p>

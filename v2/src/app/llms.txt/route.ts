@@ -1,3 +1,4 @@
+import { GUIDES } from "@/lib/guides";
 import { INFO_GROUPS } from "@/lib/info-links";
 import { FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/lib/pricing";
 import { listTopCategories } from "@/lib/products";
@@ -20,6 +21,7 @@ export async function GET() {
     `- Returns: within ${RETURN_WINDOW_DAYS} days of delivery.`,
     "- Sellers: every shop is approved by Srizoni before it can sell. Opening a shop is free; Srizoni takes a commission on completed sales.",
     ...INFO_GROUPS.flatMap((g) => ["", `## ${g.title}`, "", ...g.links.map((l) => `- [${l.label}](${abs(l.href)})`)]),
+    "", "## Buying guides", "", ...GUIDES.map((g) => `- [${g.title}](${abs(`/guides/${g.slug}`)}): ${g.description}`),
     ...(categories.length ? ["", "## Categories", "", ...categories.map((c) => `- [${c.name}](${abs(categoryPath(c.slug))})`)] : []),
     "",
   ].join("\n");

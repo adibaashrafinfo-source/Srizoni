@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { card } from "@/components/dash/ui";
@@ -25,7 +25,7 @@ export default function SearchResults({ q, groups }: { q: string; groups: { titl
             {g.hits.map((h, i) => (
               <li key={`${h.href}-${i}`} className="border-t border-dash-line first:border-t-0">
                 <Link href={h.href} className="flex items-center gap-3 px-5 py-3 text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">
-                  {h.image !== undefined ? <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{h.image ? <Image src={h.image} alt="" fill unoptimized sizes="40px" className="object-cover" /> : null}</span> : null}
+                  {h.image !== undefined ? <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{h.image ? <ProductImage src={h.image} alt="" sizes="40px" className="object-cover" /> : null}</span> : null}
                   <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{h.title}</span>{h.sub ? <span className="block truncate text-[12px] text-dash-muted">{h.sub}</span> : null}</span>
                   {h.right}
                 </Link>

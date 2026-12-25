@@ -8,7 +8,7 @@ import LocalDate from "@/components/layout/LocalDate";
 import { Stat } from "@/components/portal/Stat";
 import { ClipboardList, Clock, RotateCcw } from "lucide-react";
 import { ORDER_TABS, tabOf } from "@/lib/order-tabs";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { ChevronRight } from "lucide-react";
 import Tasks from "@/components/dash/Tasks";
 import StatusPill from "@/components/portal/StatusPill";
@@ -94,7 +94,7 @@ export default async function AccountPage() {
               return (
                 <li key={o.orderNumber} className="border-t border-dash-line">
                   <Link href={`/account/orders/${o.orderNumber}`} className="flex items-center gap-3 px-5 py-3 text-[13px] text-dash-ink hover:bg-dash-subtle/60 hover:text-dash-ink">
-                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{first?.images[0] ? <Image src={first.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{first?.images[0] ? <ProductImage src={first.images[0].imageUrl} alt="" sizes="48px" className="object-cover" /> : null}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{first?.title ?? o.orderNumber}{more > 0 ? <span className="font-normal text-dash-muted"> + {more} more</span> : null}</span><span className="text-[12px] text-dash-muted">{o.orderNumber} · {ago(o.createdAt)}</span></span>
                     <span className="hidden sm:block"><StatusPill status={o.status} /></span>
                     <b className="w-20 text-right">{formatPrice(Number(o.totalAmount))}</b>

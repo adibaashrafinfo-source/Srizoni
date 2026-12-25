@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { ClipboardCheck, Package, Send, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/guard";
@@ -40,7 +40,7 @@ export default async function ReturnsPage() {
             return (
               <li key={r.id}>
                 <Link href={`/account/returns/${r.rma}`} className="flex gap-3 rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 text-dash-ink transition hover:shadow-dash-sm">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <ProductImage src={img} alt="" sizes="64px" className="object-cover" /> : null}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2"><b className="text-[14px]">{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></span>
                     <span className="mt-0.5 line-clamp-1 block text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</span>

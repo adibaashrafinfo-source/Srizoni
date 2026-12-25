@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
@@ -32,7 +32,7 @@ export default async function SellerReturns({ searchParams }: { searchParams: { 
             return (
               <li key={r.id} className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-4 md:p-5">
                 <div className="flex gap-3">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</span>
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <ProductImage src={img} alt="" sizes="64px" className="object-cover" /> : null}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><b className="text-[14px]">{r.rma}</b><span className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${info.tone}`}>{info.label}</span></div>
                     <p className="line-clamp-1 text-[14px] font-semibold">{r.orderItem.product.title} × {r.quantity}</p>

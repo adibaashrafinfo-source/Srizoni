@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { Eye, PackageSearch, Plus } from "lucide-react";
 import type { Prisma } from "@prisma/client";
@@ -42,7 +42,7 @@ export default async function SellerProducts({ searchParams }: { searchParams: {
             key: p.id,
             cells: [
               <div key="p" className="flex items-center gap-3">
-                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{p.images[0] ? <ProductImage src={p.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
                 <span className="min-w-0"><span className="line-clamp-1 font-semibold">{p.title}</span><span className="text-[12px] text-dash-muted">{p.sku ?? `ID ${p.id}`}{p.stockQuantity === 0 ? <b className="ml-2 text-dash-danger">Out of stock</b> : p.stockQuantity <= 5 ? <b className="ml-2 text-dash-warning">Only {p.stockQuantity} left</b> : null}</span></span>
               </div>,
               <QuickEdit key="q" id={p.id} title={p.title} price={Number(p.price)} stock={p.stockQuantity} original={Number(p.originalPrice)} />,

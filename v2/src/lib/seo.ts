@@ -69,6 +69,10 @@ export function faqLd(items: { q: string; a: string }[]) {
   return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
 }
 
+export function articleLd(g: { slug: string; title: string; description: string; published: string; updated: string }) {
+  return { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, url: abs(`/guides/${g.slug}`), image: abs(SHARE_IMAGE), datePublished: g.published, dateModified: g.updated, inLanguage: "en", author: { "@type": "Organization", name: "Srizoni team", url: abs("/about") }, publisher: { "@id": ORG_ID, "@type": "Organization", name: "Srizoni", url: SITE_URL } };
+}
+
 export const categoryPath = (slug: string) => `/search?category=${encodeURIComponent(slug)}`;
 
 /** The rating comes from the stored reviews themselves (never the product's cached counters), so it always matches what is on the page. */

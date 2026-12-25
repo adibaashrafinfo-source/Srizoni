@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { Bell, ChevronRight, ClipboardList, Heart, History, LogOut, MapPin, RotateCcw, ShieldCheck, ShoppingCart, Star, Store, Ticket, User, UserCog, Users } from "lucide-react";
@@ -50,7 +50,7 @@ export default function AccountMenu({ compact }: { compact: boolean }) {
               <ul className="space-y-3">
                 {recent.map((p) => (
                   <li key={p.id} className="flex items-center gap-3">
-                    <Link href={`/product/${p.slug}`} onClick={close} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-srizoni-bg"><Image src={p.image} alt="" fill sizes="56px" className="object-cover" unoptimized /></Link>
+                    <Link href={`/product/${p.slug}`} onClick={close} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-srizoni-bg"><ProductImage src={p.image} alt="" sizes="56px" className="object-cover" /></Link>
                     <div className="min-w-0 flex-1"><Link href={`/product/${p.slug}`} onClick={close} className="line-clamp-1 text-[12px] font-medium text-srizoni-ink hover:text-srizoni-orange">{p.title}</Link><span className="text-[14px] font-extrabold text-srizoni-ink">{formatPrice(p.price)}</span></div>
                     <Link href={`/product/${p.slug}`} onClick={close} aria-label={`View ${p.title}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#ddd] text-srizoni-ink hover:bg-srizoni-bg"><ShoppingCart size={15} aria-hidden="true" /></Link>
                   </li>

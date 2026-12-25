@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { Mail, PackageX, ShoppingBag, Store, Undo2, UserPlus, Users, Wallet, Banknote, Receipt, Package } from "lucide-react";
 import { requireAdmin } from "@/lib/guard";
@@ -139,7 +139,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { days
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Best-selling products</h2><Link href="/admin/products" className="tap text-[13px] font-semibold text-dash-accent">All products</Link></div>
           <ul className="space-y-2.5">{topProducts.map((p) => (
             <li key={p.id}><Link href={`/admin/products/${p.id}/edit`} className="flex items-center gap-3 rounded-xl p-1 text-[13px] text-dash-ink hover:bg-dash-subtle hover:text-dash-ink">
-              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>
+              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <ProductImage src={p.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.title}</span><span className="text-[12px] text-dash-muted">{p.soldCount.toLocaleString("en-IN")} sold</span></span>
               <b>{formatPrice(Number(p.price))}</b>
             </Link></li>

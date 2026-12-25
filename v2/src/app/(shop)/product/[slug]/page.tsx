@@ -1,5 +1,5 @@
 import { cache } from "react";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
       {product.images.length ? (
         <section aria-label="Product photos" className="mx-auto max-w-2xl space-y-3">
-          {product.images.map((src, i) => <div key={src} className="relative aspect-square overflow-hidden rounded-lg bg-srizoni-bg"><Image src={src} alt={`${product.title}, photo ${i + 1}`} fill sizes="(min-width:768px) 768px, 100vw" className="object-cover" unoptimized loading="lazy" /></div>)}
+          {product.images.map((src, i) => <div key={src} className="relative aspect-square overflow-hidden rounded-lg bg-srizoni-bg"><ProductImage src={src} alt={`${product.title}, photo ${i + 1}`} sizes="(min-width:768px) 768px, 100vw" className="object-cover" /></div>)}
         </section>
       ) : null}
 

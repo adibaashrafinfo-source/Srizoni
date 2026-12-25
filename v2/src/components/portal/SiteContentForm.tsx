@@ -1,4 +1,5 @@
 "use client";
+import { shrinkImage } from "@/lib/shrink-image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
@@ -25,7 +26,7 @@ export default function SiteContentForm({ initial, defaults }: { initial: SiteCo
     e.target.value = "";
     if (!file) return;
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", await shrinkImage(file, 1920));
     const res = await fetch("/api/uploads", { method: "POST", body: fd });
     const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
     if (!res.ok || !data.url) return show(data.error ?? "Upload failed", "error");

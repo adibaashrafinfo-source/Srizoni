@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { Clock, PackageCheck, Search, ShoppingBag, Truck, Wallet } from "lucide-react";
 import type { Prisma } from "@prisma/client";
@@ -107,7 +107,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                     <div className="flex items-center gap-3">
                       <div className="flex -space-x-3">
                         {o.items.slice(0, 3).map((i) => (
-                          <span key={i.id} className="relative h-12 w-12 overflow-hidden rounded-xl bg-dash-subtle ring-2 ring-white">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                          <span key={i.id} className="relative h-12 w-12 overflow-hidden rounded-xl bg-dash-subtle ring-2 ring-white">{i.product.images[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="48px" className="object-cover" /> : null}</span>
                         ))}
                         {o.items.length > 3 ? <span className="grid h-12 w-12 place-items-center rounded-xl bg-dash-subtle text-[12px] font-bold ring-2 ring-white">+{o.items.length - 3}</span> : null}
                       </div>
@@ -138,7 +138,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: { st
                         <h3 className="mb-2 text-[12px] font-semibold text-dash-muted">Items</h3>
                         <ul className="space-y-2.5">{o.items.map((i) => (
                           <li key={i.id} className="flex items-center gap-3">
-                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="48px" className="object-cover" /> : null}</span>
                             <Link href={`/product/${i.product.slug}`} target="_blank" className="min-w-0 flex-1 text-dash-ink hover:text-dash-accent"><span className="line-clamp-2 font-medium">{i.product.title}</span><span className="text-[12px] text-dash-muted">Qty {i.quantity}</span></Link>
                             <b>{formatPrice(Number(i.totalPrice))}</b>
                           </li>

@@ -6,7 +6,7 @@ import T from "@/components/layout/T";
 import LocalDate from "@/components/layout/LocalDate";
 import PaymentForm from "@/components/portal/PaymentForm";
 import OrderTabs from "@/components/portal/OrderTabs";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { PackageOpen } from "lucide-react";
 import StatusPill from "@/components/portal/StatusPill";
 import PageHeader from "@/components/dash/PageHeader";
@@ -47,7 +47,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { tab
                 <ul className="space-y-2.5 text-[13px]">
                   {o.items.map((i) => (
                     <li key={i.id}><Link href={`/product/${i.product.slug}`} className="flex items-center gap-3 text-dash-ink hover:text-dash-accent">
-                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images?.[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" /> : null}</span>
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images?.[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="48px" className="object-cover" /> : null}</span>
                       <span className="min-w-0 flex-1"><span className="line-clamp-1 font-medium">{i.product.title}</span><span className="text-[12px] text-dash-muted">Qty {i.quantity}</span></span>
                       <b>{formatPrice(Number(i.totalPrice))}</b>
                     </Link></li>

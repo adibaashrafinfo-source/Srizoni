@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { PackageOpen } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { requireSeller } from "@/lib/guard";
@@ -54,7 +54,7 @@ export default async function SellerOrders({ searchParams }: { searchParams: { v
               key: i.id,
               cells: [
                 <div key="p" id={i.order.orderNumber} className="flex items-center gap-3">
-                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images?.[0] ? <Image src={i.product.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>
+                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images?.[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
                   <span className="min-w-0"><span className="line-clamp-1 font-semibold">{i.product.title}</span>{i.variant ? <span className="text-[12px] text-dash-muted">{i.variant.variantType}: {i.variant.variantValue}</span> : null}</span>
                 </div>,
                 <span key="o"><b className="font-mono">{i.order.orderNumber}</b><span className="block text-[12px] text-dash-muted">{when(i.order.createdAt)} · {i.order.paymentMethod.toUpperCase()}{i.order.paymentMethod !== "cod" ? ` ${i.order.paymentStatus}` : ""}</span></span>,

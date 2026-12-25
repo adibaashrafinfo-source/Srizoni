@@ -4,6 +4,8 @@ import ProductGrid from "@/components/product/ProductGrid";
 import FilterShell from "@/components/product/FilterShell";
 import { getCategory, listProducts, listSubcategories, listTopCategories, type SortKey } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
+import CategoryAdvice from "@/components/product/CategoryAdvice";
+import { CATEGORY_TIPS } from "@/lib/category-tips";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbLd, catalogueIsReal, categoryPath, pageMeta } from "@/lib/seo";
 
@@ -32,7 +34,7 @@ export async function generateMetadata({ searchParams: raw }: { searchParams: Re
   const name = q ? `Results for “${q}”` : cat ? cat.name : "All products";
   return pageMeta({
     title: `${name}${page > 1 ? `, page ${page}` : ""}${q ? "" : ": buy online in Bangladesh"}`,
-    description: `${cat ? `Shop ${cat.name} on Srizoni` : "Shop every category on Srizoni"}: compare prices and reviews from sellers across Bangladesh. Pay by bKash, Nagad or cash on delivery.`,
+    description: (cat && !q && CATEGORY_TIPS[cat.slug]?.description) || `${cat ? `Shop ${cat.name} on Srizoni` : "Shop every category on Srizoni"}: compare prices and reviews from sellers across Bangladesh. Pay by bKash, Nagad or cash on delivery.`,
     path,
     index: catalogueIsReal && !q && !one("seller") && (!slug || !!cat),
   });
@@ -138,6 +140,7 @@ export default async function SearchPage({ searchParams: raw }: { searchParams: 
             {page < pages ? <Link href={href({ page: String(page + 1) })} className="grid h-9 place-items-center rounded-full border border-[#ddd] px-3 text-[13px] font-semibold">Next</Link> : null}
           </nav>
         ) : null}
+        {cat && page === 1 && !searchParams.q ? <CategoryAdvice slug={cat.slug} name={cat.name} /> : null}
       </section>
     </div>
   );

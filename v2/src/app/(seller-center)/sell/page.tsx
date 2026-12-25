@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { ChevronDown, Headset, LineChart, Rocket, Wallet } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
@@ -42,7 +42,7 @@ export default function SellPage() {
             </ul>
             <div className="mt-10 hidden gap-4 lg:flex" aria-hidden="true">
               {[["wireless-bluetooth-earbuds-tws-with-charging-case", "-rotate-6"], ["bluetooth-party-speaker-20w-rgb-lights", "translate-y-4"], ["power-bank-20000mah-fast-charging-dual-usb", "rotate-6"]].map(([f, c]) => (
-                <div key={f} className={`relative h-36 w-36 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-white/20 ${c}`}><Image src={getProductImage(f)} alt="" fill sizes="144px" className="object-cover" unoptimized /></div>
+                <div key={f} className={`relative h-36 w-36 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-white/20 ${c}`}><ProductImage src={getProductImage(f)} alt="" sizes="144px" className="object-cover" /></div>
               ))}
             </div>
           </div>

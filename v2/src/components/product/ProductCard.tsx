@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import WishlistButton from "@/components/product/WishlistButton";
@@ -24,7 +24,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
     <article className="group relative overflow-hidden rounded-xl border border-[#eee] bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={`/product/${product.slug}`} className="block text-srizoni-ink hover:text-srizoni-ink">
         <div className="relative aspect-square bg-srizoni-bg">
-          <Image src={product.image} alt={product.title} fill sizes="(min-width:1024px) 20vw, (min-width:640px) 33vw, 50vw" className="object-cover" unoptimized />
+          <ProductImage src={product.image} alt={product.title} sizes="(min-width:1024px) 20vw, (min-width:640px) 33vw, 50vw" className="object-cover" />
           {product.badge ? <span className="absolute left-2 top-2 rounded-md bg-srizoni-orange px-2 py-0.5 text-[11px] font-bold text-white">{product.badge}</span> : null}
         </div>
         <div className="space-y-1.5 p-3">

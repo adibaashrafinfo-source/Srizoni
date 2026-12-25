@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function ProductImageGallery({ images, title }: { images: string[]; title: string }) {
@@ -13,7 +13,7 @@ export default function ProductImageGallery({ images, title }: { images: string[
       <div className="flex gap-2 overflow-x-auto md:max-h-[560px] md:flex-col md:overflow-y-auto no-scrollbar" role="tablist" aria-label="Product images">
         {list.map((src, idx) => (
           <button key={src} role="tab" aria-selected={idx === i} onClick={() => setI(idx)} onMouseEnter={() => setI(idx)} className={`relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-md border-2 bg-srizoni-bg ${idx === i ? "border-srizoni-ink" : "border-transparent hover:border-[#ccc]"}`}>
-            <Image src={src} alt={`${title} view ${idx + 1}`} fill sizes="64px" className="object-cover" unoptimized />
+            <ProductImage src={src} alt={`${title} view ${idx + 1}`} sizes="64px" className="object-cover" />
           </button>
         ))}
       </div>
@@ -26,7 +26,7 @@ export default function ProductImageGallery({ images, title }: { images: string[
           setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
         }}
       >
-        <Image src={list[i]} alt={title} fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover transition-transform duration-150" style={zoom ? { transform: "scale(2)", transformOrigin: `${pos.x}% ${pos.y}%` } : undefined} priority unoptimized />
+        <ProductImage src={list[i]} alt={title} sizes="(min-width:1024px) 40vw, 100vw" className="object-cover transition-transform duration-150" style={zoom ? { transform: "scale(2)", transformOrigin: `${pos.x}% ${pos.y}%` } : undefined} priority />
         {list.length > 1 ? (
           <>
             <button type="button" aria-label="Previous image" onClick={() => setI((i - 1 + list.length) % list.length)} className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-srizoni-ink shadow hover:bg-white"><ChevronLeft size={18} /></button>

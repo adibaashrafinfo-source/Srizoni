@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import CountdownTimer from "@/components/deals/CountdownTimer";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -12,7 +12,7 @@ export default function DealCard({ deal }: { deal: DealData }) {
   return (
     <Link href={`/product/${deal.slug}`} className="block overflow-hidden rounded-xl border border-[#eee] bg-white text-srizoni-ink transition hover:-translate-y-0.5 hover:text-srizoni-ink hover:shadow-lg">
       <div className="relative aspect-square bg-srizoni-bg">
-        <Image src={deal.image} alt={deal.title} fill sizes="(min-width:1024px) 16vw, 45vw" className="object-cover" unoptimized />
+        <ProductImage src={deal.image} alt={deal.title} sizes="(min-width:1024px) 16vw, 45vw" className="object-cover" />
         <span className="absolute left-2 top-2"><DiscountBadge percent={deal.discount} /></span>
       </div>
       <div className="space-y-2 p-3">

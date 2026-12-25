@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { Banknote, ExternalLink, PackagePlus, PackageX, ShoppingBag, Star, Truck, Undo2, Wallet, Boxes } from "lucide-react";
 import { requireSeller } from "@/lib/guard";
@@ -116,7 +116,7 @@ export default async function SellerHome({ searchParams }: { searchParams: { day
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-bold">Top products</h2><Link href="/seller/products" className="tap text-[13px] font-semibold text-dash-accent">All products</Link></div>
           <ul className="space-y-2.5">{topProducts.map((p) => (
             <li key={p.id} className="flex items-center gap-3 text-[13px]">
-              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <Image src={p.images[0].imageUrl} alt="" fill unoptimized sizes="44px" className="object-cover" /> : null}</span>
+              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-dash-subtle">{p.images[0] ? <ProductImage src={p.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.title}</span><span className="text-[12px] text-dash-muted">{p.soldCount.toLocaleString("en-IN")} sold · {p.stockQuantity} in stock</span></span>
               <b>{formatPrice(Number(p.price))}</b>
             </li>

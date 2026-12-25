@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import CategoryIcon from "@/lib/category-icons";
@@ -94,7 +94,7 @@ export default function MegaMenu({ categories }: { categories: CategoryData[] })
                       {current.subs.map((s) => (
                         <li key={s.id}>
                           <Link href={`/search?category=${s.slug}`} onMouseEnter={() => pickSub(s.id)} onMouseLeave={() => clearTimeout(intent.current)} onFocus={() => { clearTimeout(intent.current); setSub(s.id); }} onClick={() => setOpen(false)} className="group flex flex-col items-center gap-2 text-center">
-                            <span className={`relative h-[76px] w-[76px] overflow-hidden rounded-full bg-srizoni-bg ring-2 transition ${sub === s.id ? "ring-srizoni-orange" : "ring-transparent group-hover:ring-srizoni-orange"}`}>{s.image ? <Image src={s.image} alt="" fill sizes="76px" className="object-cover" unoptimized /> : <span className="grid h-full w-full place-items-center text-srizoni-navy"><CategoryIcon name={current.icon} size={26} /></span>}</span>
+                            <span className={`relative h-[76px] w-[76px] overflow-hidden rounded-full bg-srizoni-bg ring-2 transition ${sub === s.id ? "ring-srizoni-orange" : "ring-transparent group-hover:ring-srizoni-orange"}`}>{s.image ? <ProductImage src={s.image} alt="" sizes="76px" className="object-cover" /> : <span className="grid h-full w-full place-items-center text-srizoni-navy"><CategoryIcon name={current.icon} size={26} /></span>}</span>
                             <span className={`line-clamp-2 text-[12px] font-medium leading-tight ${sub === s.id ? "font-bold text-srizoni-orange" : "text-srizoni-ink"}`}>{s.name}</span>
                           </Link>
                         </li>
@@ -108,7 +108,7 @@ export default function MegaMenu({ categories }: { categories: CategoryData[] })
                         {products.map((p) => (
                           <li key={p.id}>
                             <Link href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="group block text-srizoni-ink">
-                              <span className="relative block aspect-square overflow-hidden rounded-xl bg-srizoni-bg"><Image src={p.image} alt="" fill sizes="150px" decoding="async" className="object-cover transition group-hover:scale-105" unoptimized /></span>
+                              <span className="relative block aspect-square overflow-hidden rounded-xl bg-srizoni-bg"><ProductImage src={p.image} alt="" sizes="150px" className="object-cover transition group-hover:scale-105" /></span>
                               <span className="mt-1 line-clamp-2 block text-[12px] leading-tight">{p.title}</span>
                               <span className="block text-[13px] font-extrabold text-srizoni-orange">{formatPrice(p.price)}</span>
                             </Link>

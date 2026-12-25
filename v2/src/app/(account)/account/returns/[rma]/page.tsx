@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -39,7 +39,7 @@ export default async function ReturnDetailPage({ params }: { params: { rma: stri
       <section className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-5">
         <h2 className="mb-3 font-extrabold text-dash-ink">Item</h2>
         <div className="flex gap-3">
-          <Link href={`/product/${r.orderItem.product.slug}`} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <Image src={img} alt="" fill sizes="64px" className="object-cover" unoptimized /> : null}</Link>
+          <Link href={`/product/${r.orderItem.product.slug}`} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{img ? <ProductImage src={img} alt="" sizes="64px" className="object-cover" /> : null}</Link>
           <div className="min-w-0 text-[13px]"><p className="line-clamp-2 text-[14px] font-semibold">{r.orderItem.product.title}</p><p className="text-dash-muted">Returning {r.quantity} of {r.orderItem.quantity} · sold by {r.seller.shopName}</p><p className="text-dash-muted">{reasonLabel(r.reason)} · wants a {r.resolution}</p><p className="mt-1 font-bold text-dash-warning">{r.resolution === "refund" ? `Refund ${formatPrice(Number(r.refundAmount))}` : "Replacement"}</p></div>
         </div>
         <p className="mt-3 rounded-xl bg-dash-subtle p-3 text-[13px] text-dash-ink">{r.details}</p>

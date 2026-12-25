@@ -1,4 +1,5 @@
 "use client";
+import { shrinkImage } from "@/lib/shrink-image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
@@ -57,7 +58,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
     if (!file) return;
     setUploading(true);
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", await shrinkImage(file));
     const res = await fetch("/api/uploads", { method: "POST", body: fd });
     setUploading(false);
     const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };

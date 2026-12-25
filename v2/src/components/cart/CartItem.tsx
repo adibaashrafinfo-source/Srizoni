@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { X } from "lucide-react";
 import QuantitySelector from "@/components/product/QuantitySelector";
@@ -13,7 +13,7 @@ export default function CartItem({ line }: { line: CartLine }) {
   return (
     <article className="flex gap-4 rounded-xl border border-[#eee] bg-white p-4">
       <Link href={`/product/${line.slug}`} className="relative h-[100px] w-[100px] shrink-0 overflow-hidden rounded-lg bg-srizoni-bg">
-        <Image src={line.image} alt={line.title} fill sizes="100px" className="object-cover" unoptimized />
+        <ProductImage src={line.image} alt={line.title} sizes="100px" className="object-cover" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         <div className="flex items-start justify-between gap-3">
