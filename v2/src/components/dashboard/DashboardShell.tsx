@@ -184,7 +184,7 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
         className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-dash-line bg-dash-surface transition-[transform,width] duration-200 lg:visible lg:translate-x-0 ${wide} ${open ? "visible translate-x-0 shadow-dash-xl" : "invisible -translate-x-full"}`}
       >
         <div className={`flex items-center gap-2 px-5 pb-2 pt-5 ${mini ? "lg:justify-center lg:px-3" : "justify-between"}`}>
-          <Link href={meta.home} aria-label={`Srizoni ${meta.name} home`} className="shrink-0"><Image src="/logo.webp" alt="Srizoni" width={110} height={36} className={`h-8 w-auto ${mini ? "lg:h-6" : ""}`} /></Link>
+          <Link href={meta.home} aria-label={`Srizoni ${meta.name} home`} className="shrink-0"><Image src="/images/logo-480.webp" alt="Srizoni" width={110} height={36} className={`h-8 w-auto ${mini ? "lg:h-6" : ""}`} /></Link>
           <button type="button" onClick={() => { setOpen(false); burger.current?.focus(); }} aria-label="Close menu" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-dash-subtle lg:hidden"><X size={18} /></button>
         </div>
         <div className={`mx-4 mt-2 flex items-center gap-2 rounded-xl bg-dash-accent-soft px-3 py-2 ${mini ? "lg:mx-3 lg:justify-center lg:px-0" : ""}`} title={heading}>

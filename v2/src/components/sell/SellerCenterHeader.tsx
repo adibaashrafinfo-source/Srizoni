@@ -9,7 +9,7 @@ export default function SellerCenterHeader() {
     <header className="bg-srizoni-ink text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/sell" className="flex items-center gap-2.5 text-white hover:text-white" aria-label="Srizoni Seller Center">
-          <span className="rounded-lg bg-white px-2 py-1"><Image src="/logo.webp" alt="Srizoni" width={96} height={30} className="h-6 w-auto" priority /></span>
+          <span className="rounded-lg bg-white px-2 py-1"><Image src="/images/logo-480.webp" alt="Srizoni" width={96} height={30} className="h-6 w-auto" priority /></span>
           <span className="leading-tight"><span className="block text-[13px] font-extrabold">Seller Center</span></span>
         </Link>
         <nav className="flex items-center gap-3 text-[13px] font-semibold sm:gap-5" aria-label="Seller Center">

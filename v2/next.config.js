@@ -7,6 +7,8 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "off" },
 ];
 
+const PRIVATE = ["/admin/:path*", "/seller/:path*", "/account/:path*", "/cart", "/checkout", "/order-success", "/wishlist", "/signin", "/register", "/forgot-password", "/reset-password", "/delete-account"];
+
 const nextConfig = {
   poweredByHeader: false,
   // Inlined at build time: SRIZONI_FORCE_DEMO=1 builds a mock-data site that never touches a database (see src/lib/demo/mode.ts).
@@ -17,6 +19,8 @@ const nextConfig = {
     const week = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }];
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Private and one-person pages stay out of search results; so does the whole Vercel design preview (a copy of srizoni.com).
+      ...[...PRIVATE, ...(process.env.VERCEL ? ["/:path*"] : [])].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
       ...["/images/:path*", "/fonts/:path*", "/logo.webp"].map((source) => ({ source, headers: week })),
     ];
   },

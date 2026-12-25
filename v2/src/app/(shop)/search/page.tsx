@@ -4,8 +4,9 @@ import ProductGrid from "@/components/product/ProductGrid";
 import FilterShell from "@/components/product/FilterShell";
 import { getCategory, listProducts, listSubcategories, listTopCategories, type SortKey } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbLd, catalogueIsReal, categoryPath, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Search" };
 
 const SORTS: [SortKey, string][] = [["featured", "Featured"], ["best-selling", "Best selling"], ["newest", "Newest"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["rating", "Top rated"]];
 const PRICE_BANDS: [string, string | undefined, string | undefined][] = [["Under ৳500", undefined, "500"], ["৳500 – ৳1,000", "500", "1000"], ["৳1,000 – ৳2,500", "1000", "2500"], ["Over ৳2,500", "2500", undefined]];
@@ -15,6 +16,27 @@ const PER = 20;
 type SP = { q?: string; category?: string; seller?: string; sort?: string; minRating?: string; minPrice?: string; maxPrice?: string; page?: string };
 
 const num = (v: string | undefined) => { const n = Number(v); return v && Number.isFinite(n) && n >= 0 ? Math.min(n, 10_000_000) : undefined; };
+
+/**
+ * Category pages and "All products" are meant for search engines; typed searches, shop lists and unknown categories are not.
+ * Sorting and filters show the same products again, so they point to the plain category page as the original.
+ */
+export async function generateMetadata({ searchParams: raw }: { searchParams: Record<string, string | string[] | undefined> }): Promise<Metadata> {
+  const one = (k: string) => { const v = raw[k]; return Array.isArray(v) ? v[0] : v; };
+  const slug = one("category");
+  const q = one("q")?.slice(0, 60);
+  const cat = slug ? await getCategory(slug) : null;
+  const page = Math.max(1, Math.floor(Number(one("page")) || 1));
+  const base = cat ? categoryPath(cat.slug) : "/search";
+  const path = page > 1 ? `${base}${cat ? "&" : "?"}page=${page}` : base;
+  const name = q ? `Results for “${q}”` : cat ? cat.name : "All products";
+  return pageMeta({
+    title: `${name}${page > 1 ? `, page ${page}` : ""}${q ? "" : ": buy online in Bangladesh"}`,
+    description: `${cat ? `Shop ${cat.name} on Srizoni` : "Shop every category on Srizoni"}: compare prices and reviews from sellers across Bangladesh. Pay by bKash, Nagad or cash on delivery.`,
+    path,
+    index: catalogueIsReal && !q && !one("seller") && (!slug || !!cat),
+  });
+}
 
 export default async function SearchPage({ searchParams: raw }: { searchParams: Record<string, string | string[] | undefined> }) {
   // A repeated parameter (?q=a&q=b) arrives as an array; keep the first value so it never reaches the database query as an array.
@@ -53,6 +75,7 @@ export default async function SearchPage({ searchParams: raw }: { searchParams: 
 
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-6">
+      {catalogueIsReal && cat ? <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, ...(cat.parentSlug ? [{ name: categories.find((c) => c.slug === cat.parentSlug)?.name ?? "Category", path: categoryPath(cat.parentSlug) }] : []), { name: cat.name, path: categoryPath(cat.slug) }])} /> : null}
       <div className="order-1 lg:order-none lg:row-span-2">
         <FilterShell activeCount={filterCount}>
           <h2 className={h2}>Categories</h2>
@@ -101,7 +124,7 @@ export default async function SearchPage({ searchParams: raw }: { searchParams: 
             <Link href="/search" className="font-semibold text-srizoni-orange underline">Clear all</Link>
           </div>
         ) : null}
-        {items.length ? <ProductGrid products={items} /> : (
+        {items.length ? <><h2 className="sr-only">Products</h2><ProductGrid products={items} /></> : (
           <div className="py-14 text-center">
             <p className="text-sm font-semibold text-srizoni-ink">No products match{searchParams.q ? ` “${searchParams.q}”` : " these filters"}.</p>
             <p className="mt-1 text-[13px] text-srizoni-muted">Check the spelling, remove a filter or browse a category.</p>

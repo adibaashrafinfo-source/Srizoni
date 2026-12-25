@@ -1,9 +1,10 @@
 import Link from "next/link";
 import StaticPage from "@/components/static/StaticPage";
+import { pageMeta } from "@/lib/seo";
 import ContactLine from "@/components/static/ContactLine";
 
 // TODO(legal): describes what the code does today. The owner (or a lawyer) must review it and add any wording Bangladesh law requires.
-export const metadata = { title: "Privacy policy" };
+export const metadata = pageMeta({ title: "Privacy policy", description: "What Srizoni.com keeps about you when you shop, why we keep it, who sees it, and how to have it removed.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (

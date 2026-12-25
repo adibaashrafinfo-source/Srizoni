@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Headset, LineChart, Rocket, Wallet } from "lucide-react";
+import JsonLd from "@/components/seo/JsonLd";
+import { faqLd, pageMeta } from "@/lib/seo";
 import SellForm from "@/components/sell/SellForm";
 import { getProductImage } from "@/lib/productImage";
 
-export const metadata: Metadata = { title: "Sell on Srizoni", description: "Open your shop on Srizoni and sell to customers across Bangladesh." };
+export const metadata = pageMeta({ title: "Sell on Srizoni: open your online shop in Bangladesh", description: "Open a free shop on Srizoni and sell across Bangladesh. No monthly fee: you pay a commission only on completed sales. Paid by bKash, Nagad or bank.", path: "/sell" });
 
 const POINTS = [
   { icon: LineChart, text: "Trending Platform" },
@@ -31,6 +32,7 @@ const FAQ = [
 export default function SellPage() {
   return (
     <>
+      <JsonLd data={faqLd(FAQ.map(([q, a]) => ({ q, a })))} />
       <section className="seller-hero relative text-white">
         <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 pb-12 pt-10 lg:grid-cols-[1fr_390px] lg:pb-16 lg:pt-14">
           <div className="lg:pt-6">

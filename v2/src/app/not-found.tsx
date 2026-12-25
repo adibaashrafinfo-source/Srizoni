@@ -8,7 +8,7 @@ const links: [string, string][] = [["/", "Home"], ["/search", "All products"], [
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-4 py-16 text-center">
-      <Link href="/" aria-label="Srizoni home"><Image src="/logo.webp" alt="Srizoni" width={140} height={46} priority className="h-11 w-auto" /></Link>
+      <Link href="/" aria-label="Srizoni home"><Image src="/images/logo-480.webp" alt="Srizoni" width={140} height={46} priority className="h-11 w-auto" /></Link>
       <p className="mt-8 text-6xl font-extrabold text-srizoni-orange" aria-hidden="true">404</p>
       <h1 className="mt-2 text-2xl font-extrabold text-srizoni-navy">We could not find that page</h1>
       <p className="mt-2 text-sm text-srizoni-muted">The link may be old, or the product may have sold out and been removed.</p>

@@ -4,8 +4,11 @@ import PreviewBar from "@/components/layout/PreviewBar";
 import { isDemo } from "@/lib/demo/mode";
 import Providers from "@/components/Providers";
 import { socialEnabled } from "@/lib/auth";
+import { SITE_URL } from "@/lib/seo";
 
+// Public pages set their own title, canonical link and share card with pageMeta(). No canonical here: every page would inherit it.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Srizoni — Shop smart in Bangladesh", template: "%s | Srizoni" },
   description: "Bangladesh's multi-vendor marketplace: lightning deals, trusted sellers, bKash, Nagad and cash on delivery.",
 };

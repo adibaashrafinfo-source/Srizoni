@@ -1,9 +1,10 @@
 import Link from "next/link";
 import StaticPage from "@/components/static/StaticPage";
+import { pageMeta } from "@/lib/seo";
 import ContactLine from "@/components/static/ContactLine";
 
 // TODO(legal): plain-language draft. The owner (or a lawyer) must review it before launch.
-export const metadata = { title: "Terms of use" };
+export const metadata = pageMeta({ title: "Terms of use", description: "The rules for shopping and selling on Srizoni.com: your account, orders, payments, returns and what sellers are responsible for.", path: "/terms" });
 
 export default function TermsPage() {
   return (

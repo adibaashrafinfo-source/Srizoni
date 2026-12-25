@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
@@ -15,14 +16,20 @@ import ReviewList from "@/components/review/ReviewList";
 import { getProductDetail, listRelated, listReviews } from "@/lib/products";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/demo/mode";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbLd, catalogueIsReal, categoryPath, clip, pageMeta, productLd } from "@/lib/seo";
+
+// The page and its metadata both need the product: read it once per request.
+const getProduct = cache(getProductDetail);
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const p = await getProductDetail(params.slug);
-  return p ? { title: p.title, description: p.description?.slice(0, 160) } : { title: "Product not found" };
+  const p = await getProduct(params.slug);
+  if (!p) return { title: "Product not found" };
+  return pageMeta({ title: p.title, description: clip(p.description || `Buy ${p.title} from ${p.seller.shopName} on Srizoni. Pay by bKash, Nagad or cash on delivery.`), path: `/product/${p.slug}`, image: p.image, index: catalogueIsReal });
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const product = await getProductDetail(params.slug);
+  const product = await getProduct(params.slug);
   if (!product) notFound();
   const cat = isDemo ? null : await db.category.findUnique({ where: { slug: product.category.slug }, select: { id: true } });
   const [related, reviews] = await Promise.all([listRelated(product.id, cat?.id, 10), listReviews(product.id, 0, 10, { sort: "helpful" })]);
@@ -33,7 +40,11 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const keySpecs = product.specs.slice(0, 5);
   return (
     <div className="space-y-8 rounded-2xl bg-white p-4 md:p-8">
-      <nav aria-label="Breadcrumb" className="text-[12px] text-srizoni-muted">
+      {catalogueIsReal ? <>
+        <JsonLd data={productLd(product)} />
+        <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, ...(product.category.parent ? [{ name: product.category.parent.name, path: categoryPath(product.category.parent.slug) }] : []), { name: product.category.name, path: categoryPath(product.category.slug) }, { name: product.title, path: `/product/${product.slug}` }])} />
+      </> : null}
+      <nav aria-label="Breadcrumb" className="text-[12px] text-srizoni-muted [&_a]:underline [&_a]:underline-offset-2">
         <Link href="/">Home</Link> ›{" "}
         {product.category.parent ? <><Link href={`/search?category=${product.category.parent.slug}`}>{product.category.parent.name}</Link> › </> : null}
         <Link href={`/search?category=${product.category.slug}`}>{product.category.name}</Link> › <span className="text-srizoni-ink">{product.title.slice(0, 40)}{product.title.length > 40 ? "…" : ""}</span>

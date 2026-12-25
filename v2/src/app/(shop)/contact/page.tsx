@@ -1,9 +1,10 @@
 import Link from "next/link";
 import StaticPage from "@/components/static/StaticPage";
+import { pageMeta } from "@/lib/seo";
 import { supportInfo } from "@/lib/support";
 import ContactForm from "./ContactForm";
 
-export const metadata = { title: "Contact us" };
+export const metadata = pageMeta({ title: "Contact us", description: "Contact Srizoni about an order, a payment, a return or your account. Send us a message and we reply by email.", path: "/contact" });
 
 export default function ContactPage({ searchParams }: { searchParams: { subject?: string } }) {
   const subject = typeof searchParams.subject === "string" ? searchParams.subject.slice(0, 120) : "";

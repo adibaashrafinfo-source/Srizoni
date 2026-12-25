@@ -58,7 +58,7 @@ export default function SignInModal({ social, preview = false }: { social: { goo
           <X size={20} />
         </button>
         <div className="mb-5 flex flex-col items-center text-center">
-          <Image src="/logo.webp" alt="Srizoni" width={120} height={44} className="mb-3 h-11 w-auto" priority />
+          <Image src="/images/logo-480.webp" alt="Srizoni" width={120} height={44} className="mb-3 h-11 w-auto" priority />
           <h2 id="signin-title" className="text-[22px] font-extrabold text-srizoni-navy">{t("Welcome to Srizoni")}</h2>
           <p className="mt-1 text-[13px] text-srizoni-muted">{t("Sign in to track orders and check out faster")}</p>
         </div>

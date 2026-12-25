@@ -47,7 +47,7 @@ export default function SearchBox({ compact }: { compact: boolean }) {
   return (
     <div ref={box} className={`relative min-w-0 flex-1 ${compact ? "max-w-xl" : ""}`}>
       <form onSubmit={submit} role="search" className={`flex items-center overflow-hidden rounded-full bg-white ${compact ? "" : "border-2 border-srizoni-navy"}`}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => has && setOpen(true)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} aria-label="Search products" aria-expanded={open && !!has} autoComplete="off" placeholder={t("Search for anything…")} className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm outline-none placeholder:text-srizoni-faint" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => has && setOpen(true)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} aria-label="Search products" autoComplete="off" placeholder={t("Search for anything…")} className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm outline-none placeholder:text-srizoni-faint" />
         <button aria-label="Search" className="m-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-srizoni-orange text-white hover:bg-srizoni-orange-dark"><Search size={16} /></button>
       </form>
       {open && has ? (

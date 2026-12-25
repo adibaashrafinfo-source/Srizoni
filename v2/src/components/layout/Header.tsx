@@ -39,7 +39,7 @@ export default function Header({ variant = "full", categories = [] }: { variant?
     <header className={`sticky top-0 z-50 ${compact ? "bg-srizoni-navy" : "bg-white shadow-sm"}`}>
       <div ref={box} className="mx-auto flex max-w-page items-center gap-3 px-4 py-2.5 md:gap-5">
         <Link href="/" aria-label="Srizoni home" className="shrink-0">
-          <span className={compact ? "block rounded-md bg-white px-2 py-0.5" : "block"}><Image src="/logo.webp" alt="Srizoni" width={150} height={44} priority className={`w-auto ${compact ? "h-7" : "h-8 sm:h-11"}`} /></span>
+          <span className={compact ? "block rounded-md bg-white px-2 py-0.5" : "block"}><Image src="/images/logo-480.webp" alt="Srizoni" width={150} height={44} priority className={`w-auto ${compact ? "h-7" : "h-8 sm:h-11"}`} /></span>
         </Link>
 
         {!compact ? (

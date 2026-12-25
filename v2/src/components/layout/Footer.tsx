@@ -10,7 +10,7 @@ export default async function Footer() {
   return (
     <footer className="mt-12 bg-srizoni-navy pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-white/85 md:pb-0">
       <div className="mx-auto max-w-page px-4 pt-10">
-        <Link href="/" aria-label="Srizoni home" className="inline-block rounded-lg bg-white px-3 py-2"><Image src="/logo.webp" alt="Srizoni" width={138} height={44} className="h-10 w-auto" /></Link>
+        <Link href="/" aria-label="Srizoni home" className="inline-block rounded-lg bg-white px-3 py-2"><Image src="/images/logo-480.webp" alt="Srizoni" width={138} height={44} className="h-10 w-auto" /></Link>
       </div>
       <div className="mx-auto grid max-w-page gap-8 px-4 pb-10 pt-6 sm:grid-cols-2 lg:grid-cols-4">
         {COLUMNS.map((c) => (
@@ -55,7 +55,7 @@ export default async function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto grid max-w-page justify-items-center gap-4 px-4 py-4 text-[13px] md:grid-cols-[80px_minmax(0,1fr)_auto] md:items-center lg:grid-cols-[1fr_auto_1fr]">
           {/* The spin-wheel button floats at the bottom left, so the text stays clear of that corner. */}
-          <p className="px-16 text-center md:col-start-2 md:px-0">© {new Date().getFullYear()} Srizoni.com. <T k="All rights reserved." /> · <Link href="/terms" className="text-white/80 hover:text-white">Terms of use</Link> · <Link href="/privacy" className="text-white/80 hover:text-white">Privacy policy</Link></p>
+          <p className="px-16 text-center md:col-start-2 md:px-0">© {new Date().getFullYear()} Srizoni.com. <T k="All rights reserved." /> · <Link href="/terms" className="text-white/80 underline underline-offset-2 hover:text-white">Terms of use</Link> · <Link href="/privacy" className="text-white/80 underline underline-offset-2 hover:text-white">Privacy policy</Link></p>
           <a href="https://abrarit.com" target="_blank" rel="noopener" aria-label="Design by AbrarIT (opens in a new tab)" className="group inline-flex min-h-12 items-center gap-3 rounded-xl md:col-start-3 md:justify-self-end border border-white/20 bg-white/5 px-4 text-white/85 transition-colors hover:border-srizoni-orange-bright hover:bg-white/10 hover:text-white">
             <span>Design by</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}

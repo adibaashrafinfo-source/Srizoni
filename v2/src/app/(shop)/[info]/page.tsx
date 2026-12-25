@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { notFound } from "next/navigation";
 import StaticPage from "@/components/static/StaticPage";
 import ContactLine from "@/components/static/ContactLine";
 import { FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/lib/pricing";
+import JsonLd from "@/components/seo/JsonLd";
+import { HELP_ARTICLES } from "@/lib/help";
+import { faqLd, pageMeta } from "@/lib/seo";
 import { REASONS, RETURN_WINDOW_DAYS } from "@/lib/returns";
 
 // Pages behind the footer links (terms, privacy and contact have their own folders). The text describes what the site
@@ -15,7 +19,8 @@ function Cta({ href, children }: { href: string; children: React.ReactNode }) {
 const Actions = ({ children }: { children: React.ReactNode }) => <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">{children}</div>;
 const contact = (subject: string) => `/contact?subject=${encodeURIComponent(subject)}`;
 
-const PAGES: Record<string, { title: string; intro: string; body: React.ReactNode }> = {
+/** `description` is the search-result text, where the intro alone says too little. */
+const PAGES: Record<string, { title: string; intro: string; description?: string; body: React.ReactNode }> = {
   about: {
     title: "About Srizoni",
     intro: "Srizoni is a Bangladeshi online marketplace: many independent sellers, one cart and one checkout.",
@@ -37,6 +42,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   careers: {
     title: "Careers",
     intro: "We have no open positions at the moment.",
+    description: "Srizoni has no open jobs right now. How to introduce yourself for a future position, and how to spot fake job offers made in our name.",
     body: <>
       <p>New jobs will be listed on this page, so please check back.</p>
       <h2>Want to introduce yourself?</h2>
@@ -49,6 +55,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   returns: {
     title: "Return & refund policy",
     intro: `You can ask for a return within ${RETURN_WINDOW_DAYS} days of delivery.`,
+    description: `Return an item within ${RETURN_WINDOW_DAYS} days of delivery on Srizoni: which items qualify, how to start, who reviews it and how refunds are paid by bKash, Nagad or bank.`,
     body: <>
       <h2>When you can return an item</h2>
       <ul>{REASONS.filter((r) => r.key !== "other").map((r) => <li key={r.key}><b>{r.label}.</b> {r.hint}.</li>)}</ul>
@@ -128,6 +135,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   support: {
     title: "Support center",
     intro: "Quick answers to the most common questions. If yours is not here, write to us.",
+    description: "Srizoni help: orders, delivery time and fees, bKash and Nagad payments, returns, refunds and account safety, answered in plain words.",
     body: <>
       <h2>Orders</h2>
       <ul>
@@ -150,6 +158,17 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
         <li><b>Forgot your password?</b> <Link href="/forgot-password">Reset it by email</Link>.</li>
         <li><b>Want to leave?</b> You can <Link href="/delete-account">delete your account</Link> yourself.</li>
       </ul>
+      <h2>Common questions</h2>
+      {HELP_ARTICLES.map((a) => (
+        <details key={a.slug} className="group border-b border-[#eee] py-1">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-1 font-semibold text-srizoni-ink">{a.title}<ChevronDown size={16} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+          <div className="space-y-2 pb-3">
+            {a.steps ? <ol>{a.steps.map((s) => <li key={s}>{s}</li>)}</ol> : null}
+            {a.body.map((b) => <p key={b}>{b}</p>)}
+          </div>
+        </details>
+      ))}
+      <JsonLd data={faqLd(HELP_ARTICLES.map((a) => ({ q: a.title, a: [...(a.steps ?? []), ...a.body].join(" ") })))} />
       <h2>Talk to us</h2>
       <p><ContactLine />. If you are signed in, the full <Link href="/account/support">help centre</Link> has more articles and your past requests.</p>
       <Actions><Cta href="/contact">Contact us</Cta><Link href="/report-problem">Report a problem</Link></Actions>
@@ -158,6 +177,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   "track-order": {
     title: "Track your order",
     intro: "Sign in, open the order, and its page shows where it is right now.",
+    description: "How to track a Srizoni order: find the courier name, tracking number and expected delivery date, and what each step from Placed to Delivered means.",
     body: <>
       <h2>How to track</h2>
       <ol>
@@ -181,6 +201,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   payments: {
     title: "Payment methods",
     intro: "Checkout always shows the methods you can use for your order.",
+    description: "How to pay on Srizoni: cash on delivery, bKash or Nagad, how your transaction ID is checked, and how to pay safely.",
     body: <>
       <h2>Cash on delivery</h2>
       <p>Pay the courier in cash when your parcel arrives.</p>
@@ -204,6 +225,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   safety: {
     title: "Safety center",
     intro: "How to keep your account and your money safe.",
+    description: "Stay safe on Srizoni: we never ask for your password, a bKash or Nagad PIN, or a one-time code. How to spot and report a suspicious message.",
     body: <>
       <p>Srizoni will never ask for your password, a bKash or Nagad PIN, or a one-time code by SMS, phone or chat.</p>
       <p>Be careful with messages that rush you or link to a website that is not srizoni.com. If you are unsure, sign in to your account directly and check Your orders.</p>
@@ -214,6 +236,7 @@ const PAGES: Record<string, { title: string; intro: string; body: React.ReactNod
   "purchase-protection": {
     title: "Srizoni purchase protection",
     intro: "What happens if an order goes wrong.",
+    description: "How Srizoni protects your order: returns for damaged or wrong items, checked bKash and Nagad payments, and what happens if a seller says no.",
     body: <>
       <p>If an item is damaged, wrong or not as described, you can return it within {RETURN_WINDOW_DAYS} days of delivery. The seller reviews your request and Srizoni steps in if you disagree. See the <Link href="/returns">Return &amp; refund policy</Link>.</p>
       <p>Wallet payments (bKash, Nagad) are checked by our team before your order ships, and refunds are sent back to you once the return is accepted.</p>
@@ -225,7 +248,7 @@ const find = (k: string) => (Object.prototype.hasOwnProperty.call(PAGES, k) ? PA
 
 export function generateMetadata({ params }: { params: { info: string } }) {
   const p = find(params.info);
-  return p ? { title: p.title, description: p.intro } : { title: "Not found" };
+  return p ? pageMeta({ title: p.title, description: p.description ?? p.intro, path: `/${params.info}` }) : { title: "Not found" };
 }
 
 export default function InfoPage({ params }: { params: { info: string } }) {
