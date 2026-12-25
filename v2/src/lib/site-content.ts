@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/demo/mode";
+import { INFO_GROUPS } from "@/lib/info-links";
 
 const line = (max: number) => z.string().trim().min(1, "Required").max(max);
 
@@ -41,11 +42,7 @@ const DEFAULT_HERO: HeroSlide[] = [
   { title: "Electronics you will love", subtitle: "Phones, headphones and speakers. bKash, Nagad or cash on delivery", cta: "Shop electronics", href: "/search?category=electronics", theme: "navy", image: "/images/banners/electronics.webp" },
   { title: "Smart gadgets, smart life", subtitle: "Watches, earbuds, chargers and power banks", cta: "Explore gadgets", href: "/search?category=electronics", theme: "green", image: "/images/banners/gadgets.webp" },
 ];
-const DEFAULT_FOOTER: FooterColumn[] = [
-  { title: "Company info", links: [["About Srizoni", "/about"], ["Careers", "/careers"], ["Sell on Srizoni", "/sell"], ["Terms of use", "/terms"], ["Privacy policy", "/privacy"]].map(([label, href]) => ({ label, href })) },
-  { title: "Customer service", links: [["Return & refund policy", "/returns"], ["Shipping info", "/shipping"], ["Price adjustment", "/price-adjustment"], ["Report a problem", "/support"]].map(([label, href]) => ({ label, href })) },
-  { title: "Help", links: [["Support center", "/support"], ["Track your order", "/account/orders"], ["Payment methods", "/payments"], ["Contact us", "/contact"]].map(([label, href]) => ({ label, href })) },
-];
+const DEFAULT_FOOTER: FooterColumn[] = INFO_GROUPS;
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   announcement: {
