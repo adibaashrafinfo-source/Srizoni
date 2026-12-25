@@ -15,10 +15,15 @@ import ReviewList from "@/components/review/ReviewList";
 import { getProductDetail, listRelated, listReviews } from "@/lib/products";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/demo/mode";
+import { SITE_URL, absUrl, jsonLd } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const p = await getProductDetail(params.slug);
-  return p ? { title: p.title, description: p.description?.slice(0, 160) } : { title: "Product not found" };
+  if (!p) return { title: "Product not found", robots: { index: false } };
+  const price = p.deal ? p.deal.dealPrice : p.price;
+  const description = `${p.title} price in Bangladesh: ৳${price.toLocaleString("en-US")}. Buy from ${p.seller.shopName} on Srizoni with bKash, Nagad or cash on delivery.`.slice(0, 160);
+  const url = `/product/${p.slug}`;
+  return { title: p.title, description, alternates: { canonical: url }, openGraph: { type: "website", url, title: p.title, description, images: p.images.slice(0, 4).map((i) => ({ url: absUrl(i), alt: p.title })) } };
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
@@ -30,9 +35,22 @@ export default async function ProductPage({ params }: { params: { slug: string }
   const card = { id: product.id, title: product.title, slug: product.slug, image: product.image, price: product.price, originalPrice: product.originalPrice, discount: product.discount, rating: product.rating, reviewCount: product.reviewCount, badge: product.badge, soldCount: product.soldCount };
 
   const itemId = `SRZ-${String(product.id).padStart(5, "0")}`;
+  const pageUrl = `${SITE_URL}/product/${product.slug}`;
+  const crumbs = [{ name: "Home", url: `${SITE_URL}/` }, ...(product.category.parent ? [{ name: product.category.parent.name, url: `${SITE_URL}/search?category=${product.category.parent.slug}` }] : []), { name: product.category.name, url: `${SITE_URL}/search?category=${product.category.slug}` }, { name: product.title, url: pageUrl }];
+  const schema = [
+    {
+      "@context": "https://schema.org", "@type": "Product", name: product.title, sku: itemId, url: pageUrl,
+      image: product.images.slice(0, 6).map(absUrl), description: (product.description ?? product.title).slice(0, 5000),
+      brand: { "@type": "Brand", name: product.seller.shopName },
+      offers: { "@type": "Offer", url: pageUrl, priceCurrency: "BDT", price: (product.deal ? product.deal.dealPrice : product.price).toFixed(2), availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: product.seller.shopName } },
+      ...(product.reviewCount > 0 && product.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(product.rating).toFixed(1), reviewCount: product.reviewCount } } : {}),
+    },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })) },
+  ];
   const keySpecs = product.specs.slice(0, 5);
   return (
     <div className="space-y-8 rounded-2xl bg-white p-4 md:p-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <nav aria-label="Breadcrumb" className="text-[12px] text-srizoni-muted">
         <Link href="/">Home</Link> ›{" "}
         {product.category.parent ? <><Link href={`/search?category=${product.category.parent.slug}`}>{product.category.parent.name}</Link> › </> : null}

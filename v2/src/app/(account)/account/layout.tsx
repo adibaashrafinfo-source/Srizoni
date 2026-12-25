@@ -3,6 +3,8 @@ import { requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+// Private pages: kept out of search results.
+export const metadata: import("next").Metadata = { robots: { index: false, follow: false } };
 
 // Its own route group: a signed-in shopper's dashboard has no shop header, trust bar or footer around it.
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {

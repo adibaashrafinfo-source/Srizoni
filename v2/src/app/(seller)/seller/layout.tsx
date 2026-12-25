@@ -3,6 +3,8 @@ import { requireSeller } from "@/lib/guard";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+// Private pages: kept out of search results.
+export const metadata: import("next").Metadata = { robots: { index: false, follow: false } };
 
 export default async function SellerLayout({ children }: { children: React.ReactNode }) {
   const { user, seller } = await requireSeller();

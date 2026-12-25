@@ -5,7 +5,20 @@ import FilterShell from "@/components/product/FilterShell";
 import { getCategory, listProducts, listSubcategories, listTopCategories, type SortKey } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Search" };
+// A category listing is a real landing page (indexed, canonical without sort/page/filters);
+// a typed search (?q=) is not indexed, but its links are still followed.
+export async function generateMetadata({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }): Promise<Metadata> {
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const q = first(searchParams.q);
+  const slug = first(searchParams.category);
+  const cat = slug ? await getCategory(slug).catch(() => null) : null;
+  if (q) return { title: `Search: ${q.slice(0, 60)}`, robots: { index: false, follow: true } };
+  if (cat) {
+    const description = `Shop ${cat.name} online in Bangladesh at the best price on Srizoni. Verified sellers, bKash, Nagad and cash on delivery.`;
+    return { title: `${cat.name} price in Bangladesh`, description, alternates: { canonical: `/search?category=${cat.slug}` }, openGraph: { url: `/search?category=${cat.slug}`, title: `${cat.name} | Srizoni`, description } };
+  }
+  return { title: "All products", alternates: { canonical: "/search" } };
+}
 
 const SORTS: [SortKey, string][] = [["featured", "Featured"], ["best-selling", "Best selling"], ["newest", "Newest"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["rating", "Top rated"]];
 const PRICE_BANDS: [string, string | undefined, string | undefined][] = [["Under ৳500", undefined, "500"], ["৳500 – ৳1,000", "500", "1000"], ["৳1,000 – ৳2,500", "1000", "2500"], ["Over ৳2,500", "2500", undefined]];

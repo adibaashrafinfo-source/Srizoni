@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+// Private pages: kept out of search results.
+export const metadata: import("next").Metadata = { robots: { index: false, follow: false } };
 
 // Its own route group, so none of the shop's header, menu, trust bar or footer is drawn around the dashboard.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
