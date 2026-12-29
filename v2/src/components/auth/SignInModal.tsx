@@ -8,6 +8,12 @@ import { useT } from "@/components/layout/useT";
 import { rich } from "@/lib/rich";
 import { useUi } from "@/store/uiStore";
 import { useToast } from "@/store/toastStore";
+import { roleHome } from "@/lib/role-home";
+
+function continueUrl(): string {
+  const here = typeof window === "undefined" ? "/" : window.location.pathname + window.location.search;
+  return `/signin-continue?next=${encodeURIComponent(here)}`;
+}
 
 export default function SignInModal({ social, preview = false }: { social: { google: boolean; facebook: boolean }; preview?: boolean }) {
   const t = useT();
@@ -18,6 +24,10 @@ export default function SignInModal({ social, preview = false }: { social: { goo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const firstField = useRef<HTMLInputElement>(null);
+  // Inside the Srizoni Android app (its WebView adds "SrizoniApp" to the user agent) the demo also offers the
+  // seller and admin dashboards, so one sign-in screen can be tried for all three roles before the database is on.
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(typeof navigator !== "undefined" && navigator.userAgent.includes("SrizoniApp")), []);
 
   useEffect(() => {
     if (!signInOpen) return;
@@ -44,9 +54,10 @@ export default function SignInModal({ social, preview = false }: { social: { goo
       return;
     }
     setPassword("");
-    // An admin goes straight to the dashboard (no shop pages in between).
+    // One sign-in for all: an admin goes to the admin dashboard, a seller to the seller dashboard, a shopper stays put.
     const session = (await fetch("/api/auth/session").then((r) => r.json()).catch(() => null)) as { user?: { role?: string } } | null;
-    if (session?.user?.role === "admin") { window.location.assign("/admin"); return; }
+    const role = session?.user?.role;
+    if (role === "admin" || role === "seller") { window.location.assign(roleHome(role)); return; }
     closeSignIn();
     show(t("Signed in. Welcome back!"));
   }
@@ -67,12 +78,12 @@ export default function SignInModal({ social, preview = false }: { social: { goo
           <>
             <div className="space-y-2.5">
               {social.google ? (
-                <button onClick={() => signIn("google")} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#ddd] bg-white py-2.5 text-sm font-semibold text-srizoni-ink hover:bg-srizoni-bg">
+                <button onClick={() => signIn("google", { callbackUrl: continueUrl() })} className="flex w-full items-center justify-center gap-2 rounded-full border border-[#ddd] bg-white py-2.5 text-sm font-semibold text-srizoni-ink hover:bg-srizoni-bg">
                   {t("Continue with Google")}
                 </button>
               ) : null}
               {social.facebook ? (
-                <button onClick={() => signIn("facebook")} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] py-2.5 text-sm font-semibold text-white hover:opacity-90">
+                <button onClick={() => signIn("facebook", { callbackUrl: continueUrl() })} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] py-2.5 text-sm font-semibold text-white hover:opacity-90">
                   {t("Continue with Facebook")}
                 </button>
               ) : null}
@@ -89,6 +100,12 @@ export default function SignInModal({ social, preview = false }: { social: { goo
           <div className="mb-4 rounded-xl border border-srizoni-gold/60 bg-srizoni-gold/10 p-3 text-center">
             <p className="text-[12px] text-srizoni-muted">{t("Design preview: real sign-in is switched off.")}</p>
             <a href={`/preview/as?role=customer&next=${encodeURIComponent(typeof window === "undefined" ? "/" : window.location.pathname + window.location.search)}`} className="mt-2 inline-block rounded-full bg-srizoni-navy px-5 py-2 text-[13px] font-bold text-white hover:bg-srizoni-navy-dark hover:text-white">{t("Continue as demo shopper")}</a>
+            {inApp ? (
+              <div className="mt-2 flex justify-center gap-2">
+                <a href="/preview/as?role=shop&next=%2Fseller" className="inline-block rounded-full border border-srizoni-navy px-4 py-1.5 text-[12px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">{t("Demo seller")}</a>
+                <a href="/preview/as?role=shop&next=%2Fadmin" className="inline-block rounded-full border border-srizoni-navy px-4 py-1.5 text-[12px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">{t("Demo admin")}</a>
+              </div>
+            ) : null}
           </div>
         ) : null}
         <form onSubmit={submit} className="space-y-3" noValidate>
