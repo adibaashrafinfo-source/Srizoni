@@ -58,7 +58,10 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
   async function share() {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: product.title, url });
+      // Inside the Srizoni Android app the WebView has no Web Share, so use the app's own share sheet (Capacitor).
+      const native = (window as unknown as { Capacitor?: { Plugins?: { Share?: { share: (o: { title: string; url: string }) => Promise<unknown> } } } }).Capacitor?.Plugins?.Share;
+      if (native) await native.share({ title: product.title, url });
+      else if (navigator.share) await navigator.share({ title: product.title, url });
       else { await navigator.clipboard.writeText(url); show("Link copied"); }
     } catch { /* the person closed the share sheet */ }
   }

@@ -3,7 +3,7 @@ import { shrinkImage } from "@/lib/shrink-image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/store/toastStore";
-import { Check, ImagePlus, X } from "lucide-react";
+import { Camera, Check, ImagePlus, X } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 type Row = { a: string; b: string; c: string; d: string; id?: number };
@@ -132,6 +132,13 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
               <label className="grid h-24 w-24 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-dash-line text-center text-[12px] font-semibold text-dash-muted hover:border-dash-accent hover:text-dash-accent focus-within:border-dash-accent">
                 <span className="flex flex-col items-center gap-1"><ImagePlus size={20} aria-hidden="true" />{uploading ? "Uploading…" : "+ Upload"}</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={upload} />
+              </label>
+            ) : null}
+            {images.length < 8 ? (
+              // Phones (and the Srizoni app): open the camera straight away to photograph the product.
+              <label className="grid h-24 w-24 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-dash-line text-center text-[12px] font-semibold text-dash-muted hover:border-dash-accent hover:text-dash-accent focus-within:border-dash-accent md:hidden">
+                <span className="flex flex-col items-center gap-1"><Camera size={20} aria-hidden="true" />{uploading ? "Uploading…" : "Take photo"}</span>
+                <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={uploading} onChange={upload} />
               </label>
             ) : null}
           </div>

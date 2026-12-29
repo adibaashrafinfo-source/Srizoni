@@ -90,6 +90,28 @@ const SEARCH: Record<Variant, { action: string; placeholder: string }> = {
   customer: { action: "/search", placeholder: "Search the shop" },
 };
 
+// Phone bottom tabs (app-style): the most-used pages one tap away, plus "Menu" for the full drawer.
+const TABS: Record<Variant, Item[]> = {
+  admin: [
+    { href: "/admin", label: "Overview", icon: LayoutDashboard },
+    { href: "/admin/orders", label: "Orders", icon: ShoppingBag, badge: "payments" },
+    { href: "/admin/sellers", label: "Sellers", icon: Store, badge: "sellers" },
+    { href: "/admin/products", label: "Products", icon: Package },
+  ],
+  seller: [
+    { href: "/seller", label: "Overview", icon: LayoutDashboard },
+    { href: "/seller/orders", label: "Orders", icon: ShoppingBag, badge: "toShip" },
+    { href: "/seller/products", label: "Products", icon: Package },
+    { href: "/seller/products/new", label: "Add", icon: PackagePlus },
+  ],
+  customer: [
+    { href: "/", label: "Shop", icon: ShoppingCart },
+    { href: "/account/orders", label: "Orders", icon: ShoppingBag, badge: "orders" },
+    { href: "/account/wishlist", label: "Wishlist", icon: Heart },
+    { href: "/account", label: "Account", icon: User },
+  ],
+};
+
 /** Closes a small popover on Escape or a click outside it. */
 function usePopover() {
   const [open, setOpen] = useState(false);
@@ -280,7 +302,24 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
           </form>
         ) : null}
       </header>
-      <main id="main" tabIndex={-1} className="min-w-0 px-4 py-5 outline-none md:px-6 md:py-6 lg:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="min-w-0 px-4 pb-24 pt-5 outline-none md:px-6 md:py-6 lg:px-8">{children}</main>
+      <nav aria-label={`${meta.name} quick tabs`} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-dash-line bg-dash-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        {TABS[variant].map(({ href, label, icon: Icon, badge }) => {
+          const on = href === "/" ? false : href === active;
+          const n = badge ? counts[badge] ?? 0 : 0;
+          return (
+            <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${on ? "text-dash-accent hover:text-dash-accent" : "text-dash-muted hover:text-dash-ink"}`}>
+              <Icon size={20} />
+              {label}
+              {n > 0 ? <span className="absolute right-[22%] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-dash-cta px-1 text-[9px] font-bold text-dash-on-fill" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
+            </Link>
+          );
+        })}
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="dash-nav" className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-dash-muted hover:text-dash-ink">
+          <Menu size={20} />
+          Menu
+        </button>
+      </nav>
     </div>
   );
 }
