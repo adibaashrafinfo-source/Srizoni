@@ -150,6 +150,7 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
   // The most specific link that matches wins, so /seller/products/new does not also light up Products.
   const active = all.map((i) => i.href).filter((h) => path === h || (h !== meta.home && path.startsWith(h + "/"))).sort((a, b) => b.length - a.length)[0] ?? meta.home;
   const current = all.find((i) => i.href === active)?.label ?? meta.name;
+  const tabIndex = TABS[variant].findIndex((tab) => tab.href !== "/" && tab.href === active);
   const alerts = ALERTS[variant].map((a) => ({ ...a, n: counts[a.key] ?? 0 })).filter((a) => a.n > 0);
   const alertTotal = alerts.reduce((n, a) => n + a.n, 0);
 
@@ -303,20 +304,24 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
         ) : null}
       </header>
       <main id="main" tabIndex={-1} className="min-w-0 px-4 pb-24 pt-5 outline-none md:px-6 md:py-6 lg:px-8">{children}</main>
-      <nav aria-label={`${meta.name} quick tabs`} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-dash-line bg-dash-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label={`${meta.name} quick tabs`} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-dash-line bg-dash-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(17,24,39,0.06)] md:hidden">
+        {/* Sliding accent bar over the active tab (app-style motion). */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 h-[3px] w-[12%] rounded-b-full bg-dash-accent transition-[left,opacity] duration-300 ease-out motion-reduce:transition-none" style={{ left: `${(Math.max(tabIndex, 0) * 20) + 4}%`, opacity: tabIndex < 0 ? 0 : 1 }} />
         {TABS[variant].map(({ href, label, icon: Icon, badge }) => {
           const on = href === "/" ? false : href === active;
           const n = badge ? counts[badge] ?? 0 : 0;
           return (
-            <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${on ? "text-dash-accent hover:text-dash-accent" : "text-dash-muted hover:text-dash-ink"}`}>
-              <Icon size={20} />
+            <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-1.5 text-[10px] font-semibold transition-transform duration-150 active:scale-90 ${on ? "text-dash-accent hover:text-dash-accent" : "text-dash-muted hover:text-dash-ink"}`}>
+              <span className={`grid place-items-center rounded-full transition-all duration-300 ease-out motion-reduce:transition-none ${on ? "-translate-y-0.5 scale-110 bg-dash-accent-soft px-4 py-1" : "px-2 py-1"}`}>
+                <Icon size={20} strokeWidth={on ? 2.4 : 2} />
+              </span>
               {label}
               {n > 0 ? <span className="absolute right-[22%] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-dash-cta px-1 text-[9px] font-bold text-dash-on-fill" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null}
             </Link>
           );
         })}
-        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="dash-nav" className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-dash-muted hover:text-dash-ink">
-          <Menu size={20} />
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="dash-nav" className="flex flex-col items-center gap-0.5 py-1.5 text-[10px] font-semibold text-dash-muted transition-transform duration-150 hover:text-dash-ink active:scale-90">
+          <span className="grid place-items-center rounded-full px-2 py-1"><Menu size={20} /></span>
           Menu
         </button>
       </nav>
