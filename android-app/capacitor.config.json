@@ -4,7 +4,6 @@
   "webDir": "www",
   "backgroundColor": "#032B68",
   "server": {
-    "url": "https://srizoni.com",
     "cleartext": false,
     "androidScheme": "https",
     "allowNavigation": [

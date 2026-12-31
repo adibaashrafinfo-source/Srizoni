@@ -2,7 +2,7 @@
   "name": "srizoni-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Srizoni Android app: Capacitor shell that loads https://srizoni.com",
+  "description": "Srizoni Android app: bundled first-launch welcome/onboarding, then the shop at https://srizoni.com",
   "scripts": {
     "cap:sync": "cap sync android",
     "cap:open": "cap open android",
@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.4.3",
-    "@capacitor/core": "^8.4.3"
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.4.3",
+    "@capacitor/share": "^8.0.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.4.3"
