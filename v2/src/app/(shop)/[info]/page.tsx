@@ -86,7 +86,9 @@ const PAGES: Record<string, { title: string; intro: string; description?: string
       <h2>What it costs</h2>
       <p>The delivery fee is a flat {taka(SHIPPING_FEE)} per order, however many shops you buy from, and nothing when your items come to {taka(FREE_SHIPPING_OVER)} or more. Some promo codes also give free delivery. You always see the fee before you confirm.</p>
       <h2>Items from several shops</h2>
-      <p>Each seller packs its own items, so one order can arrive in more than one parcel and on different days.</p>
+      <p>Each seller packs its own items, so one order can arrive in more than one parcel and on different days. A seller either sends the parcel with a courier or brings it to a Srizoni hub, and your order page shows each parcel.</p>
+      <h2>Fresh food</h2>
+      <p>Items marked “Dhaka city only”, such as eggs, fish or chicken, can be delivered only to addresses inside Dhaka city.</p>
       <h2>Getting your parcel</h2>
       <ul>
         <li>Check your phone number and address carefully at checkout: the courier calls that number.</li>

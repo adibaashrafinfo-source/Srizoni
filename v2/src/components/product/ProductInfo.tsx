@@ -73,6 +73,7 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
       </div>
 
       <p className="flex items-center gap-1.5 text-[13px] font-bold text-srizoni-green"><Truck size={16} aria-hidden="true" /> Fastest delivery: 2–3 DAYS in Dhaka{eta ? <span className="font-semibold text-srizoni-muted">· {eta[0]}</span> : null}</p>
+      {product.dhakaOnly ? <p className="rounded-md bg-srizoni-orange/10 px-3 py-2 text-[13px] font-bold text-srizoni-orange">Delivered inside Dhaka city only. This item cannot be sent to other areas.</p> : null}
 
       <div className="flex items-start gap-3">
         <h1 className="flex-1 text-[17px] font-semibold leading-snug text-srizoni-ink md:text-[19px]">{product.title}</h1>

@@ -27,7 +27,7 @@ export default async function AdminEditProduct({ params }: { params: { id: strin
       <NewProductForm
         categories={cats.filter((c) => c.parentId !== null).map((c) => ({ id: c.id, label: `${c.parent?.name} › ${c.name}` }))}
         initial={{
-          title: p.title, categoryId: p.categoryId, description: p.description ?? "", price: Number(p.price), originalPrice: Number(p.originalPrice), stockQuantity: p.stockQuantity, badge: p.badge ?? "",
+          title: p.title, categoryId: p.categoryId, description: p.description ?? "", price: Number(p.price), originalPrice: Number(p.originalPrice), stockQuantity: p.stockQuantity, badge: p.badge ?? "", dhakaOnly: p.dhakaOnly,
           images: (p.images ?? []).map((i) => i.imageUrl),
           variants: (p.variants ?? []).map((v) => ({ id: v.id, type: v.variantType, value: v.variantValue, priceAdjustment: Number(v.priceAdjustment), stockQuantity: v.stockQuantity })),
           specs: (p.specs ?? []).map((s) => ({ key: s.specKey, value: s.specValue })),

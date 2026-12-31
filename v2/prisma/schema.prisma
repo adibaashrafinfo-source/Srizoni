@@ -101,6 +101,7 @@ model Seller {
   orderItems OrderItem[]
   payouts    Payout[]
   returns    ReturnRequest[]
+  shipments  Shipment[]
 
   @@map("sellers")
 }
@@ -141,6 +142,8 @@ model Product {
   badge           String?  @db.VarChar(50)
   isActive        Boolean  @default(true) @map("is_active")
   isFeatured      Boolean  @default(false) @map("is_featured")
+  // Eggs, live fish, chicken and the like: sold to Dhaka city addresses only and sent through a Dhaka hub.
+  dhakaOnly       Boolean  @default(false) @map("dhaka_only")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -238,8 +241,9 @@ model Order {
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
 
-  items  OrderItem[]
-  events OrderEvent[]
+  items     OrderItem[]
+  events    OrderEvent[]
+  shipments Shipment[]
 
   @@index([userId, createdAt])
   @@index([paymentReference])
@@ -263,11 +267,14 @@ model OrderItem {
   commissionRate Decimal     @default(0) @map("commission_rate") @db.Decimal(5, 2)
   payout     Payout?         @relation(fields: [payoutId], references: [id])
   payoutId   Int?            @map("payout_id")
+  shipment   Shipment?       @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  shipmentId Int?            @map("shipment_id")
   returns    ReturnRequest[]
 
   @@index([orderId])
   @@index([sellerId])
   @@index([payoutId])
+  @@index([shipmentId])
   @@map("order_items")
 }
 
@@ -498,4 +505,79 @@ model ReturnEvent {
 
   @@index([requestId, createdAt])
   @@map("return_events")
+}
+
+// How a parcel travels: through a Srizoni hub, or sent by the seller with their own courier.
+enum ShipmentMethod {
+  hub
+  seller
+}
+
+enum ShipmentStatus {
+  pending
+  to_hub
+  at_hub
+  dispatched
+  delivered
+}
+
+// A Srizoni warehouse. A sub-hub points at the hub it belongs to.
+model Hub {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(80)
+  parent    Hub?     @relation("HubTree", fields: [parentId], references: [id], onDelete: SetNull)
+  parentId  Int?     @map("parent_id")
+  division  String   @db.VarChar(60)
+  district  String   @db.VarChar(60)
+  address   String   @db.VarChar(300)
+  phone     String?  @db.VarChar(20)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  children  Hub[]      @relation("HubTree")
+  shipments Shipment[]
+
+  @@index([parentId])
+  @@map("hubs")
+}
+
+// One parcel: everything one seller sends for one order.
+model Shipment {
+  id             Int             @id @default(autoincrement())
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId        Int             @map("order_id")
+  seller         Seller          @relation(fields: [sellerId], references: [id])
+  sellerId       Int             @map("seller_id")
+  method         ShipmentMethod? // chosen by the seller (or an admin); null until then
+  status         ShipmentStatus  @default(pending)
+  hub            Hub?            @relation(fields: [hubId], references: [id])
+  hubId          Int?            @map("hub_id")
+  courier        String?         @db.VarChar(60)
+  trackingNumber String?         @map("tracking_number") @db.VarChar(60)
+  // Seller-sent cash-on-delivery parcels: set when Srizoni has the cash. Until then the sale is not paid out.
+  cashReceivedAt DateTime?       @map("cash_received_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  items  OrderItem[]
+  events ShipmentEvent[]
+
+  @@unique([orderId, sellerId])
+  @@index([sellerId, status])
+  @@index([status])
+  @@index([hubId])
+  @@map("shipments")
+}
+
+model ShipmentEvent {
+  id         Int            @id @default(autoincrement())
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  shipmentId Int            @map("shipment_id")
+  status     ShipmentStatus
+  actor      String         @db.VarChar(10) // seller | admin
+  note       String?        @db.VarChar(200)
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  @@index([shipmentId, createdAt])
+  @@map("shipment_events")
 }

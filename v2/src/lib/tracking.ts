@@ -6,6 +6,8 @@ export type TrackingData = {
   events: { status: string; note: string | null; at: string }[];
   placedAt: string;
   updatedAt: string;
+  /** Present when an order travels as several parcels (one per seller). */
+  parcels?: { shop: string; status: string; hub: string | null; courier: string | null; trackingNumber: string | null }[];
 };
 
 export const STEPS = [
@@ -23,11 +25,17 @@ export function headline(d: Pick<TrackingData, "status" | "events">): string {
   return ({ pending: "Order placed", confirmed: "Order confirmed", processing: "Packing your order", delivered: "Delivered", cancelled: "Order cancelled", returned: "Order returned" } as Record<string, string>)[d.status] ?? d.status;
 }
 
+type ParcelInfo = { status: string; courier: string | null; trackingNumber: string | null; seller: { shopName: string }; hub: { name: string } | null };
+
+/** What to read with an order so the parcels can be listed. */
+export const trackingParcels = { orderBy: { id: "asc" }, select: { status: true, courier: true, trackingNumber: true, seller: { select: { shopName: true } }, hub: { select: { name: true } } } } as const;
+
 /** Every page that shows tracking builds the same payload from an order row. */
-export function toTracking(o: { status: string; courier: string | null; trackingNumber: string | null; estimatedDelivery: Date | null; createdAt: Date; updatedAt: Date; events: { status: string; note: string | null; createdAt: Date }[] }): TrackingData {
+export function toTracking(o: { status: string; courier: string | null; trackingNumber: string | null; estimatedDelivery: Date | null; createdAt: Date; updatedAt: Date; events: { status: string; note: string | null; createdAt: Date }[]; shipments?: ParcelInfo[] }): TrackingData {
   return {
     status: o.status, courier: o.courier, trackingNumber: o.trackingNumber, eta: o.estimatedDelivery ? o.estimatedDelivery.toISOString() : null,
     events: o.events.map((e) => ({ status: e.status, note: e.note, at: e.createdAt.toISOString() })), placedAt: o.createdAt.toISOString(), updatedAt: o.updatedAt.toISOString(),
+    ...(o.shipments && o.shipments.length > 1 ? { parcels: o.shipments.map((p) => ({ shop: p.seller.shopName, status: p.status, hub: p.hub?.name ?? null, courier: p.courier, trackingNumber: p.trackingNumber })) } : {}),
   };
 }
 

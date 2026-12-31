@@ -7,7 +7,7 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "off" },
 ];
 
-const PRIVATE = ["/admin/:path*", "/seller/:path*", "/account/:path*", "/cart", "/checkout", "/order-success", "/wishlist", "/signin", "/register", "/forgot-password", "/reset-password", "/delete-account"];
+const PRIVATE = ["/admin/:path*", "/slip/:path*", "/seller/:path*", "/account/:path*", "/cart", "/checkout", "/order-success", "/wishlist", "/signin", "/register", "/forgot-password", "/reset-password", "/delete-account"];
 
 const nextConfig = {
   poweredByHeader: false,

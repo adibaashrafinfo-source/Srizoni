@@ -106,7 +106,40 @@ const returnRows: Row[] = [{
   events: [{ status: "requested", actor: "customer", note: "One of the two arrived with a cracked lid.", createdAt: ago(1) }, { status: "approved", actor: "seller", note: "Sorry about that. Please send it back and we will refund you.", createdAt: new Date(Date.now() - 6 * 3_600_000) }],
 }];
 
-const tables: Record<string, Row[]> = { returnRequest: returnRows, address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
+// Sample hubs and parcels, so the delivery pages have something to show in the preview. Nothing here is real.
+const hubBase = { phone: null, isActive: true, createdAt: ago(20) };
+const hubs: Row[] = [
+  { id: 1, name: "Dhaka Central Hub (sample)", parentId: null, parent: null, division: "Dhaka", district: "Tejgaon", address: "Sample address, Tejgaon", _count: { children: 1 }, ...hubBase },
+  { id: 2, name: "Uttara Sub-hub (sample)", parentId: 1, parent: { name: "Dhaka Central Hub (sample)" }, division: "Dhaka", district: "Uttara", address: "Sample address, Uttara", _count: { children: 0 }, ...hubBase },
+  { id: 3, name: "Bogura Hub (sample)", parentId: null, parent: null, division: "Rajshahi", district: "Bogura", address: "Sample address, Bogura", _count: { children: 0 }, ...hubBase },
+];
+function parcel(id: number, num: string, sellerId: number, pick: number, qty: number, days: number, status: string, extra: Row = {}): Row {
+  const mine = P.filter((p) => p.sellerId === sellerId);
+  const p = mine[pick % mine.length];
+  const total = p.price * qty;
+  const fee = total >= 1500 ? 0 : 60;
+  const { paymentMethod = "cod", paymentStatus = "pending", hubId = null, ...rest } = extra;
+  const hub = hubs.find((h) => h.id === hubId) ?? null;
+  const shop = sellers.find((s) => s.id === sellerId)!;
+  return {
+    id, orderId: id, sellerId, method: null, status, hubId, hub, courier: null, trackingNumber: null, cashReceivedAt: null,
+    order: { orderNumber: num, status: status === "delivered" ? "delivered" : status === "dispatched" ? "shipped" : status === "pending" ? "pending" : "processing", paymentMethod, paymentStatus, shippingAddress: addr, subtotal: total, totalAmount: total + fee, createdAt: ago(days), shipments: [{ id }] },
+    seller: { shopName: shop.shopName, businessAddress: shop.businessAddress },
+    items: [{ quantity: qty, totalPrice: total, variant: null, product: { title: p.title, dhakaOnly: false, images: [{ imageUrl: p.image }] } }],
+    ...rest,
+  };
+}
+const shipments: Row[] = [
+  parcel(1, "SRZ-PV1004", 1, 0, 1, 0, "pending"),
+  parcel(2, "SRZ-PV1005", 1, 1, 2, 1, "to_hub", { method: "hub", hubId: 2, paymentMethod: "bkash", paymentStatus: "paid" }),
+  parcel(3, "SRZ-PV1006", 1, 2, 1, 2, "dispatched", { method: "seller", courier: "Steadfast", trackingNumber: "SF-7781203" }),
+  parcel(4, "SRZ-PV1001", 1, 3, 1, 5, "delivered", { method: "hub", hubId: 1, courier: "Pathao Courier", trackingNumber: "PTH-48110022" }),
+  parcel(5, "SRZ-PV1007", 2, 0, 1, 1, "at_hub", { method: "hub", hubId: 3 }),
+  parcel(6, "SRZ-PV1003", 2, 1, 1, 2, "pending", { paymentMethod: "nagad" }),
+  parcel(7, "SRZ-PV1002", 3, 0, 1, 4, "dispatched", { method: "hub", hubId: 1, courier: "Pathao Courier", trackingNumber: "PTH-48291037", paymentMethod: "bkash", paymentStatus: "paid" }),
+];
+
+const tables: Record<string, Row[]> = { hub: hubs, shipment: shipments, returnRequest: returnRows, address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
 
 function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Number(r[field] ?? 0), 0); }
 

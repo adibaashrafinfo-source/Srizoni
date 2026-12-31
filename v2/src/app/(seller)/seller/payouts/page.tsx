@@ -23,7 +23,7 @@ export default async function SellerPayouts() {
   const preparing = payouts.filter((p) => p.status !== "paid");
   return (
     <div className="space-y-5">
-      <PageHeader title="Payouts" description="Money from delivered orders, after Srizoni's commission. The marketplace team sends it in batches and adds the transfer reference here." />
+      <PageHeader title="Payouts" description="Money from delivered orders, after Srizoni's commission. The marketplace team sends it in batches and adds the transfer reference here. A cash-on-delivery sale you sent with your own courier counts once Srizoni has received the cash." />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-srizoni-green to-srizoni-navy p-5 text-white shadow-dash-sm">
           <Wallet aria-hidden="true" className="absolute -right-3 -top-3 h-24 w-24 text-white/10" />

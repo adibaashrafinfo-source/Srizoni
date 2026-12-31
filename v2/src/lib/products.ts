@@ -193,6 +193,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     variants: p.variants.map((v) => ({ id: v.id, type: v.variantType, value: v.variantValue, priceAdjustment: Number(v.priceAdjustment), stock: v.stockQuantity })),
     specs: p.specs.map((s) => ({ key: s.specKey, value: s.specValue })),
     stock: p.stockQuantity,
+    dhakaOnly: p.dhakaOnly,
     category: { name: p.category.name, slug: p.category.slug, parent: p.category.parent ? { name: p.category.parent.name, slug: p.category.parent.slug } : null },
     seller: { id: p.seller.id, shopName: p.seller.shopName, slug: p.seller.shopSlug, rating: p.seller.rating === null ? null : Number(p.seller.rating), totalSales: Number(p.seller.totalSales), itemCount },
     rank: ahead < 10 && p.soldCount > 0 ? { position: ahead + 1, categoryName: p.category.name } : null,

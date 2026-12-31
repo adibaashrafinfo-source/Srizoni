@@ -13,6 +13,7 @@ export const productInputSchema = z
     originalPrice: z.number().positive().max(10_000_000),
     stockQuantity: z.number().int().min(0).max(1_000_000),
     badge: z.string().trim().max(50).optional(),
+    dhakaOnly: z.boolean().optional(), // eggs, live fish, chicken: Dhaka city addresses only
     imageUrls: z.array(z.string().trim().max(500).regex(/^(https:\/\/|\/images\/products\/|\/uploads\/files\/[a-f0-9]{32}\.(jpg|png|webp)$)/, "Image must be an uploaded file or an https:// link")).min(1).max(8),
     // id: an existing variant being edited (admin edit); absent for a new one.
     variants: z.array(z.object({ id: z.number().int().positive().optional(), type: z.string().trim().min(1).max(50), value: z.string().trim().min(1).max(100), priceAdjustment: z.number().min(-1_000_000).max(1_000_000).default(0), stockQuantity: z.number().int().min(0).max(1_000_000) })).max(30).default([]),
@@ -25,6 +26,7 @@ const discount = (b: ProductInput) => Math.round(((b.originalPrice - b.price) / 
 const core = (b: ProductInput) => ({
   categoryId: b.categoryId, title: b.title, description: b.description || null, price: b.price, originalPrice: b.originalPrice,
   discountPercent: discount(b), stockQuantity: b.stockQuantity, badge: b.badge || null,
+  ...(b.dhakaOnly === undefined ? {} : { dhakaOnly: b.dhakaOnly }),
 });
 
 export async function categoryExists(id: number) {

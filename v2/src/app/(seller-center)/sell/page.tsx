@@ -27,7 +27,7 @@ const FAQ = [
   ["When and how do I get paid?", "Delivered orders are paid out in regular batches by bKash, Nagad or bank transfer. Every payout has a reference number you can match to your statement."],
   ["Do I need a computer to manage my shop?", "No. The seller dashboard works in the browser on a phone, a tablet or a computer."],
   ["What can I sell?", "Fashion, electronics, home and kitchen items, beauty, sports, kids, pets, office and automotive products. Sell only genuine, legal goods that you can describe honestly."],
-  ["Who delivers the products?", "You ship each order to the customer. Their delivery address and phone number appear in your seller dashboard."],
+  ["Who delivers the products?", "You choose for each parcel: drop it at a Srizoni hub where there is one near you and we send it by courier, or send it with your own courier and add the tracking number in your dashboard. Fresh items marked Dhaka only go through a Dhaka hub."],
 ];
 
 const SHOWCASE = [
@@ -55,7 +55,7 @@ const JOURNEY = [
   ["Register", "Fill in the form with your name, mobile number and shop details."],
   ["Get approved", "Our team reviews the application, normally within 1–2 working days."],
   ["Add your products", "Upload photos, set prices and stock, and publish."],
-  ["Sell and get paid", "Pack the orders and receive your payouts after delivery."],
+  ["Sell and get paid", "Send each parcel through a hub or your own courier, and receive your payout after delivery."],
 ];
 const H2 = "text-center text-[26px] font-extrabold leading-tight text-srizoni-ink md:text-[32px]";
 const SUB = "mx-auto mt-3 max-w-2xl text-center text-[15px] leading-7 text-srizoni-muted";

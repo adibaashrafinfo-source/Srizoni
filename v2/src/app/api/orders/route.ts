@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { applyPromo, shippingFor } from "@/lib/pricing";
 import { isWallet, referenceRule, senderRule } from "@/lib/payment";
 import { limit } from "@/lib/rate-limit";
+import { createShipments } from "@/lib/shipments";
+import { isDhakaCity } from "@/lib/delivery";
 
 const bodySchema = z.object({
   items: z.array(z.object({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(99), variantIds: z.array(z.number().int().positive()).max(5).optional() })).min(1).max(50),
@@ -89,6 +91,8 @@ export async function POST(req: Request) {
         if (!(unit > 0)) throw new CheckoutError(`"${p.title}" cannot be ordered at this price. Please contact us.`);
         return { p, chosen, quantity: i.quantity, unit, deal };
       });
+      const local = lines.find((l) => l.p.dhakaOnly);
+      if (local && !isDhakaCity(address.division, address.district)) throw new CheckoutError(`"${local.p.title}" is delivered inside Dhaka city only. Use a Dhaka address or remove it from your cart.`);
 
       const subtotal = Math.round(lines.reduce((n, l) => n + l.unit * l.quantity, 0) * 100) / 100;
       if (expectedSubtotal !== undefined && Math.abs(expectedSubtotal - subtotal) > 0.01) {
@@ -156,6 +160,7 @@ export async function POST(req: Request) {
         const pr = await tx.promoCode.updateMany({ where: { id: promoId, OR: [{ maxUses: null }, { usedCount: { lt: promoMaxUses ?? 0 } }] }, data: { usedCount: { increment: 1 } } });
         if (pr.count === 0) throw new CheckoutError("This promo code is fully used");
       }
+      await createShipments(tx, created.id); // one parcel per seller
       return created;
     });
     return NextResponse.json({ orderNumber: order.orderNumber, total: Number(order.totalAmount) }, { status: 201 });

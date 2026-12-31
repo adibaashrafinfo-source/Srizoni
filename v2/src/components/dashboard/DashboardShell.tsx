@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { btn } from "@/components/dash/ui";
 import { signOut } from "next-auth/react";
 import {
-  Bell, Monitor, Moon, Sun, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon,
+  Warehouse, Bell, Monitor, Moon, Sun, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon
 } from "lucide-react";
 
 export type Variant = "admin" | "seller" | "customer";
@@ -18,6 +18,8 @@ const ADMIN: Group[] = [
   { title: "Dashboard", items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }] },
   { title: "Sales", items: [
     { href: "/admin/orders", label: "Orders", icon: ShoppingBag, badge: "payments" },
+    { href: "/admin/delivery", label: "Delivery", icon: Truck, badge: "parcels" },
+    { href: "/admin/hubs", label: "Hubs", icon: Warehouse },
     { href: "/admin/returns", label: "Returns", icon: Undo2, badge: "returns" },
     { href: "/admin/payouts", label: "Payouts", icon: Wallet },
     { href: "/admin/promos", label: "Promo codes", icon: Ticket },
@@ -39,6 +41,7 @@ const SELLER: Group[] = [
   { title: "Dashboard", items: [{ href: "/seller", label: "Overview", icon: LayoutDashboard }, { href: "/seller/analytics", label: "Analytics", icon: BarChart3 }] },
   { title: "Sales", items: [
     { href: "/seller/orders", label: "Orders", icon: ShoppingBag, badge: "toShip" },
+    { href: "/seller/delivery", label: "Delivery", icon: Truck, badge: "parcels" },
     { href: "/seller/returns", label: "Returns", icon: Undo2, badge: "returns" },
     { href: "/seller/payouts", label: "Payouts", icon: Wallet },
   ] },
@@ -69,10 +72,12 @@ const ALERTS: Record<Variant, Alert[]> = {
     { key: "sellers", text: (n) => `${n} seller${n === 1 ? "" : "s"} waiting for approval`, href: "/admin/sellers" },
     { key: "returns", text: (n) => `${n} return${n === 1 ? "" : "s"} to decide or refund`, href: "/admin/returns" },
     { key: "messages", text: (n) => `${n} unread message${n === 1 ? "" : "s"}`, href: "/admin/messages" },
+    { key: "parcels", text: (n) => `${n} parcel${n === 1 ? "" : "s"} at or on the way to a hub`, href: "/admin/delivery?view=at_hub" },
   ],
   seller: [
     { key: "toShip", text: (n) => `${n} order${n === 1 ? "" : "s"} to pack and ship`, href: "/seller/orders" },
     { key: "returns", text: (n) => `${n} return request${n === 1 ? "" : "s"}`, href: "/seller/returns" },
+    { key: "parcels", text: (n) => `${n} parcel${n === 1 ? "" : "s"} to send`, href: "/seller/delivery" },
   ],
   customer: [
     { key: "orders", text: (n) => `${n} order${n === 1 ? "" : "s"} on the way`, href: "/account/orders" },

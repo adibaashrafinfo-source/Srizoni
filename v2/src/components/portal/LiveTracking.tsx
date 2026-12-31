@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, CircleHelp, MapPin, PackageCheck, PackageOpen, ShoppingBag, Truck, XCircle } from "lucide-react";
 import Link from "next/link";
 import { STEPS, dhakaDay, dhakaTime, headline, type TrackingData } from "@/lib/tracking";
+import { PARCEL_LABEL, type ParcelStatus } from "@/lib/delivery";
 
 const ICON = { pending: ShoppingBag, confirmed: Check, processing: PackageOpen, shipped: Truck, delivered: PackageCheck } as const;
 const fmt = dhakaTime;
@@ -99,6 +100,21 @@ export default function LiveTracking({ orderNumber, initial }: { orderNumber: st
               {d.trackingNumber ? <p className="font-mono text-[13px] text-dash-ink">{d.trackingNumber}</p> : null}
             </div>
             {d.trackingNumber ? <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-xl border border-dash-accent px-4 py-2 text-[12px] font-bold text-dash-accent hover:bg-dash-surface">{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? "Copied" : "Copy number"}</button> : null}
+          </div>
+        ) : null}
+
+        {d.parcels && !closed ? (
+          <div className="mt-6">
+            <h3 className="mb-2 text-[15px] font-extrabold text-dash-ink">Your order comes in {d.parcels.length} parcels</h3>
+            <ul className="space-y-2">
+              {d.parcels.map((p, i) => (
+                <li key={i} className="rounded-2xl bg-dash-subtle p-4 text-[13px]">
+                  <p className="font-extrabold text-dash-ink">Parcel {i + 1} · {p.shop}</p>
+                  <p className="text-dash-muted">{PARCEL_LABEL[p.status as ParcelStatus]}{p.hub && p.status !== "delivered" && p.status !== "dispatched" ? `: ${p.hub}` : ""}</p>
+                  {p.courier ? <p className="mt-1 text-dash-ink">{p.courier} {p.trackingNumber ? <span className="font-mono">{p.trackingNumber}</span> : null}</p> : null}
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
 

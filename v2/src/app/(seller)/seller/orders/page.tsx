@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import StatusPill from "@/components/portal/StatusPill";
 import PageHeader from "@/components/dash/PageHeader";
+import Link from "next/link";
+import { btn } from "@/components/dash/ui";
 import { DataTable, EmptyState, FilterTabs, ListCard, Pager, SearchBox, pageOf, urlWith } from "@/components/dash/Table";
 
 export const metadata = { title: "Seller orders" };
@@ -35,7 +37,7 @@ export default async function SellerOrders({ searchParams }: { searchParams: { v
   const link = (o: { view?: View; page?: number }) => urlWith("/seller/orders", { view: (o.view ?? view) === "all" ? undefined : o.view ?? view, q, page: o.page });
   return (
     <div>
-      <PageHeader title="Orders" description="Pack the “To ship” orders first: Srizoni's courier collects them and the shopper can track every step." />
+      <PageHeader title="Orders" description="Pack the “To ship” orders first, then send each parcel from Delivery: through a Srizoni hub or with your own courier." actions={<Link href="/seller/delivery" className={btn("primary")}>Send parcels</Link>} />
       <ListCard
         toolbar={<>
           <FilterTabs label="Filter orders" items={(Object.keys(VIEWS) as View[]).map((v, i) => ({ key: v, label: VIEWS[v], href: link({ view: v }), count: counts[i], active: v === view, alert: v === "ship" }))} />

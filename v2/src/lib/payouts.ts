@@ -13,11 +13,19 @@ export const centsToMoney = (c: number) => c / 100;
 
 /**
  * Lines that can be paid out: delivered, not in a payout yet, the money actually reached us (COD or confirmed wallet payment),
- * and no return still open on them (the money is held until the return is settled).
+ * and no return still open on them (the money is held until the return is settled). A cash-on-delivery parcel the seller
+ * sent with their own courier counts only once Srizoni has recorded receiving that cash.
  */
 export const eligibleWhere = (sellerId?: number) => ({
   ...(sellerId ? { sellerId } : {}),
   payoutId: null,
+  OR: [
+    { shipmentId: null },
+    { shipment: { is: { method: null } } },
+    { shipment: { is: { method: "hub" as const } } },
+    { shipment: { is: { cashReceivedAt: { not: null } } } },
+    { order: { paymentMethod: { not: "cod" as const } } },
+  ],
   order: { status: "delivered" as const, OR: [{ paymentMethod: "cod" as const }, { paymentStatus: "paid" as const }] },
   returns: { none: { status: { in: ["requested", "approved", "escalated", "shipped_back", "received"] as ("requested" | "approved" | "escalated" | "shipped_back" | "received")[] } } },
 });

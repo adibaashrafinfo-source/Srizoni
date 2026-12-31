@@ -14,7 +14,7 @@ import LiveTracking from "@/components/portal/LiveTracking";
 import PaymentForm from "@/components/portal/PaymentForm";
 import CancelOrderButton from "@/components/portal/CancelOrderButton";
 import { STATUS_INFO, RETURN_WINDOW_DAYS, returnDeadline, returnableQty, type ReturnStatusKey } from "@/lib/returns";
-import { toTracking } from "@/lib/tracking";
+import { toTracking, trackingParcels } from "@/lib/tracking";
 
 export const metadata = { title: "Track order" };
 
@@ -26,6 +26,7 @@ export default async function OrderTrackPage({ params }: { params: { orderNumber
     where: { orderNumber: params.orderNumber, userId: user.id },
     include: {
       events: { orderBy: { createdAt: "asc" } },
+      shipments: trackingParcels,
       items: { include: { product: { select: { title: true, slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { imageUrl: true } } } }, returns: { select: { rma: true, status: true, quantity: true } } } },
     },
   });

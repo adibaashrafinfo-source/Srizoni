@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
+import { followOrderStatus } from "@/lib/shipments";
 
 const patchSchema = z
   .object({
@@ -34,6 +35,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // One history entry per change of status, and one per tracking note (a note on the current status when it did not change).
     const newStatus = parsed.data.status && parsed.data.status !== order.status ? parsed.data.status : null;
     if (newStatus || note) await tx.orderEvent.create({ data: { orderId: order.id, status: newStatus ?? order.status, note: note ?? null } });
+    if (newStatus) await followOrderStatus(tx, order.id, newStatus);
     // Cancelling or returning an order puts its stock back (once: only when it was not already in that state).
     const releasing = (parsed.data.status === "cancelled" || parsed.data.status === "returned") && !closed;
     if (releasing) {

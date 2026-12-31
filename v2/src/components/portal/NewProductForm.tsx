@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/utils";
 
 type Row = { a: string; b: string; c: string; d: string; id?: number };
 export type ProductFormInitial = {
-  title: string; categoryId: number; description: string; price: number; originalPrice: number; stockQuantity: number; badge: string;
+  title: string; categoryId: number; description: string; price: number; originalPrice: number; stockQuantity: number; badge: string; dhakaOnly?: boolean;
   images: string[]; variants: { id: number; type: string; value: string; priceAdjustment: number; stockQuantity: number }[]; specs: { key: string; value: string }[];
 };
 type Props = {
@@ -46,6 +46,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
   const [variants, setVariants] = useState<Row[]>(initial?.variants.map((v) => ({ id: v.id, a: v.type, b: v.value, c: String(v.priceAdjustment), d: String(v.stockQuantity) })) ?? []);
   const [specs, setSpecs] = useState<Row[]>(initial?.specs.map((x) => ({ a: x.key, b: x.value, c: "", d: "" })) ?? []);
   const [busy, setBusy] = useState(false);
+  const [dhakaOnly, setDhakaOnly] = useState(initial?.dhakaOnly ?? false);
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [uploading, setUploading] = useState(false);
   const field = "h-11 w-full rounded-xl border border-dash-line bg-dash-surface px-3 text-[14px] outline-none focus:border-dash-accent";
@@ -72,7 +73,7 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
     setBusy(true);
     const body = {
       ...(sellers ? { sellerId: Number(f.sellerId) } : {}),
-      title: f.title, categoryId: Number(f.categoryId), description: f.description || undefined, price: Number(f.price), originalPrice: Number(f.originalPrice || f.price), stockQuantity: Number(f.stockQuantity), badge: f.badge || undefined,
+      title: f.title, categoryId: Number(f.categoryId), description: f.description || undefined, price: Number(f.price), originalPrice: Number(f.originalPrice || f.price), stockQuantity: Number(f.stockQuantity), badge: f.badge || undefined, dhakaOnly,
       imageUrls: images,
       variants: variants.filter((v) => v.a && v.b).map((v) => ({ ...(v.id ? { id: v.id } : {}), type: v.a, value: v.b, priceAdjustment: Number(v.c || 0), stockQuantity: Number(v.d || 0) })),
       specs: specs.filter((s) => s.a && s.b).map((s) => ({ key: s.a, value: s.b })),
@@ -145,6 +146,10 @@ export default function NewProductForm({ categories, sellers, initial, endpoint 
           </div>
           {f.originalPrice && was < price ? <p role="alert" className="rounded-xl bg-dash-danger-soft px-3 py-2 text-[13px] font-semibold text-dash-danger">The original price must be at least the sale price.</p> : null}
           <label className="block"><span className={lab}>Badge (optional, e.g. Hot, New)</span><input className={field} value={f.badge} onChange={set("badge")} maxLength={50} /></label>
+          <label className="flex items-start gap-3 rounded-xl border border-dash-line p-3">
+            <input type="checkbox" checked={dhakaOnly} onChange={(e) => setDhakaOnly(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0" />
+            <span><span className="block text-[13px] font-semibold text-dash-ink">Deliver inside Dhaka city only</span><span className={hint}>For eggs, live fish, chicken and similar fresh food. It can only be ordered to a Dhaka city address and is sent through a Dhaka hub.</span></span>
+          </label>
         </Sec>
 
         <Sec n={4} done={!steps[3].optional && steps[3].done} id="pf-extra" title="Variants and specs" sub="Optional: colours or sizes with their own stock, and the facts shoppers compare.">

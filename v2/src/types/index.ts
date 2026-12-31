@@ -45,6 +45,8 @@ export interface ReviewData {
 }
 
 export interface ProductDetail extends ProductCardData {
+  /** Sold to Dhaka city addresses only. */
+  dhakaOnly?: boolean;
   description: string | null;
   images: string[];
   variants: VariantData[];
