@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Check, Clock, Copy, Gift, ShieldCheck, ShoppingBag, Sparkles, X } from "lucide-react";
 import SpinWheel from "./SpinWheel";
+import { useUi } from "@/store/uiStore";
 import { formatPrice } from "@/lib/utils";
 import {
   SPIN_ANIMATION_MS, SPIN_POPUP_DELAY_MS, SPIN_PRIZES, markSpinClosedForSession, markSpinState, readLastSpin, saveLastSpin, saveSpinCoupon, spinContactSchema, spinPopupAllowed, type SpinResponse,
@@ -39,7 +41,7 @@ function MiniWheel({ turning }: { turning: boolean }) {
   );
 }
 
-/** Spin-to-win popup: opens a few seconds after the first visit, once per device. A small wheel button at the bottom-left opens it again. */
+/** Spin-to-win popup: opens a few seconds after the first visit, once per device, never over signing in. A small wheel button at the bottom-left opens it again. */
 export default function SpinWheelPopup() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("form");
@@ -54,12 +56,16 @@ export default function SpinWheelPopup() {
   const inputRef = useRef<HTMLInputElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
+  // Never on top of signing in: not on /signin and not while the sign-in window is open (the wait restarts after it closes).
+  const signInOpen = useUi((s) => s.signInOpen);
+  const signingIn = usePathname() === "/signin" || signInOpen;
+
+  useEffect(() => setSpun(!!readLastSpin()), []);
   useEffect(() => {
-    setSpun(!!readLastSpin());
-    if (!spinPopupAllowed()) return;
+    if (signingIn || !spinPopupAllowed()) return;
     const t = setTimeout(() => { lastFocus.current = document.activeElement as HTMLElement | null; setOpen(true); }, SPIN_POPUP_DELAY_MS);
     return () => clearTimeout(t);
-  }, []);
+  }, [signingIn]);
 
   // The small button at the bottom-left brings the wheel back: the form if they have not spun, otherwise their result.
   function reopen() {
