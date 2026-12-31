@@ -9,6 +9,7 @@ import { rich } from "@/lib/rich";
 import { useUi } from "@/store/uiStore";
 import { useToast } from "@/store/toastStore";
 import { roleHome } from "@/lib/role-home";
+import { DEMO_LOGINS, DEMO_PASSWORD, matchDemoLogin } from "@/lib/demo/logins";
 
 function continueUrl(): string {
   const here = typeof window === "undefined" ? "/" : window.location.pathname + window.location.search;
@@ -24,11 +25,6 @@ export default function SignInModal({ social, preview = false }: { social: { goo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const firstField = useRef<HTMLInputElement>(null);
-  // Inside the Srizoni Android app (its WebView adds "SrizoniApp" to the user agent) the demo also offers the
-  // seller and admin dashboards, so one sign-in screen can be tried for all three roles before the database is on.
-  const [inApp, setInApp] = useState(false);
-  useEffect(() => setInApp(typeof navigator !== "undefined" && navigator.userAgent.includes("SrizoniApp")), []);
-
   useEffect(() => {
     if (!signInOpen) return;
     firstField.current?.focus();
@@ -45,8 +41,18 @@ export default function SignInModal({ social, preview = false }: { social: { goo
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError("");
+    if (preview) {
+      // No accounts exist in the preview: a demo login just opens its dashboard (a shopper in the middle of buying stays there).
+      const demo = matchDemoLogin(identifier, password);
+      if (!demo) { setError(t("This is a design preview: use one of the demo logins above.")); return; }
+      setBusy(true);
+      const here = window.location.pathname;
+      const next = demo.role === "customer" && (here === "/cart" || here === "/checkout") ? here : demo.home;
+      window.location.assign(`/preview/as?role=${demo.role}&next=${encodeURIComponent(next)}`);
+      return;
+    }
+    setBusy(true);
     const res = await signIn("credentials", { identifier, password, redirect: false });
     setBusy(false);
     if (res?.error) {
@@ -64,7 +70,7 @@ export default function SignInModal({ social, preview = false }: { social: { goo
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && closeSignIn()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="signin-title" className="relative w-full max-w-[420px] rounded-2xl bg-white p-8 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="signin-title" className="relative max-h-[calc(100dvh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
         <button onClick={closeSignIn} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1 text-srizoni-faint hover:bg-srizoni-bg hover:text-srizoni-ink">
           <X size={20} />
         </button>
@@ -98,14 +104,14 @@ export default function SignInModal({ social, preview = false }: { social: { goo
 
         {preview ? (
           <div className="mb-4 rounded-xl border border-srizoni-gold/60 bg-srizoni-gold/10 p-3 text-center">
-            <p className="text-[12px] text-srizoni-muted">{t("Design preview: real sign-in is switched off.")}</p>
-            <a href={`/preview/as?role=customer&next=${encodeURIComponent(typeof window === "undefined" ? "/" : window.location.pathname + window.location.search)}`} className="mt-2 inline-block rounded-full bg-srizoni-navy px-5 py-2 text-[13px] font-bold text-white hover:bg-srizoni-navy-dark hover:text-white">{t("Continue as demo shopper")}</a>
-            {inApp ? (
-              <div className="mt-2 flex justify-center gap-2">
-                <a href="/preview/as?role=shop&next=%2Fseller" className="inline-block rounded-full border border-srizoni-navy px-4 py-1.5 text-[12px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">{t("Demo seller")}</a>
-                <a href="/preview/as?role=shop&next=%2Fadmin" className="inline-block rounded-full border border-srizoni-navy px-4 py-1.5 text-[12px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white">{t("Demo admin")}</a>
-              </div>
-            ) : null}
+            <p id="demo-logins" className="text-[12px] font-semibold text-srizoni-muted">{t("Demo login: pick one, then press Sign in")}</p>
+            <div role="group" aria-labelledby="demo-logins" className="mt-2 grid grid-cols-3 gap-2">
+              {DEMO_LOGINS.map((d) => (
+                <button key={d.role} type="button" aria-pressed={identifier === d.email} onClick={() => { setIdentifier(d.email); setPassword(DEMO_PASSWORD); setError(""); }} className="min-h-[40px] rounded-full border border-srizoni-navy bg-white text-[13px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white aria-pressed:bg-srizoni-navy aria-pressed:text-white">
+                  {d.label}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
         <form onSubmit={submit} className="space-y-3" noValidate>

@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_LOGINS } from "@/lib/demo/logins";
 
 const PREVIEW_COOKIE = "srz_preview";
 
 /**
  * Design-preview mode only (no DATABASE_URL):
- *  - GET /api/auth/session answers with the sample shopper when the "view as customer" cookie is set,
+ *  - GET /api/auth/session answers with the sample shopper, seller or admin when the preview cookie names one,
  *    so the header, cart and checkout behave as if someone is signed in;
  *  - sign-out just clears that cookie;
  *  - every other write to the API is refused with a plain message.
@@ -14,9 +15,10 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === "/api/auth/session" && req.method === "GET") {
-    if (req.cookies.get(PREVIEW_COOKIE)?.value !== "customer") return NextResponse.json({});
+    const demo = DEMO_LOGINS.find((d) => d.role === req.cookies.get(PREVIEW_COOKIE)?.value);
+    if (!demo) return NextResponse.json({});
     const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    return NextResponse.json({ user: { id: 1, name: "Demo Shopper", email: "shopper@preview.srizoni", role: "customer" }, expires });
+    return NextResponse.json({ user: demo.user, expires });
   }
   if (pathname === "/api/auth/signout" && req.method === "POST") return NextResponse.json({ url: "/preview/as?role=shop&next=%2F" });
 
