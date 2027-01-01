@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { limit } from "@/lib/rate-limit";
+import { keyIds, lineKey } from "@/lib/variant-key";
 
 // POST /api/orders/[id]/cancel
 // A customer can cancel their own order until it is packed (pending or confirmed). Stock goes back on the shelf.
@@ -27,7 +28,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     await tx.orderEvent.create({ data: { orderId: order.id, status: "cancelled" } });
     for (const i of order.items) {
       await tx.product.update({ where: { id: i.productId }, data: { stockQuantity: { increment: i.quantity }, soldCount: { decrement: i.quantity } } });
-      if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stockQuantity: { increment: i.quantity } } });
+      await tx.productVariant.updateMany({ where: { id: { in: keyIds(lineKey(i)) } }, data: { stockQuantity: { increment: i.quantity } } });
     }
     return true;
   });

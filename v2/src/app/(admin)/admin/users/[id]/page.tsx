@@ -31,7 +31,7 @@ export default async function AdminUser({ params }: { params: { id: string } }) 
         <div className="min-w-0 flex-1">
           <h1 className="text-[24px] font-extrabold tracking-tight text-dash-ink">{u.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-dash-muted">
-            <span className="rounded-full bg-dash-subtle px-2.5 py-0.5 text-[11px] font-bold capitalize text-dash-ink">{deleted ? "deleted" : u.role}</span>
+            <span className="rounded-full bg-dash-subtle px-2.5 py-0.5 text-[11px] font-bold capitalize text-dash-ink">{deleted ? "deleted" : u.role.replace("_", " ")}</span>
             <span className="inline-flex items-center gap-1"><Mail aria-hidden="true" className="h-3.5 w-3.5" />{u.email}</span>
             {u.phone ? <span className="inline-flex items-center gap-1"><Phone aria-hidden="true" className="h-3.5 w-3.5" />{u.phone}</span> : null}
             <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />Joined {day(u.createdAt)}</span>

@@ -6,10 +6,9 @@ import { usePathname } from "next/navigation";
 import { btn } from "@/components/dash/ui";
 import { signOut } from "next-auth/react";
 import {
-  Warehouse, Bell, Monitor, Moon, Sun, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon
-} from "lucide-react";
+  Warehouse, Bell, Monitor, Moon, Sun, ChevronsLeft, ChevronsRight, Plus, Search, BarChart3, CircleHelp, ExternalLink, Heart, History, LayoutDashboard, LayoutGrid, LogOut, MapPin, Menu, MessageSquare, Package, PackagePlus, Palette, RotateCcw, ShieldCheck, ShoppingBag, ShoppingCart, Star, Store, Ticket, Truck, Undo2, User, Users, Wallet, X, Zap, type LucideIcon, Boxes, Send } from "lucide-react";
 
-export type Variant = "admin" | "seller" | "customer";
+export type Variant = "admin" | "seller" | "hub" | "customer";
 export type Counts = Record<string, number>;
 type Item = { href: string; label: string; icon: LucideIcon; badge?: string };
 type Group = { title: string; items: Item[] };
@@ -20,6 +19,7 @@ const ADMIN: Group[] = [
     { href: "/admin/orders", label: "Orders", icon: ShoppingBag, badge: "payments" },
     { href: "/admin/delivery", label: "Delivery", icon: Truck, badge: "parcels" },
     { href: "/admin/hubs", label: "Hubs", icon: Warehouse },
+    { href: "/admin/hub-stock", label: "Hub stock", icon: Boxes },
     { href: "/admin/returns", label: "Returns", icon: Undo2, badge: "returns" },
     { href: "/admin/payouts", label: "Payouts", icon: Wallet },
     { href: "/admin/promos", label: "Promo codes", icon: Ticket },
@@ -35,17 +35,21 @@ const ADMIN: Group[] = [
     { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/messages", label: "Messages", icon: MessageSquare, badge: "messages" },
   ] },
-  { title: "Storefront", items: [{ href: "/admin/site", label: "Storefront content", icon: Palette }] },
+  { title: "Storefront", items: [{ href: "/admin/site", label: "Storefront content", icon: Palette }, { href: "/admin/integrations", label: "Courier & SMS", icon: Send }] },
 ];
 const SELLER: Group[] = [
   { title: "Dashboard", items: [{ href: "/seller", label: "Overview", icon: LayoutDashboard }, { href: "/seller/analytics", label: "Analytics", icon: BarChart3 }] },
   { title: "Sales", items: [
     { href: "/seller/orders", label: "Orders", icon: ShoppingBag, badge: "toShip" },
     { href: "/seller/delivery", label: "Delivery", icon: Truck, badge: "parcels" },
+    { href: "/seller/hub-stock", label: "Stock at hubs", icon: Boxes },
     { href: "/seller/returns", label: "Returns", icon: Undo2, badge: "returns" },
     { href: "/seller/payouts", label: "Payouts", icon: Wallet },
   ] },
   { title: "Catalogue", items: [{ href: "/seller/products", label: "Products", icon: Package }, { href: "/seller/products/new", label: "Add product", icon: PackagePlus }] },
+];
+const HUB: Group[] = [
+  { title: "Hub desk", items: [{ href: "/hub", label: "Parcels", icon: Package, badge: "parcels" }, { href: "/hub/stock", label: "Stock", icon: Boxes }] },
 ];
 const CUSTOMER: Group[] = [
   { title: "My account", items: [{ href: "/account", label: "Overview", icon: LayoutDashboard }] },
@@ -58,10 +62,11 @@ const CUSTOMER: Group[] = [
   { title: "Help", items: [{ href: "/account/support", label: "Help & support", icon: CircleHelp }] },
   { title: "Settings", items: [{ href: "/account/profile", label: "Profile & security", icon: User }] },
 ];
-const GROUPS: Record<Variant, Group[]> = { admin: ADMIN, seller: SELLER, customer: CUSTOMER };
+const GROUPS: Record<Variant, Group[]> = { admin: ADMIN, seller: SELLER, hub: HUB, customer: CUSTOMER };
 const META: Record<Variant, { name: string; home: string; tag: string; menu: string }> = {
   admin: { name: "Admin", home: "/admin", tag: "Admin panel", menu: "Admin menu" },
   seller: { name: "Seller", home: "/seller", tag: "Seller centre", menu: "Seller menu" },
+  hub: { name: "Hub", home: "/hub", tag: "Hub desk", menu: "Hub menu" },
   customer: { name: "My account", home: "/account", tag: "My account", menu: "Account menu" },
 };
 
@@ -79,6 +84,10 @@ const ALERTS: Record<Variant, Alert[]> = {
     { key: "returns", text: (n) => `${n} return request${n === 1 ? "" : "s"}`, href: "/seller/returns" },
     { key: "parcels", text: (n) => `${n} parcel${n === 1 ? "" : "s"} to send`, href: "/seller/delivery" },
   ],
+  hub: [
+    { key: "incoming", text: (n) => `${n} parcel${n === 1 ? "" : "s"} on the way here`, href: "/hub?view=incoming" },
+    { key: "parcels", text: (n) => `${n} parcel${n === 1 ? "" : "s"} waiting here`, href: "/hub" },
+  ],
   customer: [
     { key: "orders", text: (n) => `${n} order${n === 1 ? "" : "s"} on the way`, href: "/account/orders" },
     { key: "returns", text: (n) => `${n} return${n === 1 ? "" : "s"} in progress`, href: "/account/returns" },
@@ -87,11 +96,13 @@ const ALERTS: Record<Variant, Alert[]> = {
 const CREATE: Record<Variant, { href: string; label: string }[]> = {
   admin: [{ href: "/admin/products/new", label: "Add product" }, { href: "/admin/promos", label: "Promo code" }, { href: "/admin/deals", label: "Flash deal" }],
   seller: [{ href: "/seller/products/new", label: "Add product" }],
+  hub: [],
   customer: [],
 };
 const SEARCH: Record<Variant, { action: string; placeholder: string }> = {
   admin: { action: "/admin/search", placeholder: "Search orders, products, customers" },
   seller: { action: "/seller/search", placeholder: "Search your orders and products" },
+  hub: { action: "/hub", placeholder: "Order or tracking number" },
   customer: { action: "/search", placeholder: "Search the shop" },
 };
 
@@ -108,6 +119,10 @@ const TABS: Record<Variant, Item[]> = {
     { href: "/seller/orders", label: "Orders", icon: ShoppingBag, badge: "toShip" },
     { href: "/seller/products", label: "Products", icon: Package },
     { href: "/seller/products/new", label: "Add", icon: PackagePlus },
+  ],
+  hub: [
+    { href: "/hub", label: "Parcels", icon: Package, badge: "parcels" },
+    { href: "/hub/stock", label: "Stock", icon: Boxes },
   ],
   customer: [
     { href: "/", label: "Shop", icon: ShoppingCart },
@@ -198,7 +213,7 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
   function toggleMini() { setMini((m) => { try { localStorage.setItem("srz_dash_mini", m ? "0" : "1"); } catch { /* storage off */ } return !m; }); }
 
   const initial = (user.name || user.email || "A").trim()[0]?.toUpperCase() ?? "A";
-  const heading = variant === "seller" && shopName ? shopName : meta.tag;
+  const heading = (variant === "seller" || variant === "hub") && shopName ? shopName : meta.tag;
   const wide = mini ? "lg:w-[84px]" : "lg:w-[264px]";
   const hide = mini ? "lg:sr-only" : "";
   const search = SEARCH[variant];
@@ -309,9 +324,9 @@ export default function DashboardShell({ variant, user, counts, shopName, childr
         ) : null}
       </header>
       <main id="main" tabIndex={-1} className="min-w-0 px-4 pb-24 pt-5 outline-none md:px-6 md:py-6 lg:px-8">{children}</main>
-      <nav aria-label={`${meta.name} quick tabs`} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-dash-line bg-dash-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(17,24,39,0.06)] md:hidden">
+      <nav aria-label={`${meta.name} quick tabs`} style={{ gridTemplateColumns: `repeat(${TABS[variant].length + 1}, minmax(0, 1fr))` }} className="fixed inset-x-0 bottom-0 z-30 grid border-t border-dash-line bg-dash-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(17,24,39,0.06)] md:hidden">
         {/* Sliding accent bar over the active tab (app-style motion). */}
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 h-[3px] w-[12%] rounded-b-full bg-dash-accent transition-[left,opacity] duration-300 ease-out motion-reduce:transition-none" style={{ left: `${(Math.max(tabIndex, 0) * 20) + 4}%`, opacity: tabIndex < 0 ? 0 : 1 }} />
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 h-[3px] rounded-b-full bg-dash-accent transition-[left,opacity] duration-300 ease-out motion-reduce:transition-none" style={{ left: `${(Math.max(tabIndex, 0) + 0.2) * (100 / (TABS[variant].length + 1))}%`, width: `${60 / (TABS[variant].length + 1)}%`, opacity: tabIndex < 0 ? 0 : 1 }} />
         {TABS[variant].map(({ href, label, icon: Icon, badge }) => {
           const on = href === "/" ? false : href === active;
           const n = badge ? counts[badge] ?? 0 : 0;

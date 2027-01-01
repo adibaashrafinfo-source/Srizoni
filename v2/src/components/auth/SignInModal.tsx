@@ -60,10 +60,10 @@ export default function SignInModal({ social, preview = false }: { social: { goo
       return;
     }
     setPassword("");
-    // One sign-in for all: an admin goes to the admin dashboard, a seller to the seller dashboard, a shopper stays put.
+    // One sign-in for all: admin, seller and hub staff go to their own dashboard, a shopper stays put.
     const session = (await fetch("/api/auth/session").then((r) => r.json()).catch(() => null)) as { user?: { role?: string } } | null;
     const role = session?.user?.role;
-    if (role === "admin" || role === "seller") { window.location.assign(roleHome(role)); return; }
+    if (role === "admin" || role === "seller" || role === "hub_staff") { window.location.assign(roleHome(role)); return; }
     closeSignIn();
     show(t("Signed in. Welcome back!"));
   }
@@ -105,7 +105,7 @@ export default function SignInModal({ social, preview = false }: { social: { goo
         {preview ? (
           <div className="mb-4 rounded-xl border border-srizoni-gold/60 bg-srizoni-gold/10 p-3 text-center">
             <p id="demo-logins" className="text-[12px] font-semibold text-srizoni-muted">{t("Demo login: pick one, then press Sign in")}</p>
-            <div role="group" aria-labelledby="demo-logins" className="mt-2 grid grid-cols-3 gap-2">
+            <div role="group" aria-labelledby="demo-logins" className="mt-2 grid grid-cols-4 gap-2">
               {DEMO_LOGINS.map((d) => (
                 <button key={d.role} type="button" aria-pressed={identifier === d.email} onClick={() => { setIdentifier(d.email); setPassword(DEMO_PASSWORD); setError(""); }} className="min-h-[40px] rounded-full border border-srizoni-navy bg-white text-[13px] font-bold text-srizoni-navy hover:bg-srizoni-navy hover:text-white aria-pressed:bg-srizoni-navy aria-pressed:text-white">
                   {d.label}

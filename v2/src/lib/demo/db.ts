@@ -107,9 +107,9 @@ const returnRows: Row[] = [{
 }];
 
 // Sample hubs and parcels, so the delivery pages have something to show in the preview. Nothing here is real.
-const hubBase = { phone: null, isActive: true, createdAt: ago(20) };
+const hubBase = { phone: null, isActive: true, createdAt: ago(20), staff: [] as Row[] };
 const hubs: Row[] = [
-  { id: 1, name: "Dhaka Central Hub (sample)", parentId: null, parent: null, division: "Dhaka", district: "Tejgaon", address: "Sample address, Tejgaon", _count: { children: 1 }, ...hubBase },
+  { id: 1, name: "Dhaka Central Hub (sample)", parentId: null, parent: null, division: "Dhaka", district: "Tejgaon", address: "Sample address, Tejgaon", _count: { children: 1 }, ...hubBase, staff: [{ id: 20, name: "Demo Hub Staff", email: "hub@preview.srizoni", phone: null }] },
   { id: 2, name: "Uttara Sub-hub (sample)", parentId: 1, parent: { name: "Dhaka Central Hub (sample)" }, division: "Dhaka", district: "Uttara", address: "Sample address, Uttara", _count: { children: 0 }, ...hubBase },
   { id: 3, name: "Bogura Hub (sample)", parentId: null, parent: null, division: "Rajshahi", district: "Bogura", address: "Sample address, Bogura", _count: { children: 0 }, ...hubBase },
 ];
@@ -123,9 +123,10 @@ function parcel(id: number, num: string, sellerId: number, pick: number, qty: nu
   const shop = sellers.find((s) => s.id === sellerId)!;
   return {
     id, orderId: id, sellerId, method: null, status, hubId, hub, courier: null, trackingNumber: null, cashReceivedAt: null,
+    fromStock: false, courierProvider: null, courierRef: null, courierStatus: null, courierCheckedAt: null, bookingStartedAt: null,
     order: { orderNumber: num, status: status === "delivered" ? "delivered" : status === "dispatched" ? "shipped" : status === "pending" ? "pending" : "processing", paymentMethod, paymentStatus, shippingAddress: addr, subtotal: total, totalAmount: total + fee, createdAt: ago(days), shipments: [{ id }] },
     seller: { shopName: shop.shopName, businessAddress: shop.businessAddress },
-    items: [{ quantity: qty, totalPrice: total, variant: null, product: { title: p.title, dhakaOnly: false, images: [{ imageUrl: p.image }] } }],
+    items: [{ productId: p.id, variantId: null, variantKey: "", options: null, quantity: qty, totalPrice: total, variant: null, product: { title: p.title, dhakaOnly: false, images: [{ imageUrl: p.image }] } }],
     ...rest,
   };
 }
@@ -136,10 +137,28 @@ const shipments: Row[] = [
   parcel(4, "SRZ-PV1001", 1, 3, 1, 5, "delivered", { method: "hub", hubId: 1, courier: "Pathao Courier", trackingNumber: "PTH-48110022" }),
   parcel(5, "SRZ-PV1007", 2, 0, 1, 1, "at_hub", { method: "hub", hubId: 3 }),
   parcel(6, "SRZ-PV1003", 2, 1, 1, 2, "pending", { paymentMethod: "nagad" }),
+  parcel(8, "SRZ-PV1008", 1, 4, 1, 1, "at_hub", { method: "hub", hubId: 1 }),
+  parcel(9, "SRZ-PV1009", 2, 2, 1, 0, "to_hub", { method: "hub", hubId: 1, paymentMethod: "bkash", paymentStatus: "paid" }),
   parcel(7, "SRZ-PV1002", 3, 0, 1, 4, "dispatched", { method: "hub", hubId: 1, courier: "Pathao Courier", trackingNumber: "PTH-48291037", paymentMethod: "bkash", paymentStatus: "paid" }),
 ];
 
-const tables: Record<string, Row[]> = { hub: hubs, shipment: shipments, returnRequest: returnRows, address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
+// Sample goods kept at a hub, their ledger, and the text message log.
+function stockLine(id: number, hubId: number, sellerId: number, pick: number, quantity: number): Row {
+  const mine = P.filter((p) => p.sellerId === sellerId);
+  const p = mine[pick % mine.length];
+  const shop = sellers.find((s) => s.id === sellerId)!;
+  const variants: Row[] = [];
+  return { id, hubId, productId: p.id, variantKey: "", quantity, updatedAt: ago(1), hub: { name: hubs.find((h) => h.id === hubId)!.name, isActive: true, division: "Dhaka", district: "Tejgaon" }, product: { title: p.title, sellerId, images: [{ imageUrl: p.image }], seller: { shopName: shop.shopName }, variants } };
+}
+// The first line covers the waiting parcel SRZ-PV1004, so "Pack from stock" has something to show.
+const hubStock: Row[] = [stockLine(1, 1, 1, 0, 12), stockLine(2, 1, 1, 2, 5), stockLine(3, 1, 2, 0, 8), stockLine(4, 3, 2, 1, 3)];
+const hubStockMovement: Row[] = hubStock.map((s, i) => ({ ...s, id: 10 - i, delta: s.quantity, balance: s.quantity, reason: "received", actor: "Demo Hub Staff", note: null, shipmentId: null, createdAt: ago(2 + i) }));
+const smsLog: Row[] = [
+  { id: 2, phone: "8801712345678", message: "Srizoni: your order SRZ-PV1002 is with Pathao Courier, tracking PTH-48291037.", kind: "dispatched", status: "skipped", error: "Sample message, nothing was sent", orderId: 2, createdAt: ago(1) },
+  { id: 1, phone: "8801712345678", message: "Srizoni: we received your order SRZ-PV1002, total Tk 1450. Track it in My account.", kind: "placed", status: "skipped", error: "Sample message, nothing was sent", orderId: 2, createdAt: ago(4) },
+];
+
+const tables: Record<string, Row[]> = { hubStock, hubStockMovement, smsLog, hub: hubs, shipment: shipments, returnRequest: returnRows, address: addresses, user: users, order: orders, orderItem: sellerItems as Row[], seller: sellers, category: categories, promoCode: promos };
 
 function sum(rows: Row[], field: string) { return rows.reduce((n, r) => n + Number(r[field] ?? 0), 0); }
 

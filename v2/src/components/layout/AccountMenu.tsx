@@ -2,7 +2,7 @@
 import ProductImage from "@/components/ui/ProductImage";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
-import { Bell, ChevronRight, ClipboardList, Heart, History, LogOut, MapPin, RotateCcw, ShieldCheck, ShoppingCart, Star, Store, Ticket, User, UserCog, Users } from "lucide-react";
+import { Bell, ChevronRight, ClipboardList, Heart, History, LogOut, MapPin, RotateCcw, ShieldCheck, ShoppingCart, Star, Store, Ticket, User, UserCog, Users, Warehouse } from "lucide-react";
 import HoverMenu from "@/components/layout/HoverMenu";
 import { useUi } from "@/store/uiStore";
 import { useRecent } from "@/store/recentStore";
@@ -62,6 +62,7 @@ export default function AccountMenu({ compact }: { compact: boolean }) {
             <Link href="/account" onClick={close} className="mb-2 flex items-center gap-3 rounded-lg px-1 py-1 text-srizoni-ink hover:text-srizoni-ink"><span className="grid h-11 w-11 place-items-center rounded-full bg-srizoni-navy text-[17px] font-extrabold text-white" aria-hidden="true">{name[0]?.toUpperCase()}</span><span className="min-w-0"><b className="block truncate text-[17px]">{name}</b><span className="text-[12px] text-srizoni-muted">My account</span></span></Link>
             <ul className="mt-2 border-t border-[#eee] pt-2">
               {user.role === "seller" ? <li><Link href="/seller" onClick={close} className={row}><Store size={17} aria-hidden="true" />Seller dashboard</Link></li> : null}
+              {user.role === "hub_staff" ? <li><Link href="/hub" onClick={close} className={row}><Warehouse size={17} aria-hidden="true" />Hub desk</Link></li> : null}
               {user.role === "admin" ? <li><Link href="/admin" onClick={close} className={row}><UserCog size={17} aria-hidden="true" />Admin panel</Link></li> : null}
               {ITEMS.map(({ href, label, icon: Icon }) => <li key={label}><Link href={href} onClick={close} className={row}><Icon size={17} aria-hidden="true" />{label}</Link></li>)}
             </ul>

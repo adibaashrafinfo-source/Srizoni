@@ -10,6 +10,8 @@ import { applyPromo, shippingFor } from "@/lib/pricing";
 import { isWallet, referenceRule, senderRule } from "@/lib/payment";
 import { limit } from "@/lib/rate-limit";
 import { createShipments } from "@/lib/shipments";
+import { variantKey } from "@/lib/variant-key";
+import { notifyOrder } from "@/lib/sms";
 import { isDhakaCity } from "@/lib/delivery";
 
 const bodySchema = z.object({
@@ -133,6 +135,8 @@ export async function POST(req: Request) {
               productId: l.p.id,
               sellerId: l.p.sellerId,
               variantId: l.chosen[0]?.id ?? null,
+              variantKey: variantKey(l.chosen.map((v) => v.id)),
+              options: l.chosen.map((v) => v.variantValue).join(", ").slice(0, 255) || null,
               quantity: l.quantity,
               unitPrice: l.unit,
               totalPrice: Math.round(l.unit * l.quantity * 100) / 100,
@@ -163,6 +167,7 @@ export async function POST(req: Request) {
       await createShipments(tx, created.id); // one parcel per seller
       return created;
     });
+    notifyOrder("placed", order.id);
     return NextResponse.json({ orderNumber: order.orderNumber, total: Number(order.totalAmount) }, { status: 201 });
   } catch (e) {
     if (e instanceof PriceChanged) return NextResponse.json({ error: "Some prices changed. Your cart was updated — please review the total.", code: "PRICE_CHANGED", lines: e.lines }, { status: 409 });

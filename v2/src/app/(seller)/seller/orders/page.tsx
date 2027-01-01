@@ -9,6 +9,7 @@ import PageHeader from "@/components/dash/PageHeader";
 import Link from "next/link";
 import { btn } from "@/components/dash/ui";
 import { DataTable, EmptyState, FilterTabs, ListCard, Pager, SearchBox, pageOf, urlWith } from "@/components/dash/Table";
+import { lineOptions } from "@/lib/variant-key";
 
 export const metadata = { title: "Seller orders" };
 const PER = 30;
@@ -57,7 +58,7 @@ export default async function SellerOrders({ searchParams }: { searchParams: { v
               cells: [
                 <div key="p" id={i.order.orderNumber} className="flex items-center gap-3">
                   <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-dash-subtle">{i.product.images?.[0] ? <ProductImage src={i.product.images[0].imageUrl} alt="" sizes="44px" className="object-cover" /> : null}</span>
-                  <span className="min-w-0"><span className="line-clamp-1 font-semibold">{i.product.title}</span>{i.variant ? <span className="text-[12px] text-dash-muted">{i.variant.variantType}: {i.variant.variantValue}</span> : null}</span>
+                  <span className="min-w-0"><span className="line-clamp-1 font-semibold">{i.product.title}</span>{lineOptions(i) ? <span className="text-[12px] text-dash-muted">{lineOptions(i)}</span> : null}</span>
                 </div>,
                 <span key="o"><b className="font-mono">{i.order.orderNumber}</b><span className="block text-[12px] text-dash-muted">{when(i.order.createdAt)} · {i.order.paymentMethod.toUpperCase()}{i.order.paymentMethod !== "cod" ? ` ${i.order.paymentStatus}` : ""}</span></span>,
                 i.quantity,

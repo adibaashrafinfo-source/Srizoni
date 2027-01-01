@@ -12,6 +12,7 @@ export default function PreviewBar() {
           <a href="/preview/as?role=shop&next=/" className="text-srizoni-ink underline hover:text-srizoni-ink">Shop</a>
           <a href="/preview/as?role=customer&next=/account" className="text-srizoni-ink underline hover:text-srizoni-ink">Customer</a>
           <Link href="/seller" className="text-srizoni-ink underline hover:text-srizoni-ink">Seller</Link>
+          <Link href="/hub" className="text-srizoni-ink underline hover:text-srizoni-ink">Hub</Link>
           <Link href="/admin" className="text-srizoni-ink underline hover:text-srizoni-ink">Admin</Link>
         </span>
       </div>

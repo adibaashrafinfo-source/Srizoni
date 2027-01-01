@@ -7,7 +7,7 @@ import ParcelCard from "@/components/portal/ParcelCard";
 import { EmptyState, FilterTabs, Pager, SearchBox, pageOf, urlWith } from "@/components/dash/Table";
 import { btn, card } from "@/components/dash/ui";
 import { PARCEL_VIEWS, parcelWhere, type ParcelView } from "@/lib/parcel-views";
-import { ensureShipments, hubOptions, parcelInclude } from "@/lib/shipments";
+import { ensureShipments, hubOptions, parcelInclude, stockFor } from "@/lib/shipments";
 
 export const metadata = { title: "Delivery" };
 const PER = 20;
@@ -29,6 +29,7 @@ export default async function AdminDelivery({ searchParams }: { searchParams: { 
     hubOptions(),
     db.shipment.count({ where: { method: "seller", cashReceivedAt: null, status: { in: ["dispatched", "delivered"] }, order: { paymentMethod: "cod", status: { notIn: ["cancelled", "returned"] } } } }),
   ]);
+  const stock = await stockFor(parcels);
   const link = (o: { view?: ParcelView; page?: number; hub?: number | null }) => urlWith("/admin/delivery", { view: (o.view ?? view) === "pending" ? undefined : o.view ?? view, q, hub: o.hub === null ? undefined : o.hub ?? hub, page: o.page });
   const chip = (on: boolean) => `tap rounded-full px-3 py-1.5 text-[12px] font-semibold ring-1 ${on ? "bg-dash-accent text-dash-on-fill ring-transparent hover:text-dash-on-fill" : "bg-dash-surface text-dash-ink ring-dash-line hover:text-dash-accent"}`;
   return (
@@ -47,7 +48,7 @@ export default async function AdminDelivery({ searchParams }: { searchParams: { 
       </div>
       {parcels.length === 0 ? (
         <div className={card}><EmptyState icon={PackageOpen} title={q ? "No parcel matches that search" : "No parcels here"} /></div>
-      ) : <ul className="space-y-3">{parcels.map((p) => <ParcelCard key={p.id} p={p} role="admin" hubs={hubs} />)}</ul>}
+      ) : <ul className="space-y-3">{parcels.map((p) => <ParcelCard key={p.id} p={p} stockAt={stock.get(p.id)} role="admin" hubs={hubs} />)}</ul>}
       <Pager page={page} pages={Math.max(1, Math.ceil(total / PER))} total={total} unit={total === 1 ? "parcel" : "parcels"} href={(p) => link({ page: p })} />
     </div>
   );

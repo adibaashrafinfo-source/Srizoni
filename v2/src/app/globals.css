@@ -83,6 +83,7 @@
 }
 .dash[data-role="seller"] { --dash-accent: 20 115 58; --dash-accent-soft: 231 245 236; }
 .dash[data-role="customer"] { --dash-accent: 194 65 12; --dash-accent-soft: 254 243 236; }
+.dash[data-role="hub"] { --dash-accent: 15 118 110; --dash-accent-soft: 229 246 244; }
 /* Dark theme (switch in the dashboard top bar). Fills turn light, so text on a fill uses --dash-on-fill (dark here,
    white in the light theme); every pair is chosen for WCAG AA on the dark surface. */
 .dash[data-theme="dark"] {
@@ -98,6 +99,7 @@
 }
 .dash[data-theme="dark"][data-role="seller"] { --dash-accent: 110 231 160; --dash-accent-soft: 18 56 36; }
 .dash[data-theme="dark"][data-role="customer"] { --dash-accent: 253 164 113; --dash-accent-soft: 70 34 18; }
+.dash[data-theme="dark"][data-role="hub"] { --dash-accent: 94 234 212; --dash-accent-soft: 17 54 50; }
 /* Plain links inside dashboards follow the role accent (lower specificity than any text-* utility). */
 :where(.dash) a { color: rgb(var(--dash-accent)); }
 :where(.dash) a:hover { color: rgb(var(--dash-accent)); }

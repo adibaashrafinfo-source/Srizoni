@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
+import { keyIds } from "@/lib/variant-key";
 
 /** One product as the add/edit forms send it (seller "Add product", admin "Add product" and admin "Edit"). */
 export const productInputSchema = z
@@ -67,7 +68,9 @@ export async function updateProduct(id: number, b: ProductInput) {
       else await tx.productVariant.create({ data: { productId: id, ...data } });
     }
     for (const { id: vid } of existing.filter((e) => !keep.has(e.id))) {
-      const used = await tx.orderItem.count({ where: { variantId: vid } });
+      // Kept (with no stock for sale) while an order line or a hub's stock still points at it.
+      const held = await tx.hubStock.findMany({ where: { productId: id, quantity: { gt: 0 } }, select: { variantKey: true } });
+      const used = (await tx.orderItem.count({ where: { variantId: vid } })) + held.filter((h) => keyIds(h.variantKey).includes(vid)).length;
       if (used) await tx.productVariant.update({ where: { id: vid }, data: { stockQuantity: 0 } });
       else await tx.productVariant.delete({ where: { id: vid } });
     }

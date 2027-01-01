@@ -5,7 +5,7 @@ const PREVIEW_COOKIE = "srz_preview";
 
 /**
  * Design-preview mode only (no DATABASE_URL):
- *  - GET /api/auth/session answers with the sample shopper, seller or admin when the preview cookie names one,
+ *  - GET /api/auth/session answers with the sample shopper, seller, hub staff or admin when the preview cookie names one,
  *    so the header, cart and checkout behave as if someone is signed in;
  *  - sign-out just clears that cookie;
  *  - every other write to the API is refused with a plain message.

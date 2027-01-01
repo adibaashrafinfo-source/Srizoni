@@ -8,7 +8,7 @@ import { Badge, DataTable, EmptyState, FilterTabs, ListCard, Pager, SearchBox, p
 
 export const metadata = { title: "Users" };
 const PER = 25;
-const ROLES = ["customer", "seller", "admin"] as const;
+const ROLES = ["customer", "seller", "admin", "hub_staff"] as const;
 const icon = "grid h-9 w-9 place-items-center rounded-lg text-dash-muted hover:bg-dash-subtle hover:text-dash-accent max-md:h-11 max-md:w-11";
 const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -32,7 +32,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
       <PageHeader title="Users" description="Customers, sellers and admins. Open someone to see their orders and addresses, or edit their details." />
       <ListCard
         toolbar={<>
-          <FilterTabs label="Filter by role" items={[{ key: "all", label: "Everyone", href: link({ role: null }), count: counts[0], active: !role }, ...ROLES.map((r, i) => ({ key: r, label: `${r[0].toUpperCase()}${r.slice(1)}s`, href: link({ role: r }), count: counts[i + 1], active: role === r }))]} />
+          <FilterTabs label="Filter by role" items={[{ key: "all", label: "Everyone", href: link({ role: null }), count: counts[0], active: !role }, ...ROLES.map((r, i) => ({ key: r, label: r === "hub_staff" ? "Hub staff" : `${r[0].toUpperCase()}${r.slice(1)}s`, href: link({ role: r }), count: counts[i + 1], active: role === r }))]} />
           <SearchBox action="/admin/users" value={q} label="Search users" placeholder="Name, email or mobile" keep={{ role }} />
         </>}
         footer={<Pager page={page} pages={pages} total={total} unit="people" href={(p) => link({ page: p })} />}
@@ -53,7 +53,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: { q?:
                   <span className="min-w-0"><span className="block truncate font-semibold">{u.name}</span><span className="block truncate text-[12px] text-dash-muted">{u.email}</span></span>
                 </Link>,
                 u.phone ?? <span key="p" className="text-dash-muted">—</span>,
-                <span key="r" className="inline-flex flex-col items-end gap-0.5 md:items-start"><Badge tone={gone ? "muted" : u.role === "admin" ? "danger" : u.role === "seller" ? "info" : "accent"}>{gone ? "Deleted" : u.role[0].toUpperCase() + u.role.slice(1)}</Badge>{u.seller ? <span className="text-[11px] text-dash-muted">{u.seller.shopName}</span> : null}</span>,
+                <span key="r" className="inline-flex flex-col items-end gap-0.5 md:items-start"><Badge tone={gone ? "muted" : u.role === "admin" ? "danger" : u.role === "seller" ? "info" : "accent"}>{gone ? "Deleted" : u.role === "hub_staff" ? "Hub staff" : u.role[0].toUpperCase() + u.role.slice(1)}</Badge>{u.seller ? <span className="text-[11px] text-dash-muted">{u.seller.shopName}</span> : null}</span>,
                 u._count.orders,
                 day(u.createdAt),
                 <div key="a" className="flex justify-end gap-0.5">

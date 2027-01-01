@@ -5,7 +5,7 @@ import { DEMO_LOGINS } from "@/lib/demo/logins";
 
 /**
  * Design-preview mode only: the demo logins and the "View as customer / shop" switch. Sets (or clears) a cookie that
- * makes the browser session look signed in as the sample shopper, seller or admin, without a database.
+ * makes the browser session look signed in as the sample shopper, seller, hub staff or admin, without a database.
  * No real account exists and nothing is stored; with a real DATABASE_URL this route does not exist.
  */
 export function GET(req: Request) {

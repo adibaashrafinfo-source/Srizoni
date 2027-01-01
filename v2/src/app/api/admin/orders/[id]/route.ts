@@ -4,6 +4,9 @@ import { z } from "zod";
 import { apiAdmin } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { followOrderStatus } from "@/lib/shipments";
+import { restoreHubStock } from "@/lib/hub-stock";
+import { notifyOrder } from "@/lib/sms";
+import { keyIds, lineKey } from "@/lib/variant-key";
 
 const patchSchema = z
   .object({
@@ -39,13 +42,19 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // Cancelling or returning an order puts its stock back (once: only when it was not already in that state).
     const releasing = (parsed.data.status === "cancelled" || parsed.data.status === "returned") && !closed;
     if (releasing) {
+      await restoreHubStock(tx, order.id, "Admin");
       for (const i of order.items) {
         await tx.product.update({ where: { id: i.productId }, data: { stockQuantity: { increment: i.quantity }, soldCount: { decrement: i.quantity } } });
-        if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stockQuantity: { increment: i.quantity } } });
+        await tx.productVariant.updateMany({ where: { id: { in: keyIds(lineKey(i)) } }, data: { stockQuantity: { increment: i.quantity } } });
       }
     }
     return true;
   });
   if (!done) return NextResponse.json({ error: "This order just changed. Reload and try again." }, { status: 409 });
+  const now = parsed.data.status;
+  if (now && now !== order.status) {
+    if (now === "shipped") notifyOrder("dispatched", order.id, { courier: parsed.data.courier ?? order.courier, trackingNumber: parsed.data.trackingNumber ?? order.trackingNumber });
+    else if (now === "delivered" || now === "cancelled") notifyOrder(now, order.id);
+  }
   return NextResponse.json({ ok: true });
 }

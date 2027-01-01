@@ -1,10 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 import PrintButton from "@/components/portal/PrintButton";
 import { isDemo } from "@/lib/demo/mode";
-import { requireSeller, requireUser } from "@/lib/guard";
+import { requireHub, requireSeller, requireUser } from "@/lib/guard";
 import { db } from "@/lib/db";
 import { parcelAmount } from "@/lib/delivery";
 import { parcelInclude } from "@/lib/shipments";
+import { lineOptions } from "@/lib/variant-key";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata = { title: "Parcel slip", robots: { index: false, follow: false } };
@@ -14,11 +15,12 @@ type Address = { fullName?: string; phone?: string; address?: string; district?:
 /** The paper that goes on a parcel: who it is for, what is inside and what to collect. */
 export default async function Slip({ params }: { params: { id: string } }) {
   const user = isDemo ? { role: "admin" } : await requireUser();
-  // A seller prints only their own parcels; the team prints any.
-  let sellerId: number | undefined;
-  if (user.role === "seller") sellerId = (await requireSeller()).seller.id;
+  // A seller prints only their own parcels, hub staff only those of their hub; admins print any.
+  let scope: { sellerId?: number; hubId?: number } = {};
+  if (user.role === "seller") scope = { sellerId: (await requireSeller()).seller.id };
+  else if (user.role === "hub_staff") scope = { hubId: (await requireHub()).hub.id };
   else if (user.role !== "admin") redirect("/");
-  const p = await db.shipment.findFirst({ where: { id: Number(params.id) || -1, ...(sellerId ? { sellerId } : {}) }, include: parcelInclude });
+  const p = await db.shipment.findFirst({ where: { id: Number(params.id) || -1, ...scope }, include: parcelInclude });
   if (!p) notFound();
   const a = (p.order.shippingAddress ?? {}) as Address;
   const ids = p.order.shipments.map((s) => s.id);
@@ -38,7 +40,7 @@ export default async function Slip({ params }: { params: { id: string } }) {
       </div>
       <table className="mt-3 w-full border-collapse">
         <thead><tr><th className="border border-black p-2 text-left">Item</th><th className="border border-black p-2 text-right">Qty</th><th className="border border-black p-2 text-right">Amount</th></tr></thead>
-        <tbody>{p.items.map((i, k) => <tr key={k}><td className="border border-black p-2">{i.product.title}{i.variant ? ` (${i.variant.variantValue})` : ""}</td><td className="border border-black p-2 text-right">{i.quantity}</td><td className="border border-black p-2 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}</tbody>
+        <tbody>{p.items.map((i, k) => <tr key={k}><td className="border border-black p-2">{i.product.title}{lineOptions(i) ? ` (${lineOptions(i)})` : ""}</td><td className="border border-black p-2 text-right">{i.quantity}</td><td className="border border-black p-2 text-right">{formatPrice(Number(i.totalPrice))}</td></tr>)}</tbody>
       </table>
       <div className={`${box} mt-3 flex items-center justify-between`}>
         <p className="text-[15px] font-bold">{cod ? "Collect on delivery" : p.order.paymentStatus === "paid" ? "Already paid: collect nothing" : "Payment not confirmed: do not send"}</p>

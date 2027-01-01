@@ -13,6 +13,7 @@ enum UserRole {
   customer
   seller
   admin
+  hub_staff // works at one Srizoni hub; made by an admin
 }
 
 enum SellerStatus {
@@ -67,6 +68,9 @@ model User {
   avatarUrl    String?  @map("avatar_url") @db.VarChar(500)
   // Bumped on password reset / account deletion: every sign-in made before that stops working.
   sessionVersion Int     @default(0) @map("session_version")
+  // Hub staff only: the hub whose parcels and stock they handle.
+  hub      Hub?  @relation(fields: [hubId], references: [id], onDelete: SetNull)
+  hubId    Int?  @map("hub_id")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -154,6 +158,8 @@ model Product {
   orderItems OrderItem[]
   cartItems  CartItem[]
   flashDeals FlashDeal[]
+  hubStock        HubStock[]
+  stockMovements  HubStockMovement[]
 
   @@index([categoryId, isActive])
   @@index([sellerId])
@@ -260,6 +266,9 @@ model OrderItem {
   sellerId   Int             @map("seller_id")
   variant    ProductVariant? @relation(fields: [variantId], references: [id])
   variantId  Int?            @map("variant_id")
+  // All chosen options ("12-15": one colour and one size); variantId above keeps only the first.
+  variantKey String          @default("") @map("variant_key") @db.VarChar(60)
+  options    String?         @db.VarChar(255) // what was chosen, as words: "Black, XL"
   quantity   Int
   unitPrice  Decimal         @map("unit_price") @db.Decimal(10, 2)
   totalPrice Decimal         @map("total_price") @db.Decimal(10, 2)
@@ -536,6 +545,9 @@ model Hub {
 
   children  Hub[]      @relation("HubTree")
   shipments Shipment[]
+  staff     User[]
+  stock     HubStock[]
+  movements HubStockMovement[]
 
   @@index([parentId])
   @@map("hubs")
@@ -556,6 +568,15 @@ model Shipment {
   trackingNumber String?         @map("tracking_number") @db.VarChar(60)
   // Seller-sent cash-on-delivery parcels: set when Srizoni has the cash. Until then the sale is not paid out.
   cashReceivedAt DateTime?       @map("cash_received_at")
+  // Packed from goods already counted in at the hub (so cancelling can put them back).
+  fromStock        Boolean   @default(false) @map("from_stock")
+  // Filled when the parcel was booked through a courier company's API.
+  courierProvider  String?   @map("courier_provider") @db.VarChar(20)
+  courierRef       String?   @map("courier_ref") @db.VarChar(80)
+  courierStatus    String?   @map("courier_status") @db.VarChar(80)
+  courierCheckedAt DateTime? @map("courier_checked_at")
+  // Set while a booking is in flight, or when the courier never answered: blocks a second booking.
+  bookingStartedAt DateTime? @map("booking_started_at")
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
 
@@ -580,4 +601,70 @@ model ShipmentEvent {
 
   @@index([shipmentId, createdAt])
   @@map("shipment_events")
+}
+
+// Goods a seller has left at a hub before they are ordered. variantKey "" means "no options".
+model HubStock {
+  id        Int      @id @default(autoincrement())
+  hub       Hub      @relation(fields: [hubId], references: [id])
+  hubId     Int      @map("hub_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int      @map("product_id")
+  variantKey String  @default("") @map("variant_key") @db.VarChar(60)
+  quantity  Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([hubId, productId, variantKey])
+  @@index([productId])
+  @@map("hub_stock")
+}
+
+enum StockReason {
+  received // seller brought it in
+  released // packed into an order
+  returned // the order was cancelled before it left
+  moved_out
+  moved_in
+  adjusted // counted again, damaged, given back
+}
+
+// The ledger: every change to hub stock, never edited.
+model HubStockMovement {
+  id         Int         @id @default(autoincrement())
+  hub        Hub         @relation(fields: [hubId], references: [id])
+  hubId      Int         @map("hub_id")
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId  Int         @map("product_id")
+  variantKey String      @default("") @map("variant_key") @db.VarChar(60)
+  delta      Int
+  balance    Int // what the hub held after this change
+  reason     StockReason
+  shipmentId Int?        @map("shipment_id")
+  actor      String      @db.VarChar(100)
+  note       String?     @db.VarChar(200)
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@index([hubId, createdAt])
+  @@index([productId])
+  @@map("hub_stock_movements")
+}
+
+enum SmsStatus {
+  sent
+  failed
+  skipped // no SMS account is set up
+}
+
+model SmsLog {
+  id        Int       @id @default(autoincrement())
+  phone     String    @db.VarChar(20)
+  message   String    @db.VarChar(480)
+  kind      String    @db.VarChar(20) // placed, dispatched, delivered, cancelled, test
+  status    SmsStatus
+  error     String?   @db.VarChar(200)
+  orderId   Int?      @map("order_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("sms_logs")
 }

@@ -14,7 +14,7 @@ export default async function AdminEditUser({ params }: { params: { id: string }
   return (
     <div className="max-w-xl">
       <Link href={`/admin/users/${u.id}`} className="tap text-[13px] font-semibold text-dash-accent">← {u.name}</Link>
-      <h1 className="mb-4 mt-1 text-[24px] font-extrabold tracking-tight text-dash-ink">Edit {u.role === "customer" ? "customer" : u.role}</h1>
+      <h1 className="mb-4 mt-1 text-[24px] font-extrabold tracking-tight text-dash-ink">Edit {u.role.replace("_", " ")}</h1>
       {u.email.endsWith("@deleted.invalid") ? <p className="rounded-2xl border border-dash-line shadow-dash-xs bg-dash-surface p-6 text-sm text-dash-muted">This account was deleted and can't be edited.</p> : <UserEditForm id={u.id} initial={{ name: u.name, email: u.email, phone: u.phone ?? "" }} />}
     </div>
   );
